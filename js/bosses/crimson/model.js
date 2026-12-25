@@ -1,0 +1,51 @@
+// ==================== 緋翼劍姬：零件、會飄的東西、蝙蝠、畫法 ====================
+// 攻擊寫在 attacks.js、每條血的板子寫在 boards.js
+const BLOOD = { css: '#ff5c86', main: [.94, .07, .2], core: [1, .78, .76], deep: [.42, .0, .1] };            // 她的火是緋紅色
+const BOSS_NAME = '緋翼劍姬', BS = 1.14, bs = spring(.113);                                                   // BS：Boss 比玩家大一點
+const BOSS = loadActor({ meta: {"w": 1024, "h": 1225, "p": {"leg": [0, 0, 343, 522, 133, 607], "coatB": [133, 0, 139, 533, 308, 494], "arm": [441, 0, 291, 245, 135, 416], "coatF": [576, 0, 459, 585, 129, 407], "hair": [705, 0, 178, 121, 233, 390], "sword": [0, 607, 206, 529, 595, 327], "body": [595, 607, 363, 225, 167, 302], "sash": [762, 607, 487, 433, 130, 293], "head": [0, 934, 304, 66, 208, 291], "sleeve": [208, 934, 139, 463, 198, 265], "skirt": [406, 934, 355, 449, 183, 218], "ribbon": [589, 934, 200, 115, 166, 185], "tassel": [755, 934, 200, 553, 47, 156]}}, unit: .113, leg: [[424, 590], [405, 805], [384, 1062], [388, 1115]], legW: [62, 92], arm: [[372, 276], [350, 430], [338, 600], [341, 652]], armW: [62, 58], armL: 19.5, soft: {
+  hair: bs('hair', [[374, 160], [352, 250], [310, 340], [268, 430], [236, 505]], 130, 130, 120, 9, .075, 2.4, .5),
+  ribbon: bs('ribbon', [[354, 142], [310, 172], [262, 210], [214, 262]], 70, 70, 90, 6, .11, 4, .7),
+  coatB: bs('coatB', [[392, 545], [330, 660], [272, 780], [238, 900], [232, 1010]], 150, 150, 130, 9, .075, 2.6, .5),
+  coatF: bs('coatF', [[510, 600], [524, 720], [540, 850], [548, 985]], 90, 90, 150, 10, .06, 2, .5),
+  sash: bs('sash', [[498, 446], [530, 530], [566, 620], [580, 718]], 60, 60, 110, 7, .08, 2.6, .7),
+  skirt: bs('skirt', [[444, 470], [446, 560], [448, 655]], 116, 116, 260, 16, .02, .6, .25),
+  sleeve: bs('sleeve', [[326, 490], [280, 556], [228, 626], [176, 712]], 90, 90, 120, 8, .08, 2.6, .6),
+  tassel: bs('tassel', [[226, 560], [226, 625], [224, 700]], 40, 40, 120, 6, .1, 2, .9),
+} }, 'assets/crimson/atlas.webp');
+const bossArt = new Image(); bossArt.src = 'assets/crimson/art.webp';
+let bats = [];
+const bossJoints = p => { const hip = [p.hip[0], p.hip[1]], sh = [hip[0] + Math.sin(p.lean) * 35, hip[1] - Math.cos(p.lean) * 35], lim = v => { const d = Math.hypot(...v), f = d > 39 ? 39 / d : 1; return [sh[0] + v[0] * f, sh[1] + v[1] * f]; }, fh = lim(p.fh); return { hip, sh, fh, bh: lim(p.bh), ff: [p.ff[0], p.ff[1] - 4], bf: [p.bf[0], p.bf[1] - 4], tip: [fh[0] + Math.cos(p.b) * 62, fh[1] + Math.sin(p.b) * 62], b: p.b, lean: p.lean }; };
+const bossW = p => { const [x, y] = bossPos(); return [x - p[0] * BS * bossF(), y + p[1] * BS * bossU()]; };           // 身上某一點在畫面的哪裡
+const bossRig = j => { const body = frameOf([430, 600], j.hip, j.lean), headA = j.lean * .3, head = frameOf([425, 256], body([425, 256]), headA); return { body, head, headA, sw: frameOf([342, 622], j.fh, j.b - .458, K.unit * 1.12) }; };
+function bossTick(dt) {
+  bossSample(dt); if (dt > 0) { K = BOSS; const j = BJ, r = bossRig(j), th = Math.max(thigh(j.hip, j.ff), thigh(j.hip, j.bf)), [X0, Y0] = bossPos(), f = bossF(), v = bossU(), W = q => [q[0] - X0 * f / BS, q[1] + Y0 * v / BS]; softG = v < 0 ? -620 : 0;      // 換成鏡像後的座標，披風才會往正確的方向飄
+    softTick(BOSS, dt, { hair: [W(r.head([374, 160])), r.headA * .5], ribbon: [W(r.head([354, 142])), r.headA * .5], coatB: [W(r.body([392, 545])), j.lean * .5 + .1 * Math.max(0, th)], coatF: [W(r.body([510, 600])), j.lean * .4 - th * .4], sash: [W(r.body([498, 446])), j.lean * .4], skirt: [W(r.body([444, 470])), j.lean * .55 - Math.max(0, th) * .32], sleeve: [W(j.fh), 0], tassel: [W(r.sw([226, 560])), 0] }); softG = 0; }
+  for (const b of bats) { b.age += dt; if (b.home) { const q = clamp(b.age / b.life, 0, 1), e = q * q * (3 - 2 * q), [hx1, hy1] = b.home(); b.x = lerp(b.x0, hx1, e) + Math.sin(q * 9 + b.ph) * 26 * (1 - e); b.y = lerp(b.y0, hy1, e) + Math.cos(q * 8 + b.ph) * 20 * (1 - e); } else { b.vx += (Math.sin(b.age * 7 + b.ph) * 300 - b.vx * .9) * dt; b.vy += (Math.cos(b.age * 9 + b.ph * 2) * 260 - 60) * dt; b.x += b.vx * dt; b.y += b.vy * dt; } }
+  bats = bats.filter(b => b.age < b.life);
+}
+const bodyPt = () => { const [x, y] = bossPos(); return [x + rand(-20, 24), y - rand(8, 118) * bossU()]; };
+function scatter(n = 34, vx = 0, vy = -40) { foe.gone = 1; for (let i = 0; i < n; i++) { const [x, y] = bodyPt(), a = rand(0, TAU), v = rand(60, 240); bats.push({ x, y, vx: Math.cos(a) * v + vx, vy: Math.sin(a) * v * .8 + vy, s: rand(3, 8.5), ph: rand(0, 9), age: 0, life: rand(.5, 1.15) }); } }
+function gather(t = .3, n = 26, far = 150) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), d = rand(.5, 1) * far, o = [rand(-20, 24), -rand(8, 112)], [x, y] = bossPos(); bats.push({ x0: x + Math.cos(a) * d, y0: y - 60 + Math.sin(a) * d * .7, x: x + Math.cos(a) * d, y: y - 60, s: rand(3, 8), ph: rand(0, 9), age: 0, life: t * rand(.75, 1.1), home: () => { const p = bossPos(); return [p[0] + o[0], p[1] + o[1]]; } }); } }
+const appear = () => { foe.gone = 0; foe.vis = .6; foe.ink = 1; };
+function drawBossAt(j, x, y, f = 1, v = 1) {          // 由後往前畫。f：面向（1 朝左）、v：-1 倒掛
+  if (!BOSS.ready) return; K = BOSS; mesh = []; const r = bossRig(j); c.save(); c.translate(x, y); c.scale(-BS * f, BS * v);
+  soft('coatF', r.body([510, 600])); arms(r.body([466, 284]), j.bh, 0); soft('ribbon', r.head([354, 142])); soft('hair', r.head([374, 160])); legs([j.hip[0] + 3, j.hip[1] + 1], j.bf, 0); soft('coatB', r.body([392, 545])); legs([j.hip[0], j.hip[1] + 1], j.ff); soft('skirt', r.body([444, 470])); rigid('body', r.body); soft('sash', r.body([498, 446])); rigid('head', r.head);
+  const s = r.body([372, 276]), d = Math.hypot(j.fh[0] - s[0], j.fh[1] - s[1]), e = bend(s, j.fh, Math.max(K.armL, d / 2 + .1), -1); soft('sleeve', [lerp(e[0], j.fh[0], .3), lerp(e[1], j.fh[1], .3)]); soft('tassel', r.sw([226, 560])); rigid('sword', r.sw); arms(s, j.fh); flush(); c.restore();
+}
+const boss = () => { const [x, y] = bossPos(); drawBossAt(BJ, x, y, bossF(), bossU()); };
+const inkFill = (col, a) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = a; c.fillStyle = col; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
+function foeDraw() {                                  // 被切開時切到的是幻影：變成黑影、分成兩半、散成蝙蝠
+  if (!sev || mt < .97) { boss(); if (foe.ink > .02) inkFill('#1a040d', foe.ink * .95); } else { const [x, y] = foeAt();
+    for (const [h, s] of [[sev.d, 1], [sev.u, -1]]) { c.save(); c.translate(x + h.x, y + h.y); c.rotate(h.r); c.save(); c.rotate(CUT_A); c.beginPath(); c.rect(-150, s < 0 ? -170 : 0, 300, 170); c.restore(); c.clip(); c.translate(-x, -y); boss(); c.restore(); } inkFill('#1a040d', .95); }
+  if (sev) { const [x, y] = foeAt(), k = mt < .97 ? .8 * Math.exp(-(mt - .27) * 3.4) + .03 : 1; for (const [h, s] of [[sev.d, 1], [sev.u, -1]]) { c.save(); c.globalCompositeOperation = 'source-atop'; c.translate(x + h.x, y + h.y); c.rotate(h.r + CUT_A); const g = c.createLinearGradient(0, 0, 0, s * (1 + 6 * k)); g.addColorStop(0, css(heatC(k))); g.addColorStop(.35, css(el.main, .8 * k)); g.addColorStop(1, css(el.deep, 0)); c.fillStyle = g; c.fillRect(-150, s < 0 ? -7 : 0, 300, 7); c.restore(); } }
+}
+const bossSprite = tone => {
+  if (foe.vis < .04) return; const [x, y] = bossPos(), up = bossU() > 0, Y = up ? y : y + 150, f = bossF(); c.save(); c.globalAlpha = 1; if (!move && G.bsmear) { c.translate(x, y); c.scale(1.6, .88); c.translate(-x, -y); }
+  tone ? sprite(foeDraw, x + 16 * f, Y, 0, 0, foe.vis, tone) : foe.vis > .5 ? sprite(foeDraw, x + 16 * f, Y, Math.min(.42, light * .22), 0) : sprite(foeDraw, x + 16 * f, Y, 0, 0, foe.vis * 1.6, '#1a040d'); c.restore();
+};
+function drawBat(x, y, size, ph, tilt = 0) {        // 一隻蝙蝠：ph 是翅膀拍到哪裡
+  { const f = Math.sin(ph), s = size, w = .55 + .45 * Math.abs(f), Z = -f * .55; c.save(); c.translate(x, y); c.rotate(tilt); c.scale(s, s);
+    const W = d => [[0, -.1], [.35 * d * w, -.35 + Z * .3], [.95 * d * w, -.5 + Z], [1.5 * d * w, .05 + Z], [1.05 * d * w, .02 + Z * .7], [.85 * d * w, .35 + Z * .6], [.5 * d * w, .1 + Z * .3], [.22 * d, .4], [0, .5]]; for (const d of [-1, 1]) { shape(W(d), '#16050c'); line(W(d).slice(1, 4), .12, 'rgba(226,60,98,.9)'); } shape([[-.2, 0], [-.18, -.42], [-.05, -.2], [.05, -.2], [.18, -.42], [.2, 0], [0, .6]], '#16050c'); c.restore(); }
+}
+function drawBossFx() { for (const b of bats) drawBat(b.x, b.y, b.s * Math.min(1, b.age * 14) * Math.min(1, (b.life - b.age) * 9), b.age * 38 + b.ph, clamp((b.vx || 0) / 900, -.5, .5)); }
+const resetBossFx = () => { bats = []; };
