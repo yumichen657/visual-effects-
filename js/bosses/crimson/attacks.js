@@ -61,7 +61,7 @@ function flyMoon(x, y, ang, H, a, age) {              // 飛出去的月牙：�
   const C = Math.cos(ang), Z = Math.sin(ang), k = age < 0 ? 1 : 1 + .2 * Math.exp(-8 * age) * Math.cos(21 * age), long = 1 + (age < 0 ? 0 : .3 + .5 * Math.exp(-6 * age)) + .05 * Math.sin(clock * 37), wob = age < 0 ? 0 : Math.sin(clock * 23 + H) * .022;
   if (age > .03) for (const [d, f] of [[.44, .16], [.22, .3]]) { const D = d * H * Math.min(1, age * 7); drawMoon(x - C * D, y - Z * D, ang - wob, H * (1 - d * .22), a * f, long); } drawMoon(x, y, ang + wob, H * k, a, long);
 }
-const redBat = (x, y, dx, dy) => { halo(x, y, 46, .8); line([[x - dx * 20, y - dy * 20], [x - dx * 96, y - dy * 96]], 7, css(BLOOD.main, .35)); dot(x + dx * 12, y + dy * 12 - 4, 3.4, css(BLOOD.core, .95)); };      // 蝙蝠身後的紅光，暗的地方才看得清楚
+const redBat = (x, y, dx, dy) => { halo(x, y, 46, .8); for (const [o, L, w, a] of [[0, 92, 5, .42], [-9, 58, 2.6, .3], [10, 66, 2.4, .26]]) shape([[x - dx * 16 - dy * (o + w), y - dy * 16 + dx * (o + w)], [x - dx * L - dy * o, y - dy * L + dx * o], [x - dx * 16 - dy * (o - w), y - dy * 16 + dx * (o - w)]], css(BLOOD.main, a)); };      // 蝙蝠身後的紅光，暗的地方才看得清楚
 
 // ---------- 她本人的動作 ----------
 const act = (name, smear = 0) => { G.bsmear = smear; if (CLIPS[name]) { if (G.clip !== CLIPS[name] || !['wind', 'aim', 'gather', 'coil', 'iaiset', 'rear', 'dash'].includes(name)) { G.clip = CLIPS[name]; G.ct = 0; } G.bpose = name; } else { G.clip = null; G.bpose = name; } };      // 播短動作（moves.js），或換成一個姿勢
@@ -173,7 +173,7 @@ const ATTACKS = {
     const B = []; for (const [a, b] of parts0) for (let h = a + 14; h < b; h += 30) B.push([h, rand(-20, 20), rand(0, 9), rand(28, 40)]);
     perch(o.from || 'R', 260); if (!G.busy) act('gather'); hazard({ kind: 'gate', life: w + (ROOM + 190) / sp, seen: () => [[x0, 0, x0 + dir * 900, 0, 1]], shape: t => t < w ? null : parts0.map(([a, b]) => [X(t), yOf(a + 8), X(t), yOf(b - 8), 16]),
       draw(t) { const x = X(t); for (const [h, d, ph, s] of B) drawBat(x + d + Math.sin(t * 9 + ph) * 6, yOf(h) + Math.cos(t * 8 + ph) * 6, s * Math.min(1, t * 4), t * 28 + ph, dir * .2); },
-      fx(t) { const x = X(t); for (const [a, b] of parts0) { line([[x, yOf(a)], [x, yOf(b)]], 46, css(BLOOD.deep, .42)); line([[x, yOf(a)], [x, yOf(b)]], 10, css(BLOOD.main, .4)); } for (const h of HOLE) if (h > -RH && h < 600 && Math.abs(h) > 12) { halo(x, yOf(h), 34, 1); dot(x, yOf(h), 5, css(BLOOD.core, .95)); } } });
+      fx(t) { const x = X(t); for (const [a, b] of parts0) { const W = (o, amp) => { const p = [], n = Math.max(2, Math.ceil((b - a) / 34)); for (let i = 0; i <= n; i++) { const h = lerp(a, b, i / n), e = Math.sin(Math.PI * i / n); p.push([x + Math.sin(h * .032 + t * 11 + o) * amp * e, yOf(h)]); } return p; }; line(W(0, 5), 46, css(BLOOD.deep, .42)); line(W(1.2, 9), 7, css(BLOOD.main, .42)); line(W(3.4, 11), 3.5, css(BLOOD.main, .5)); } for (const h of HOLE) if (h > -RH && h < 600 && Math.abs(h) > 12) { halo(x, yOf(h), 34, 1); dot(x, yOf(h), 5, css(BLOOD.core, .95)); } } });
   },
   blade(o) {                                           // 出現的那一刻瞄準；地板會擋住，所以可以換面躲
     const w = o.warn || .75, up = player.side > 0, tx = clamp(player.x + (o.dx || 0) * room(), AL(), AR()), ty = laneY(player.side, 46), s = o.from === 'L' ? -1 : o.from === 'R' ? 1 : G.arm2 = -(G.arm2 || 1), x0 = clamp(tx + s * (o.far || rand(170, 320)), AL() - 120, AR() + 120), y0 = up ? RY() - 400 - rand(0, 60) : gy + 10, a = Math.atan2(ty - y0, tx - x0), C = Math.cos(a), Z = Math.sin(a);

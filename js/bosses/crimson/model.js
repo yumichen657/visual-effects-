@@ -42,9 +42,15 @@ const bossSprite = tone => {
   if (foe.vis < .04) return; const [x, y] = bossPos(), up = bossU() > 0, Y = up ? y : y + 150, f = bossF(); c.save(); c.globalAlpha = 1; if (!move && G.bsmear) { c.translate(x, y); c.scale(1.6, .88); c.translate(-x, -y); }
   tone ? sprite(foeDraw, x + 16 * f, Y, 0, 0, foe.vis, tone) : foe.vis > .5 ? sprite(foeDraw, x + 16 * f, Y, Math.min(.42, light * .22), 0) : sprite(foeDraw, x + 16 * f, Y, 0, 0, foe.vis * 1.6, '#1a040d'); c.restore();
 };
-function drawBat(x, y, size, ph, tilt = 0) {        // 一隻蝙蝠：ph 是翅膀拍到哪裡
-  { const f = Math.sin(ph), s = size, w = .55 + .45 * Math.abs(f), Z = -f * .55; c.save(); c.translate(x, y); c.rotate(tilt); c.scale(s, s);
-    const W = d => [[0, -.1], [.35 * d * w, -.35 + Z * .3], [.95 * d * w, -.5 + Z], [1.5 * d * w, .05 + Z], [1.05 * d * w, .02 + Z * .7], [.85 * d * w, .35 + Z * .6], [.5 * d * w, .1 + Z * .3], [.22 * d, .4], [0, .5]]; for (const d of [-1, 1]) { shape(W(d), '#16050c'); line(W(d).slice(1, 4), .12, 'rgba(226,60,98,.9)'); } shape([[-.2, 0], [-.18, -.42], [-.05, -.2], [.05, -.2], [.18, -.42], [.2, 0], [0, .6]], '#16050c'); c.restore(); }
+function drawBat(x, y, size, ph, tilt = 0) {        // 一隻蝙蝠：ph 是翅膀拍到哪裡。翅膀是彎的膜，翅尖比手腕慢半拍，往下拍的時候身體會浮起來
+  const f = Math.sin(ph), g = Math.sin(ph - .95), w = .64 + .36 * Math.cos(ph) * Math.cos(ph), wr = -.4 - f * .42, tp = -.02 - g * .86; c.save(); c.translate(x, y + f * size * .13); c.rotate(tilt + g * .05); c.scale(size, size);
+  for (const d of [-1, 1]) {
+    const k = d * w, edge = () => { c.moveTo(.08 * d, -.14); c.quadraticCurveTo(.3 * k, wr - .1, .62 * k, wr); c.quadraticCurveTo(1.16 * k, wr * .55 + tp * .62 - .12, 1.52 * k, tp); };
+    c.fillStyle = '#16050c'; c.beginPath(); edge(); c.quadraticCurveTo(1.18 * k, tp * .75 - .02, 1.04 * k, tp * .6 + .24); c.quadraticCurveTo(.84 * k, tp * .3 + wr * .2 + .06, .62 * k, wr * .35 + .42); c.quadraticCurveTo(.38 * k, .06, .1 * d, .42); c.closePath(); c.fill();
+    if (size > 6) { c.strokeStyle = 'rgba(232,66,102,.9)'; c.lineWidth = .075; c.lineCap = 'round'; c.beginPath(); edge(); c.stroke(); if (size > 16) { c.strokeStyle = 'rgba(150,26,56,.75)'; c.lineWidth = .045; c.beginPath(); c.moveTo(.62 * k, wr); c.lineTo(1.04 * k, tp * .6 + .24); c.moveTo(.62 * k, wr); c.lineTo(.62 * k, wr * .35 + .42); c.stroke(); } }
+  }
+  c.fillStyle = '#16050c'; c.beginPath(); c.moveTo(-.17, -.1); c.lineTo(-.16, -.46); c.lineTo(-.04, -.27); c.lineTo(.04, -.27); c.lineTo(.16, -.46); c.lineTo(.17, -.1); c.quadraticCurveTo(.2, .3, 0, .62); c.quadraticCurveTo(-.2, .3, -.17, -.1); c.fill();
+  if (size > 16) for (const d of [-1, 1]) dot(.075 * d, -.17, .045, '#ff8fa4'); c.restore();
 }
 function drawBossFx() { for (const b of bats) drawBat(b.x, b.y, b.s * Math.min(1, b.age * 14) * Math.min(1, (b.life - b.age) * 9), b.age * 38 + b.ph, clamp((b.vx || 0) / 900, -.5, .5)); }
 const resetBossFx = () => { bats = []; };

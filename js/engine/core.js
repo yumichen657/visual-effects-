@@ -24,7 +24,7 @@ const cam = { x: 180, y: 200, z: 1 };
 let palNow = null; const withPal = (pal, f) => { const k = palNow; palNow = pal; f(); palNow = k; };       // 在這個函式裡噴出來的粒子都用 pal 的顏色
 const Q = o => { const q = Object.assign({ x: 0, y: 0, w: 50, h: 50, rot: 0, life: .4, age: 0, a: 1, sd: rand(0, 50), ax: [1, 0, 0, 0] }, o); quads.push(q); return q; };
 const add = o => parts.push(Object.assign({ pal: palNow, age: 0, vx: 0, vy: 0, g: 0, drag: 0, size: 2, life: .5, col: el.main }, o));
-const wave = (x, y, s, sp = 1) => { if (waves.length > 3) waves.shift(); waves.push({ x, y, s: calm ? 0 : s, sp, age: 0 }); };
+const wave = (x, y, s, sp = 1, age = 0) => { if (waves.length > 3) waves.shift(); waves.push({ x, y, s: calm ? 0 : s, sp, age }); };      // age：從多大的圈開始擴散（0 會在中心留下一個小圓）
 const quake = v => { if (!calm) shake = Math.max(shake, v * SHAKE); };
 const once = (id, t, f) => { if (mt >= t && !fired[id]) { fired[id] = 1; f(); } };
 const shape = (p, col) => { c.fillStyle = col; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); };
