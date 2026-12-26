@@ -37,6 +37,6 @@ if (!gl) $('msg').hidden = false; else {
   document.documentElement.style.setProperty('--el', el.css); initGl(); glc.addEventListener('webglcontextlost', e => e.preventDefault()); glc.addEventListener('webglcontextrestored', () => { tgt = []; initGl(); resize(); });
   resize(); toMenu(); { const t = gameCam(); snapCam(...t); } update(.001); new ResizeObserver(() => { resize(); dirty = 1; }).observe(stage);
   // 測試用網址：?mode=hard&bar=14 從困難第 14 條開始；?practice=9-3 練第 9 條的第 3 個板子；?finale 直接看結局
-  const U = new URLSearchParams(location.search), m = MODES[U.get('mode')] ? U.get('mode') : 'hard'; if (U.has('finale')) watchFinale(); else if (U.get('practice')) { const [a, b] = U.get('practice').split('-').map(Number); G.mode = m; if (BOARDS[a - 1]) practice(a, clamp(b || 1, 1, 5)); } else if (U.get('bar')) startGame(m, clamp(+U.get('bar') || 1, 1, MODES[m].bars.length) - 1);
+  const U = new URLSearchParams(location.search), m = MODES[U.get('mode')] ? U.get('mode') : 'hard'; if (U.has('finale')) watchFinale(); else if (U.get('practice')) { const [a, b] = U.get('practice').split('-').map(Number); G.mode = m; if (boardsOf(m)[a - 1]) practice(a, clamp(b || 1, 1, 5)); } else if (U.get('bar')) startGame(m, clamp(+U.get('bar') || 1, 1, MODES[m].bars.length) - 1);
   requestAnimationFrame(frame);
 }

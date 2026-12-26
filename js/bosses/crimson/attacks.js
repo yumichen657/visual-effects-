@@ -19,6 +19,9 @@
 //   tide   血潮       { warn, hold }　底下不能待　　fire 緋焰 { x, w, warn, hold }　上面這一段不能站
 //   scythe 鐮擺       { x, amp, T, n, warn }　從天上垂下來擺盪　　wheel 輪斬 { x, spin, turns, dir, warn }　繞著地板轉
 //   cage   血牢       { l, r, warn, hold }　兩邊的牆往內推　　dark 領域 { hold }　天色全黑，只剩紅線（只有畫面）
+//   reel   輪刃       { side, high 多高, from, speed, warn }　轉著慢慢飄過去，佔住一個高度
+//   flow   劍氣流     { from, high 中間多高, amp 起伏多大, wave 起伏多密, n, gap, speed, turn, warn }　一串上下起伏，會穿過地板，從縫裡鑽
+//   （延遲紅線不是新積木：把 line 的 warn 寫長就是「先畫好、晚點才斬」，boards-hard.js 的 late() 會幫你算）
 //   go     移動       { to:'R'|'L'|數字, side, high }
 const ROOM = 590, SPOT = { R: 228, L: -482 };          // 她站在場地外側的左右兩個位置
 const room = () => player.x > AL() + ROOM / 2 ? -1 : 1, aimX = o => o.x != null ? AL() + o.x : player.x + (o.dx || 0) * room();
@@ -53,7 +56,7 @@ function redCut(q, warn) {                             // 先出現一條線，w
   swing(); inRed(() => sparks(q.x - X * .2, q.y - Y * .2, 5, 170, q.a, .5));
   return hazard({ kind: 'line', life: warn + .1, shape: t => t >= warn ? seg : null, seen: () => seg,
     tick() { if (this.age > warn - .3 && this.age < warn) act('sheath'); cue(this, 'cut', warn, () => { cutLine(q, i); swing(); }); },
-    fx(t) { if (t >= warn) return; const g = Math.min(1, t / .06), hot = warn - t < .28, k = hot ? .75 + .25 * Math.sin(clock * 70) : .62 + .2 * Math.sin(clock * 9 + i); redLine([[q.x - X, q.y - Y], [q.x - X + 2 * X * g, q.y - Y + 2 * Y * g]], k, hot); } });
+    fx(t) { if (t >= warn) return; const g = Math.min(1, t / .06), hot = warn - t < .34, k = hot ? .75 + .25 * Math.sin(clock * 70) : warn - t > .9 && warn > 1.6 ? .4 : .62 + .2 * Math.sin(clock * 9 + i); redLine([[q.x - X, q.y - Y], [q.x - X + 2 * X * g, q.y - Y + 2 * Y * g]], k, hot); } });
 }
 const inside = x => x > AL() - 14 && x < AR() + 14;
 
@@ -196,10 +199,25 @@ const ATTACKS = {
       draw(t) { const k = Math.min(1, t / w) * clamp((end + .25 - t) / .25, 0, 1); for (const [x, s] of [[xl(t), 1], [xr(t), -1]]) { c.globalAlpha = .8 * k; for (let i = 0; i < 9; i++) { const y = RY() - 430 + i * 66, wv = Math.sin(clock * 5 + i * 1.7) * 3; shape([[x - s * (17 + wv), y], [x + s * 4, y + 12], [x + s * (7 + wv), y + 34], [x + s * 3, y + 60], [x - s * (15 - wv), y + 70]], i % 2 ? '#4a0a1c' : '#5c0e24'); } c.globalAlpha = 1; } },
       fx(t) { const k = Math.min(1, t / w) * (t < end ? 1 : 0); for (const x of [xl(t), xr(t)]) { line([[x, RY() - 440], [x, gy]], 5, css(BLOOD.main, .5 * k)); line([[x, RY() - 440], [x, gy]], 1.5, css(BLOOD.core, .8 * k)); } } });
   },
+  reel(o) {
+    const side = laneOf(o.side), H = o.high || (side > 0 ? 44 : 62), dir = (o.from || 'R') === 'R' ? -1 : 1, sp = o.speed || 175, w = o.warn || .6, R = 32, x0 = dir < 0 ? AR() + 62 : AL() - 62, y = laneY(side, H), X = t => x0 + dir * sp * Math.max(0, t - w), end = w + (ROOM + 124) / sp, sd = rand(0, 6), A = t => sd + dir * t * 13;
+    act('call'); hazard({ kind: 'reel', life: end, seen: () => [[x0, y, x0 + dir * 700, y, R]], shape: t => t < w ? null : [[X(t), y, X(t), y, R - 3]],
+      tick(dt, t) { if (t > w && Math.random() < dt * 22) { const a = rand(0, TAU); inRed(() => sparks(X(t) + Math.cos(a) * R, y + Math.sin(a) * R, 1, 170, a + dir * 1.5, .4)); } if (Math.random() < .12) redGlow(X(t), y, .4); },
+      draw(t) {                                        // 三片彎月刀繞著轉，中間抓著一隻蝙蝠
+        const k = Math.min(1, t / w * 1.5) * Math.min(1, (end - t) * 5); c.save(); c.globalAlpha = k; c.translate(X(t), y); c.save(); c.rotate(A(t)); for (let i = 0; i < 3; i++) { c.rotate(TAU / 3); const o = [], q = []; for (let j = 0; j <= 9; j++) { const v = j / 9, a = v * v * 1.25 * -dir, r = 7 + v * 34, wd = 9 * Math.sin(Math.PI * Math.pow(v, .7)) + .5, b = a + wd / r; o.push([Math.cos(a) * r, Math.sin(a) * r]); q.unshift([Math.cos(b) * r, Math.sin(b) * r]); } shape([...o, ...q], '#3a0918'); line(o, 1.8, '#ff6d8c'); line(q.slice(0, 6), 1, '#f3dde2'); } c.restore(); drawBat(0, 0, 13, t * 22, dir * .15); c.restore(); },
+      fx(t) { const x = X(t), k = Math.min(1, t / w), g = c.createRadialGradient(x, y, 6, x, y, 52); g.addColorStop(0, css(BLOOD.deep, .5 * k)); g.addColorStop(1, css(BLOOD.deep, 0)); c.fillStyle = g; c.fillRect(x - 52, y - 52, 104, 104); for (let i = 0; i < 3; i++) { const p = []; for (let j = 0; j < 5; j++) { const a = A(t) + i * TAU / 3 - 1.25 * dir - j * .09 * dir, r = 41 - j * 1.5; p.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } line(p, 1.8, css(BLOOD.main, .5 * k)); } } });
+  },
+  flow(o) {
+    const dir = (o.from || 'R') === 'R' ? -1 : 1, n = o.n || 12, gap = o.gap || .13, sp = o.speed || 360, w = o.warn || .5, H = o.high == null ? 20 : o.high, amp = o.amp == null ? 120 : o.amp, k = o.wave || .55, ph = o.turn || 0, x0 = dir < 0 ? AR() + 62 : AL() - 62;
+    const hs = Array.from({ length: n }, (_, i) => clamp(H + amp * Math.sin(ph + i * k), -128, 400)), P2 = hs.map((h, i) => [i, RY() - h]).filter(([i]) => hs[i] > 8 || hs[i] < -TH - 8), X = (i, t) => x0 + dir * sp * (t - w - i * gap); if (!G.busy) act('point');
+    hazard({ kind: 'flow', life: w + (n - 1) * gap + (ROOM + 130) / sp, seen: () => [[x0, RY(), x0 + dir * 700, RY(), 9]], shape: t => { const l = []; for (const [i, y] of P2) { const x = X(i, t); if (t > w + i * gap && Math.abs(x - MX() + 65) < 345) l.push([x, y - 7, x, y + 7, 6]); } return l.length ? l : null; },
+      draw(t) { for (const [i, y] of P2) { const a = t - w - i * gap; if (a < -.25) continue; const x = X(i, Math.max(t, w + i * gap)), z = clamp((a + .25) * 4, 0, 1); c.save(); c.translate(x, y); c.scale(-dir * z, z); const p = [], q = []; for (let j = 0; j <= 10; j++) { const v = j / 5 - 1; p.push([-15 + 17 * v * v, v * 19]); q.unshift([-4 + 6 * v * v, v * 19]); } shape([...p, ...q], '#4a0a1c'); line(p, 2, '#ff6d8c'); c.restore(); } },
+      fx(t) { for (const [i, y] of P2) if (t > w + i * gap) { const x = X(i, t); const g = c.createLinearGradient(x, 0, x - dir * 44, 0); g.addColorStop(0, css(BLOOD.main, .42)); g.addColorStop(1, css(BLOOD.main, 0)); shape([[x + dir * 12, y], [x, y - 15], [x - dir * 44, y - 4], [x - dir * 44, y + 4], [x, y + 15]], g); } } });
+  },
   dark: o => hazard({ kind: 'dark', life: o.hold || 4, tick(dt, t) { G.dark = Math.max(G.dark || 0, Math.min(1, t * 4) * Math.min(1, (this.life - t) * 3)); } }),
 };
 // 第一次遇到某一招時，畫面下方顯示的一句話
 const TIPS = {
   line: '紅線不會痛，等她收刀才會斬', wave: '小月牙跳過去，大月牙要翻面', bats: '蝠群沿直線飛，跳過去或翻面', burst: '蝙蝠往外散開，站在空隙裡', gate: '蝠牆只有一個洞，光點就是洞口', blade: '飛劍照出現的順序射過來，一直移動',
-  rain: '落劍只打地板上面', thorn: '血棘只刺地板底下', dash: '她蹲低就是要衝了：跳過去或翻面', dive: '離開落點，再跳過兩邊的劍氣', iai: '亮起來的範圍都會被斬到', tide: '湖水變紅：先回地板上面', fire: '地板裂開發光：先翻到底下', scythe: '巨刃會盪到地板上，翻下去最安全', wheel: '跟在轉動的刀後面，換面躲過去', cage: '血牆往內推，別碰到',
+  rain: '落劍只打地板上面', thorn: '血棘只刺地板底下', dash: '她蹲低就是要衝了：跳過去或翻面', dive: '離開落點，再跳過兩邊的劍氣', iai: '亮起來的範圍都會被斬到', tide: '湖水變紅：先回地板上面', fire: '地板裂開發光：先翻到底下', scythe: '巨刃會盪到地板上，翻下去最安全', wheel: '跟在轉動的刀後面，換面躲過去', cage: '血牆往內推，別碰到', reel: '輪刃飄得很慢，會佔住一個高度', flow: '看縫隙，劍氣高的時候從下面過',
 };

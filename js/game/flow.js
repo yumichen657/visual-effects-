@@ -8,7 +8,7 @@ const G = {
 const FLY = ['pull', 'dive', 'fall', 'cine', 'back', 'dead', 'end', 'win'];                                        // 這些時候不能操作
 const go = st => { G.st = st; G.t = 0; G.ev = {}; buttons(); }, at = (id, t, f) => { if (G.t >= t && !G.ev[id]) { G.ev[id] = 1; f(); } };
 const barNo = () => G.prac ? G.prac.bar : G.bars[G.no], isLast = () => !G.prac && G.no === G.bars.length - 1, skillOf = k => isLast() && MODES[G.mode].finale ? FINALE : SKILL_ORDER[k % SKILL_ORDER.length];
-const paceNow = () => { const M = MODES[G.mode], n = M.bars.length; return lerp(M.pace[0], M.pace[1], n > 1 ? clamp((G.prac ? M.bars.indexOf(G.prac.bar) < 0 ? n - 1 : M.bars.indexOf(G.prac.bar) : G.no) / (n - 1), 0, 1) : 0) * BOARDS[barNo() - 1].haste; };
+const paceNow = () => { const M = MODES[G.mode], n = M.bars.length; return lerp(M.pace[0], M.pace[1], n > 1 ? clamp((G.prac ? M.bars.indexOf(G.prac.bar) < 0 ? n - 1 : M.bars.indexOf(G.prac.bar) : G.no) / (n - 1), 0, 1) : 0) * boardsOf(G.mode)[barNo() - 1].haste; };
 
 function clean() { run = null; swords = []; cels = []; bats = []; quads = []; scars = []; G.flecks = []; move = null; G.hook = null; }
 function placeAll() {                                  // 兩個人回到橋上的起始位置
@@ -22,7 +22,7 @@ function startBar() { clean(); placeAll(); player.hp = player.max; panel(null); 
 function practice(bar, board) { Object.assign(G, { prac: { bar, board, n: 0 }, bars: [], no: 0, hits: 0, seen: {} }); player.max = player.hp = MODES[G.mode].hp; foe.hp = foe.lag = 1; startBar(); }
 function watchFinale() { Object.assign(G, { prac: null, mode: 'hard', bars: MODES.hard.bars, no: MODES.hard.bars.length - 1, hits: 0, tries: 0, time: 0, show: 1 }); player.max = player.hp = MODES.hard.hp; foe.hp = foe.lag = 1 / G.bars.length; clean(); placeAll(); panel(null); player.abs = null; G.bx = G.by = 0; G.hpK = 1 / G.bars.length / .66; G.hpMin = 0; startMove(FINALE); go('cine'); }
 function nextBoard() {                                 // 從這條血的 5 個板子抽 1 個，不會連續兩次一樣
-  const B = BOARDS[barNo() - 1], L = B.boards, pool = L.filter(d => d.name !== G.last), d = G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; G.orb = 0; G.orbShow = 0;
+  const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d.name !== G.last), d = G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; G.orb = 0; G.orbShow = 0;
   G.banner = { t: 0, a: G.prac ? `練習　第 ${barNo()} 條血` : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, paceNow()); go('fight');
 }
 const onAttack = name => { if (TIPS[name] && !G.seen[name]) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };

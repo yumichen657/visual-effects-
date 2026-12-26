@@ -1,5 +1,5 @@
-// ==================== 緋翼劍姬：15 條血 × 每條 5 個板子 ====================
-// 打到第幾條血，就從那一條的 5 個板子裡隨機抽 1 個。簡單只用第 1~5 條、普通用 1~10、困難用 1~15（在 config.js 的 MODES 改）
+// ==================== 緋翼劍姬：第 1～10 條血 × 每條 5 個板子 ====================
+// 打到第幾條血，就從那一條的 5 個板子裡隨機抽 1 個。簡單用第 1~5 條、普通用 1~10。困難的第 1~5 條也是這裡，第 6~15 條寫在 boards-hard.js
 //
 // ===== 怎麼寫一個新板子 =====
 //   { name: '名字', steps: [
@@ -103,50 +103,5 @@ const BOARDS = [
     { name: '牢與浪', steps: [[0, 'cage', { l: 220, r: 110, warn: .8, hold: 6.4 }], [1.2, 'wave', {}], [1.9, 'wave', { size: 'm' }], [2.7, 'wave', { side: 'me' }], [3.1, 'line', { warn: .9 }], [3.9, 'wave', { size: 'l', speed: 450, warn: .5 }], [4.8, 'wave', { side: 'me' }], [5.2, 'line', { warn: .88 }], [5.9, 'wave', { side: 'me', size: 'm' }], [1.6, 'blade', { warn: .72 }], [2.2, 'blade', { warn: .72 }], [4.4, 'blade', { warn: .7 }]] },
     { name: '牢中網', steps: [[0, 'cage', { l: 140, r: 140, warn: .8, hold: 6.8 }], [1.1, 'web', { n: 7, high: 220, warn: 1 }], [2.2, 'wave', { side: 'me' }], [3, 'web', { n: 6, high: -13, turn: .2, warn: 1 }], [4, 'blade', { warn: .7 }], [4.3, 'blade', { warn: .7 }], [4.8, 'web', { n: 7, high: 220, turn: .2, warn: .98 }], [5.8, 'line', { h: 1, side: 'me', warn: .86 }], [6.1, 'line', { warn: .9 }]] },
     { name: '牢與影', steps: [[0, 'cage', { l: 150, r: 150, warn: .8, hold: 6.8 }], [1.1, 'dash', { ghost: 1, side: 'me', warn: .68 }], [1.6, 'line', { warn: .88 }], [2.3, 'dash', { ghost: 1, side: 'me', from: 'L', warn: .68 }], [3.2, 'dive', { warn: .78 }], [4.7, 'dash', { side: 'me', warn: .67 }], [5.1, 'dash', { ghost: 1, side: 'other', from: 'L', warn: .7 }], [6, 'dash', { side: 'me', from: 'L', warn: .66 }], [4.3, 'line', { warn: .86 }], [5.5, 'line', { warn: .86 }]] },
-  ] },
-
-  // ---------- 第 11 條：血潮與緋焰 ----------
-  { theme: '血潮', haste: 1.03, boards: [
-    { name: '漲潮', steps: [[0, 'tide', { warn: 1.05, hold: 3 }], ...row(1.2, .5, 5, 'line', () => ({ warn: .95 })), [4.3, 'fire', { warn: 1, hold: 2.2 }], ...row(5.3, .45, 4, 'thorn', () => ({ warn: .82 }))] },
-    { name: '火海', steps: [[0, 'fire', { warn: 1.05, hold: 2.4 }], [1.5, 'thorn', { warn: .9 }], [2.1, 'thorn', { warn: .85 }], [2.7, 'thorn', { warn: .8 }], [4, 'tide', { warn: 1, hold: 2.6 }], [5.2, 'wave', {}], [6.2, 'wave', { size: 'm' }]] },
-    { name: '半邊火', steps: [[0, 'fire', { x: 0, w: 320, warn: 1.1, hold: 1.6 }], [.9, 'tide', { warn: 1.1, hold: 4.4 }], [2.8, 'fire', { x: 290, w: 330, warn: 1.1, hold: 1.5 }], [5.1, 'fire', { x: 0, w: 320, warn: 1.1, hold: 1 }]] },
-    { name: '潮上浪', steps: [[0, 'tide', { warn: 1, hold: 5 }], [1, 'wave', {}], [2, 'wave', { from: 'L' }], [3, 'wave', { size: 'm' }], [4.1, 'bats', { high: 150, n: 9 }], [5.1, 'wave', {}], [6.4, 'line', { h: 1, side: 1, warn: 1 }]] },
-    { name: '火下棘', steps: [[0, 'fire', { warn: 1.05, hold: 3.6 }], ...row(1.5, .55, 5, 'thorn', () => ({ warn: .9 })), [4.2, 'tide', { warn: 1.1, hold: 1.4 }], [5.9, 'dive', { warn: .9 }]] },
-  ] },
-
-  // ---------- 第 12 條：居合 ----------
-  { theme: '居合', haste: 1.06, boards: [
-    { name: '三段居合', steps: [[0, 'iai', { warn: .85 }], [.8, 'iai', { band: 'high', warn: .8 }], [1.6, 'iai', { band: 'full', warn: .8 }], [2.5, 'iai', { side: -1, warn: .72 }], [3.3, 'iai', { band: 'low', from: 'L', warn: .72 }], [4, 'iai', { band: 'high', from: 'L', warn: .7 }], [4.7, 'iai', { side: 'me', band: 'full', from: 'L', warn: .74 }], [5.5, 'iai', { side: 'me', band: 'full', from: 'L', warn: .74 }], [6.3, 'line', { warn: .85 }]] },
-    { name: '居合與線', steps: [[0, 'iai', { warn: .8 }], [.4, 'line', { warn: .95 }], [1.4, 'iai', { band: 'high', warn: .8 }], [1.6, 'line', { warn: .95 }], [1.7, 'line', { dx: 88, warn: .95 }], [2.8, 'iai', { side: 'me', band: 'full', from: 'L', warn: .8 }], [3.4, 'line', { warn: .9 }], [4, 'line', { d: 1, warn: .92 }], [4.1, 'line', { d: -1, warn: .92 }], [4.9, 'iai', { side: 'me', warn: .75 }], [5.6, 'iai', { side: 'me', band: 'full', from: 'L', warn: .75 }], [6, 'line', { warn: .88 }]] },
-    { name: '一瞬', steps: row(0, .82, 9, 'iai', i => ({ side: i % 3 === 2 ? 'me' : 1, band: ['low', 'high', 'full'][i % 3], from: i > 4 ? 'L' : 'R', warn: .8 })) },
-    { name: '居合突進', steps: [[0, 'iai', { band: 'high', warn: .8 }], [.85, 'dash', { warn: .66 }], [1.8, 'iai', { band: 'full', from: 'L', warn: .78 }], [2.6, 'dash', { side: 'me', from: 'L', warn: .66 }], [3.2, 'line', { warn: .88 }], [3.9, 'iai', { side: 'me', warn: .75 }], [4.7, 'dash', { side: 'me', ghost: 1, from: 'L', warn: .66 }], [5.2, 'dash', { side: 'me', warn: .66 }], [6.2, 'iai', { side: 'me', band: 'full', from: 'L', warn: .75 }]] },
-    { name: '劍陣居合', steps: [...row(0, .34, 4, 'blade', () => ({ warn: .7 })), [1.7, 'iai', { side: 'me', warn: .82 }], ...row(2.7, .32, 4, 'blade', () => ({ warn: .7 })), [4.3, 'iai', { band: 'full', from: 'L', warn: .82 }], ...row(5.4, .3, 5, 'blade', () => ({ warn: .68 }))] },
-  ] },
-
-  // ---------- 第 13 條：鐮與輪 ----------
-  { theme: '鐮與輪', haste: 1.05, boards: [
-    { name: '鐮擺', steps: [[0, 'scythe', { x: 295, n: 3, warn: .95, T: 1.25 }], ...row(1, .6, 4, 'thorn', () => ({ warn: .8 })), [4, 'scythe', { x: 180, n: 2, warn: .85, T: 1.2 }], [4.4, 'scythe', { x: 430, n: 2, dir: -1, warn: .85, T: 1.2 }], [5, 'thorn', { warn: .78 }], [5.6, 'thorn', { warn: .78 }]] },
-    { name: '輪斬', steps: [[0, 'wheel', { spin: 1.9, warn: 1, turns: 1 }], [4.6, 'wheel', { spin: 2.1, dir: -1, warn: .9, turns: 1 }]] },
-    { name: '輪上線', steps: [[0, 'wheel', { spin: 1.7, warn: 1, turns: 1.5 }], [1.6, 'line', { warn: 1 }], [3, 'line', { warn: .95 }], [4.4, 'line', { warn: .95 }], [6.8, 'iai', { band: 'full', warn: .9 }]] },
-    { name: '鐮下浪', steps: [[0, 'scythe', { x: 140, n: 5, warn: .85, T: 1.2 }], [.9, 'wave', { side: 'me' }], [1.9, 'wave', { side: 'me' }], [2.9, 'wave', { side: 'me' }], [3.9, 'wave', { side: 'me' }], [5.2, 'wave', { size: 'l', speed: 430 }], [6.2, 'wave', { side: 'me', from: 'L', speed: 430 }]] },
-    { name: '輪與蝠', steps: [[0, 'wheel', { spin: 1.9, dir: -1, warn: .95, turns: 1 }], [1.4, 'bats', { side: 1, high: 140, n: 7 }], [2.6, 'line', { warn: .95 }], [4, 'gate', { hole: 'jump', speed: 400 }], [5.2, 'gate', { hole: 'under', speed: 400 }], [6.3, 'burst', { x: 300, high: 200, n: 15, warn: .6 }], [6.8, 'line', { warn: .95 }]] },
-  ] },
-
-  // ---------- 第 14 條：領域（天色全黑，前面學過的全部混在一起）----------
-  { theme: '領域', haste: 1.08, boards: [
-    { name: '闇・格子', steps: [[0, 'dark', { hold: 8 }], ...row(.3, .07, 7, 'line', i => ({ x: 25 + i * 90, warn: 1.05 })), [.5, 'line', { h: 1, side: 'me', warn: 1 }], [1.6, 'blade', { warn: .7 }], [1.9, 'blade', { warn: .7 }], [2.4, 'web', { n: 8, high: 220, warn: 1 }], [3.5, 'web', { n: 6, high: -13, turn: .2, warn: 1 }], [4.5, 'dash', { side: 'me', ghost: 1, warn: .68 }], ...row(5.2, .07, 7, 'line', i => ({ x: 25 + i * 90, warn: 1, tilt: -.1 })), [5.5, 'line', { h: 1, side: 'me', warn: .95 }], [6.7, 'iai', { side: 'me', band: 'full', from: 'L', warn: .75 }]] },
-    { name: '闇・追獵', steps: [[0, 'dark', { hold: 8 }], ...row(.3, .36, 6, 'line', i => ({ warn: .85, tilt: alt(i, .08, -.08) })), [2.9, 'dash', { side: 'me', warn: .68 }], ...row(3.8, .34, 5, 'line', () => ({ warn: .82 })), [5.8, 'dash', { side: 'me', from: 'L', warn: .66 }], [6.7, 'dive', { warn: .78 }]] },
-    { name: '闇・輪迴', steps: [[0, 'dark', { hold: 8.4 }], [.2, 'wheel', { spin: 2.1, warn: .95, turns: 1 }], [1.6, 'line', { warn: .95 }], [2.8, 'line', { warn: .9 }], [4.4, 'wheel', { spin: 2.3, dir: -1, warn: .85, turns: 1 }], [5.6, 'line', { warn: .9 }], [6.8, 'line', { warn: .9 }]] },
-    { name: '闇・潮火', steps: [[0, 'dark', { hold: 8 }], [.2, 'tide', { warn: .95, hold: 2.4 }], [1, 'wave', {}], [1.8, 'wave', { from: 'L', size: 'm' }], [2.4, 'line', { warn: .9 }], [3.1, 'fire', { warn: .95, hold: 2.3 }], ...row(4, .36, 5, 'thorn', () => ({ warn: .74 })), [5.6, 'tide', { warn: .95, hold: 1.8 }], [6.4, 'iai', { warn: .76 }], [6.9, 'line', { warn: .85 }]] },
-    { name: '闇・群影', steps: [[0, 'dark', { hold: 8 }], ...row(.3, .52, 7, 'dash', i => ({ ghost: 1, side: i > 1 ? 'me' : 1, from: alt(i, 'R', 'L'), warn: .68 })), [2.6, 'line', { warn: .9 }], [4.2, 'gate', { hole: 'under', speed: 440 }], [5.2, 'dash', { ghost: 1, side: 'me', warn: .68 }], [5.7, 'dash', { ghost: 1, side: 'me', from: 'L', warn: .68 }], [6.6, 'iai', { band: 'full', warn: .76 }], [7, 'line', { warn: .85 }]] },
-  ] },
-
-  // ---------- 第 15 條：開大（比別的長一倍，躲完才能勾最後一顆球）----------
-  { theme: '緋月終幕', haste: 1.05, boards: [
-    { name: '千刃緋月', steps: [[0, 'dark', { hold: 15 }], ...row(.3, .26, 9, 'blade', () => ({ warn: .72 })), [3.3, 'wave', { size: 'l', speed: 430, warn: .55 }], [4.5, 'wave', { side: -1, speed: 430 }], ...row(5.8, .09, 9, 'rain', i => ({ x: 20 + i * 69, warn: .85 })), ...row(7.3, .09, 9, 'thorn', i => ({ x: 570 - i * 69, warn: .85 })), [8.8, 'web', { n: 7, high: 220, warn: 1 }], [10.2, 'web', { n: 5, high: -13, turn: .2, warn: 1 }], ...row(11.6, .28, 5, 'blade', () => ({ warn: .68 })), [13.4, 'iai', { band: 'full', warn: .8 }], [14.3, 'iai', { side: -1, from: 'L', warn: .75 }]] },
-    { name: '血月輪舞', steps: [[0, 'dark', { hold: 15 }], [.2, 'wheel', { spin: 2.1, warn: .9, turns: 1.5 }], [2, 'line', { warn: .95 }], [3.4, 'line', { warn: .9 }], [5.8, 'dash', { side: 'me', warn: .68 }], [6.6, 'dash', { ghost: 1, side: 'me', from: 'L', warn: .68 }], [7.4, 'dash', { side: 'me', from: 'L', warn: .68 }], [8.6, 'scythe', { x: 295, n: 3, warn: .8, T: 1.2 }], [9.6, 'thorn', { warn: .8 }], [10.6, 'thorn', { warn: .78 }], [11.6, 'thorn', { warn: .78 }], [13.2, 'gate', { hole: 'jump', speed: 420 }], [14.4, 'gate', { hole: 'under', speed: 420 }]] },
-    { name: '無光之海', steps: [[0, 'dark', { hold: 15 }], [.2, 'tide', { warn: .95, hold: 4 }], [1.1, 'wave', { size: 'm' }], [2.1, 'wave', { from: 'L' }], [3, 'bats', { high: 150, n: 9 }], [3.9, 'wave', {}], [5, 'fire', { warn: .95, hold: 3 }], ...row(6, .38, 6, 'thorn', () => ({ warn: .76 })), [8.8, 'cage', { l: 130, r: 130, warn: .7, hold: 5.6 }], ...row(10, .4, 4, 'line', () => ({ warn: .82 })), [12, 'dive', { warn: .8 }], [13.6, 'iai', { side: 'me', warn: .78 }]] },
-    { name: '百鬼夜行', steps: [[0, 'dark', { hold: 15 }], ...row(.3, .5, 8, 'dash', i => ({ ghost: i === 7 ? 0 : 1, side: i > 2 ? 'me' : 1, from: alt(i, 'R', 'L'), warn: .68 })), [2.4, 'line', { warn: .88 }], [5.2, 'gate', { hole: 'ground', speed: 430 }], [6.2, 'gate', { hole: 'under', speed: 430, from: 'L' }], [7.3, 'gate', { hole: 'jump', speed: 430 }], [8.5, 'burst', { x: 300, high: 200, n: 16, speed: 290, warn: .55 }], [9, 'line', { warn: .9 }], [10.1, 'dive', { warn: .75 }], [11.5, 'dive', { side: -1, warn: .82 }], [12.9, 'dive', { warn: .72 }], [14, 'iai', { side: 'me', warn: .75 }]] },
-    { name: '緋月領域', steps: [[0, 'dark', { hold: 15 }], ...row(.3, .07, 7, 'line', i => ({ x: 10 + i * 96, warn: 1.05 })), [.6, 'line', { h: 1, side: 'me', warn: 1 }], ...row(2, .07, 7, 'line', i => ({ x: 58 + i * 80, warn: 1, tilt: .1 })), [3.4, 'iai', { band: 'low', warn: .78 }], [4.2, 'iai', { band: 'high', warn: .75 }], [5, 'iai', { band: 'full', warn: .78 }], [6.3, 'web', { n: 7, high: 230, warn: 1 }], [7.6, 'web', { n: 7, high: 230, turn: .22, warn: 1 }], ...row(9, .32, 6, 'line', i => ({ warn: .8, tilt: alt(i, .1, -.1) })), [11.7, 'line', { h: 1, side: 'me', warn: .9 }], [12.6, 'line', { h: 1, side: 'me', warn: .85 }], [13.5, 'dash', { side: 'me', warn: .66 }]] },
   ] },
 ];

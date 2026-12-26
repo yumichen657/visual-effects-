@@ -6,7 +6,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js')
 const any = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k === 'width' || k === 'height' ? 300 : any, set: () => true, apply: () => any, construct: () => any });
 const ctx = Object.assign(globalThis, { document: { getElementById: () => any, createElement: () => any, documentElement: any }, Image: function () { return {}; }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1 });
 const go = s => vm.runInThisContext(s), load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
-for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/attacks.js', 'bosses/crimson/boards.js', 'game/board.js']) load(f);
+for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/attacks.js', 'bosses/crimson/boards.js', 'bosses/crimson/boards-hard.js', 'game/board.js']) load(f);
 go(`
 var G = { bx: 228, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0 };
 vw = 844 / (390 / 330); vh = 330; gy = vh * .5 + 104; hx = vw / 2 - 98; ex = vw / 2 + 62;
@@ -50,14 +50,14 @@ function playBoard(def, pace, seed, o) {
 }
 var PRO = { react: .2, look: 1.5, every: 6, width: 60, pad: 4 }, CASUAL = { react: .3, look: 1.3, every: 6, think: 12, width: 36, pad: 7, lag: .0001, shaky: .08 };
 `);
-const N = +process.argv[2] || 3, R = (process.argv[3] || '1-15').split('-').map(Number), A = R[0], Z = R[1] || R[0], B = go('BOARDS'), M = go('MODES'), only = process.argv[4];
-ctx.B = B; let bad = 0; const per = [];
+const N = +process.argv[2] || 3, R = (process.argv[3] || '1-15').split('-').map(Number), A = R[0], Z = R[1] || R[0], S = { easy: go('BOARDS'), normal: go('BOARDS'), hard: go('HARD') }, M = go('MODES'), only = process.argv[4];
+let bad = 0; const per = [];
 for (let b = A; b <= Z; b++) for (let k = 0; k < 5; k++) {
-  const def = B[b - 1].boards[k], out = []; ctx.def = def; let casual = 0, cn = 0, secs = 0;
-  for (const m of Object.keys(M)) { const i = M[m].bars.indexOf(b); if (i < 0 || only && only !== m) continue; const L = M[m].bars.length, pace = (M[m].pace[0] + (M[m].pace[1] - M[m].pace[0]) * i / (L - 1)) * B[b - 1].haste; let miss = [];
+  let def, out = [], shown = '';  let casual = 0, cn = 0, secs = 0;
+  for (const m of Object.keys(M)) { const i = M[m].bars.indexOf(b); if (i < 0 || only && only !== m) continue; def = ctx.def = S[m][b - 1].boards[k]; if (!shown.includes(def.name)) shown += (shown ? '／' : '') + def.name; const L = M[m].bars.length, pace = (M[m].pace[0] + (M[m].pace[1] - M[m].pace[0]) * i / (L - 1)) * S[m][b - 1].haste; let miss = [];
     for (let s = 1; s <= N; s++) { const r = go(`playBoard(def, ${pace}, ${s + b * 100 + k * 10}, PRO)`); if (r.stuck) miss.push('卡住'); if (r.hits.length) miss.push(`種子${s}:` + r.hits.map(h => h.join('')).join(',')); secs = r.t; }
     if (m === 'hard') for (let s = 1; s <= N * 4; s++) { casual += go(`playBoard(def, ${pace}, ${s + 50}, CASUAL)`).hits.length; cn++; }
     if (miss.length) { bad++; out.push(`${M[m].name} ${miss.length}/${N} 被打中 → ${miss.slice(0, 3).join(' ; ')}`); } }
-  if (cn) (per[b] = per[b] || []).push(casual / cn); console.log(`${b}-${k + 1} ${def.name}　${secs.toFixed(1)} 秒　一般人平均被打 ${cn ? (casual / cn).toFixed(2) : '-'} 次　${out.length ? '✗ ' + out.join('　') : '✓'}`);
+  if (cn) (per[b] = per[b] || []).push(casual / cn); console.log(`${b}-${k + 1} ${shown}　${secs.toFixed(1)} 秒　一般人平均被打 ${cn ? (casual / cn).toFixed(2) : '-'} 次　${out.length ? '✗ ' + out.join('　') : '✓'}`);
 }
 console.log('\n每條血平均：' + per.map((l, i) => l ? `${i}:${(l.reduce((a, c) => a + c, 0) / l.length).toFixed(2)}` : '').filter(Boolean).join('  ') + `\n高手沒辦法全躲的：${bad} 個`);

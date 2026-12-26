@@ -16,8 +16,9 @@ js/characters/fox/             主角
 js/bosses/common.js            所有 Boss 共用：位置、扣血、被打的反應
 js/bosses/crimson/             緋翼劍姬
   model.js                       圖怎麼切、蝙蝠
-  attacks.js                     17 種攻擊積木 ← 每種的設定寫在檔案最上面
-  boards.js                      15 條血 × 5 個板子 ← 寫新板子改這裡
+  attacks.js                     19 種攻擊積木 ← 每種的設定寫在檔案最上面
+  boards.js                      第 1～10 條血的板子（簡單、普通，以及困難的前 5 條）
+  boards-hard.js                 困難第 6～15 條的板子：好幾層攻擊疊在一起
 js/game/                       流程、血條選單、按鍵、結局動畫、板子執行器
 js/engine/                     畫面引擎：骨架、火、水、場景、光暈
 tests/bots.mjs                 自動玩過每個板子，確認躲得掉
@@ -25,7 +26,7 @@ tests/bots.mjs                 自動玩過每個板子，確認躲得掉
 
 ## 寫一個新板子
 
-在 `boards.js` 找到要放的那條血，加一行：
+在 `boards.js`（困難第 6 條以後是 `boards-hard.js`）找到要放的那條血，加一行：
 
 ```js
 { name: '我的板子', steps: [

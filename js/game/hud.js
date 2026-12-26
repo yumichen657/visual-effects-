@@ -47,7 +47,7 @@ function panel(k) {
 const pick = { bar: 1, board: 1, mode: 'normal' };      // 練習：選了哪一條血、哪一個板子、多快
 function drawPrac() {
   const B = $('pBar'), L = $('pBoard'), M = $('pMode'), mk1 = (box, n, on1, text, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on1); b.addEventListener('click', () => { f(); drawPrac(); }); box.append(b); }; for (const x of [B, L, M]) x.textContent = '';
-  BOARDS.forEach((d, i) => mk1(B, i, pick.bar === i + 1, String(i + 1), () => { pick.bar = i + 1; })); $('pTheme').textContent = BOARDS[pick.bar - 1].theme;
-  BOARDS[pick.bar - 1].boards.forEach((d, i) => mk1(L, i, pick.board === i + 1, d.name, () => { pick.board = i + 1; })); for (const m in MODES) mk1(M, m, pick.mode === m, MODES[m].name, () => { pick.mode = m; });
+  const A = boardsOf(pick.mode); pick.bar = Math.min(pick.bar, A.length); A.forEach((d, i) => mk1(B, i, pick.bar === i + 1, String(i + 1), () => { pick.bar = i + 1; })); $('pTheme').textContent = A[pick.bar - 1].theme;
+  A[pick.bar - 1].boards.forEach((d, i) => mk1(L, i, pick.board === i + 1, d.name, () => { pick.board = i + 1; })); for (const m in MODES) mk1(M, m, pick.mode === m, MODES[m].name, () => { pick.mode = m; });
 }
 function setPause(v) { if (v && ($('pause').hidden || !$('panel').hidden)) return; G.paused = v; last = 0; if (v) { touch.clear(); held.l = held.r = 0; syncKeys(); panel('pause'); } else panel(null); }
