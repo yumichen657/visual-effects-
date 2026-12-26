@@ -1,10 +1,7 @@
 // ==================== 操作：左邊滑動走路，右邊上面是跳、下面是翻；鍵盤也能玩 ====================
-const CAN = ['intro', 'fight', 'orb', 'stun', 'again', 'rage'];
+const CAN = ['intro', 'fight', 'stun', 'again', 'rage'];
 const pressJ = () => { if (CAN.includes(G.st)) player.wantJ = .17; };
-function pressF() {                                    // 平常是翻面；球亮的時候變成勾鎖
-  if (G.st === 'orb') { const p = player, foot = standY() - p.h, s = [p.x, p.side < 0 ? foot + 96 : foot]; p.abs = s.slice(); p.ang = 0; p.side = 1; p.h = p.air = p.spin = p.dive = 0; p.face = 1; FOX.at = {}; G.hook = { s, from: [p.x + 12, s[1] - 60], q: 0 }; go('pull'); tip(''); }
-  else if (CAN.includes(G.st)) player.wantF = .17;
-}
+const pressF = () => { if (CAN.includes(G.st)) player.wantF = .17; };
 const touch = new Map(), held = { l: 0, r: 0 };         // touch：哪根手指按著哪個鍵；held：鍵盤
 
 // ---------- 左邊的方向鍵：按住左右滑 ----------
@@ -35,4 +32,4 @@ const openPrac = () => { G.paused = false; if (G.st !== 'menu') toMenu(); panel(
 $('toPrac').addEventListener('click', openPrac); $('sel').addEventListener('click', openPrac); $('pBack').addEventListener('click', () => panel('menu'));
 $('pGo').addEventListener('click', () => { G.mode = pick.mode; practice(pick.bar, pick.board); }); $('pEnd').addEventListener('click', watchFinale); $('pause').addEventListener('click', () => setPause(true));
 const root = document.documentElement;
-if (root.requestFullscreen) { $('full').hidden = false; $('full').addEventListener('click', async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await root.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch (e) {} }); document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? '離開' : '全螢幕'; }); }
+if (root.requestFullscreen) { $('full').hidden = false; $('full').addEventListener('click', async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else { await root.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch (e) {} }); document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; $('full').setAttribute('aria-label', on ? '離開全螢幕' : '全螢幕'); $('full').querySelector('use').setAttribute('href', on ? '#i-exit' : '#i-full'); }); }

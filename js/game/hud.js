@@ -2,7 +2,7 @@
 const HPC = ['#ff5a4d', '#f0903c', '#d9568c'];          // 每一條血換一個顏色，看得出來換條了
 const tip = s => { $('tip').textContent = s; $('tip').hidden = !s; };
 const inFinale = () => move === FINALE || (G.st === 'end' || G.st === 'win') && !!MODES[G.mode].finale;       // 結局動畫時，畫面上什麼字都不要
-function buttons() { const o = G.st === 'orb'; $('bF').textContent = o ? '勾鎖' : player.side < 0 ? '翻上' : '下翻'; $('bF').classList.toggle('hook', o); $('pad').classList.toggle('dim', FLY.includes(G.st)); $('pad').hidden = ['menu', 'art'].includes(G.st) || inFinale(); $('pause').hidden = ['menu', 'art', 'win', 'dead'].includes(G.st); if ($('panel').hidden) $('top').hidden = inFinale(); }
+function buttons() { const up = player.side < 0; $('bF').classList.toggle('up', up); $('bF').setAttribute('aria-label', up ? '翻上' : '下翻'); $('pad').classList.toggle('dim', FLY.includes(G.st)); $('pad').hidden = ['menu', 'art'].includes(G.st) || inFinale(); $('pause').hidden = ['menu', 'art', 'win', 'dead'].includes(G.st); if ($('panel').hidden) $('top').hidden = inFinale(); }
 function drawUi() {
   const q = S * px, F = '"Noto Sans TC","PingFang TC",sans-serif'; u.setTransform(1, 0, 0, 1, 0, 0); u.clearRect(0, 0, uic.width, uic.height); u.setTransform(q, 0, 0, q, 0, 0);
   drawChunks();

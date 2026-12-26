@@ -15,7 +15,13 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 /* 右上角：暫停、全螢幕 */
 #top{position:absolute;right:12px;top:8px;display:flex;gap:8px;z-index:2}
-#top button{padding:0 14px;border-radius:22px;background:var(--deep);font-size:14px}
+#top button{width:46px;padding:0;border-radius:50%;background:var(--deep)}
+
+/* 圖示：線條用按鍵的文字顏色，地板那條淡一點 */
+svg use,svg symbol{pointer-events:none}
+button svg,#how svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+symbol .floor{opacity:.5}
+#top svg{width:24px;height:24px}
 
 /* 操作按鍵 */
 #pad{transition:opacity .15s}
@@ -31,11 +37,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #move.l .al,#move.r .ar{border-color:var(--el)}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#35596a;border:1.5px solid #86a1aa;pointer-events:none}
 #move.on{border-color:#86a1aa}#move.on #knob{background:#4a7487;border-color:var(--ink)}
-#pad button{right:var(--inR);width:76px;height:76px;border-radius:50%;font-weight:900;font-size:19px}
+#pad button{right:var(--inR);width:76px;height:76px;padding:0;border-radius:50%}
+#pad svg{width:44px;height:44px}
+#bF.up svg{transform:scaleY(-1)}/* 在地板底下：箭頭往上 */
 #pad button.on{background:#28495a;border-color:var(--ink);transform:scale(.95)}
 #bF{bottom:16px}#bJ{bottom:104px}
-#pad #bF.hook{background:var(--el);border-color:var(--ink);color:#0b1a22;animation:pop .7s ease-in-out infinite alternate}
-@keyframes pop{to{transform:scale(1.12)}}
 #tip{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);margin:0;padding:4px 14px;border-radius:4px 14px;background:var(--deep);font-size:14px;white-space:nowrap;pointer-events:none}
 #tip.up{bottom:auto;top:14px}
 
@@ -76,7 +82,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #m-hard{background:#4a1022!important;border-color:#b43a58!important}
 #m-hard small{color:#f2c6d0!important}
 #how{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 12px;font-size:14px}
-#how dt{font-weight:700}#how dd{margin:0;color:var(--soft)}
+#how dt{display:flex;align-items:center;gap:6px;font-weight:700}#how svg{width:18px;height:18px;margin:0;color:var(--el)}#how dd{margin:0;color:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .plain{width:100%;border-radius:4px 14px;background:transparent;border:1.5px solid var(--rim);font-size:15px;font-weight:700}
 .main{width:100%;min-height:48px;border-radius:4px 14px;background:var(--el);color:#0b1a22;font-weight:900;font-size:18px}
@@ -90,4 +96,4 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #prac .row{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
 @media (max-width:600px) and (orientation:landscape),(max-height:600px) and (orientation:portrait){#menu .cols{gap:6px 16px}#prac #pBar{display:grid;grid-template-columns:repeat(8,1fr)}}
 @media (max-height:350px),(max-width:350px) and (orientation:portrait){#panel>div{padding:10px 16px}#panel h1{font-size:20px}#modes button{min-height:50px;padding:4px 14px}}
-@media (prefers-reduced-motion:reduce){#pad #bF.hook,#art.in #aName,#art.in #aRole{animation:none}}
+@media (prefers-reduced-motion:reduce){#art.in #aName,#art.in #aRole{animation:none}}

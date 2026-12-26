@@ -1,13 +1,13 @@
 // ==================== 暴走：她的血條歸零之後 ====================
 // 流程：最後一條血被打光 → 她散成蝙蝠 → 紅月升起，蝙蝠在空中聚回來 → 張開血翼 → 連續撲殺（板子在 boards-rage.js）
-//       → 血條變成一條燒著的火，燒完就沒力氣了 → 最後一顆球亮起 → 最後一擊
+//       → 血條變成一條燒著的火，燒完就沒力氣了 → 自動衝上去最後一擊
 const raging = () => !['end', 'win', 'menu', 'art'].includes(G.st) && (!!G.rage || !!G.prac && G.prac.bar === boardsOf(G.mode).length);                  // 現在是不是暴走中（練習也算）
 const RG = { shots: [], eye: [], next: 0, pi: 0, pool: Array.from({ length: 5 }, mk) };             // 殘影（每張只畫一次，之後重複貼）、眼睛拖出的紅光
 const RAGE_IN = 2.75;                                   // 變身幾秒後開打
 
 function startRage(again) {                             // again：死掉後直接從這裡重來
   clean(); if (again) { placeAll(); player.hp = player.max; panel(null); } else { player.hp = Math.min(player.max, player.hp + TUNE.heal + 1); player.pose = toPose(PB); splash(hx + meX, 30, 420, 0); }
-  Object.assign(G, { rage: 1, left: MODES[G.mode].rage, burn: 0, orb: 0, orbShow: 0, bx: MX() + 150 - ex, by: -RH - 150, bf: 1, bu: 1, goal: null, busy: 0, rot: 0, clip: null, blink: 0, back: again ? null : [hx + meX, gy] }); foe.hp = 0; foe.gone = 1; foe.vis = 0; tip(''); go('rage');
+  Object.assign(G, { rage: 1, left: MODES[G.mode].rage, burn: 0, bx: MX() + 150 - ex, by: -RH - 150, bf: 1, bu: 1, goal: null, busy: 0, rot: 0, clip: null, blink: 0, back: again ? null : [hx + meX, gy] }); foe.hp = 0; foe.gone = 1; foe.vis = 0; tip(''); go('rage');
 }
 function rageTick(dt) {
   const p = player, t = G.t, [x, y] = [MX() + 150, RY() - 150];

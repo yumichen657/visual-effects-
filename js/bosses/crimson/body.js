@@ -37,9 +37,9 @@ function bossTo(to, side = 1, high = 0, blink = 0) {   // 換位置：同一側�
 const bossHome = () => { bossTo('R', 1); act('bidle'); };
 const face = f => { if (G.bf !== f) { G.bf = f; turnBody(BB); } };
 function bossIdle(dt) {
-  if (G.blink > 0 && (G.blink -= dt) <= 0) appear(); const g = G.goal, up = !move && G.bu > 0 && (G.by < -RH - 14 || wild() && !['orb', 'dive', 'fall', 'back'].includes(G.st)); G.wing = (G.wing || 0) + ((up && !foe.gone ? G.st === 'rage' && G.t < 2 ? .34 : 1 : 0) - (G.wing || 0)) * Math.min(1, dt * (G.st === 'rage' ? 14 : 9));
+  if (G.blink > 0 && (G.blink -= dt) <= 0) appear(); const g = G.goal, up = !move && G.bu > 0 && (G.by < -RH - 14 || wild() && !['qte', 'dive', 'fall', 'back'].includes(G.st)); G.wing = (G.wing || 0) + ((up && !foe.gone ? G.st === 'rage' && G.t < 2 ? .34 : 1 : 0) - (G.wing || 0)) * Math.min(1, dt * (G.st === 'rage' ? 14 : 9));
   if (!move && !G.busy && !g && G.st === 'fight' && !(G.bpose === 'skid' && G.ct < .42)) face(player.x < ex + G.bx ? 1 : -1);                 // 沒在忙的時候會轉過來看著玩家
-  if (move || G.busy || !g || !['fight', 'orb', 'intro', 'again'].includes(G.st)) { BM.vx *= Math.exp(-6 * dt); BM.vy *= Math.exp(-6 * dt); return; }
+  if (move || G.busy || !g || !['fight', 'qte', 'intro', 'again'].includes(G.st)) { BM.vx *= Math.exp(-6 * dt); BM.vy *= Math.exp(-6 * dt); return; }
   // 飛過去：先加速再煞車，不是等速滑過去；從地板起飛前先蹲一下，落地時會沉一下
   const sky = g[1] < -RH - 14, low = G.by > -RH - 6; if (sky && low && !G.hop) { G.hop = wild() ? .03 : .09; if (!G.clip) act('hop'); BB.qs += 2.4; } if (G.hop > 0) { G.hop -= dt; if (G.hop > 0) return; G.hop = -1; BB.qs -= 5; BM.vy = -260; puff(ex + G.bx, 10, 1); }
   const mad = wild(), W2 = mad ? 170 : 62, D2 = mad ? 20 : 12.5, n = 2; for (let i = 0; i < n; i++) { const d = dt / n, dx = g[0] - G.bx, dy = g[1] + (sky ? Math.sin(clock * 3.2) * 9 : 0) - G.by; BM.vx += (W2 * dx - D2 * BM.vx) * d; BM.vy += (W2 * dy - D2 * BM.vy) * d; G.bx += BM.vx * d; G.by += BM.vy * d; }

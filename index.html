@@ -6,19 +6,27 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>月湖決鬥</title>
-<meta name="description" content="在月湖的石橋上躲開緋翼劍姬的攻擊，用勾鎖反擊。簡單、普通、困難三種模式。">
+<meta name="description" content="在月湖的石橋上躲開緋翼劍姬的攻擊，躲完自動反擊。簡單、普通、困難三種模式。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Yuji+Boku&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- 按鍵的圖示 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-jump" viewBox="0 0 48 48"><path d="M24 33V9M13 20 24 9l11 11"/><path class="floor" d="M10 41h28"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 48 48"><path class="floor" d="M4 22h15M37 22h7"/><path d="M28 42V13a9 9 0 0 0-9-7 9 9 0 0 0-9 7M18 32l10 10 10-10"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 48 48"><path d="M17 12v24M31 12v24"/></symbol>
+  <symbol id="i-full" viewBox="0 0 48 48"><path d="M10 19v-9h9M29 10h9v9M38 29v9h-9M19 38h-9v-9"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 48 48"><path d="M19 10v9h-9M38 19h-9v-9M29 38v-9h9M10 29h9v9"/></symbol>
+</defs></svg>
 <div id="app">
   <div id="stage"><canvas id="gl" role="img" aria-label="狐耳劍士在湖上的石橋和緋翼劍姬對戰"></canvas><canvas id="ui" aria-hidden="true"></canvas><p id="msg" hidden>這個瀏覽器不支援 WebGL2，無法顯示特效。請更新瀏覽器再試一次。</p></div>
   <p id="tip" hidden></p>
   <div id="pad" hidden>
     <div id="move" role="group" aria-label="左右移動：按住左右滑"><i class="al"></i><i class="ar"></i><b id="knob"></b></div>
-    <button type="button" id="bJ">跳</button><button type="button" id="bF">下翻</button>
+    <button type="button" id="bJ" aria-label="跳"><svg><use href="#i-jump"/></svg></button><button type="button" id="bF" aria-label="下翻"><svg><use href="#i-flip"/></svg></button>
   </div>
-  <div id="top"><button type="button" id="pause" hidden>暫停</button><button type="button" id="full" hidden>全螢幕</button></div>
+  <div id="top"><button type="button" id="pause" aria-label="暫停" hidden><svg><use href="#i-pause"/></svg></button><button type="button" id="full" aria-label="全螢幕" hidden><svg><use href="#i-full"/></svg></button></div>
 
   <!-- 立繪鑒賞 -->
   <div id="art" hidden>
@@ -38,7 +46,7 @@
           <button type="button" id="m-hard"><b>困難</b><small></small></button>
         </div>
         <div>
-          <dl id="how"><dt>左右</dt><dd>按住左下角左右滑，地板底下也能走</dd><dt>跳</dt><dd>按兩次是兩段跳；在底下按只會翻上來</dd><dt>下翻</dt><dd>翻到地板底下，可以一直待著</dd><dt>勾鎖</dt><dd>躲完一個板子球會亮，下翻鍵變成勾鎖</dd></dl>
+          <dl id="how"><dt>左右</dt><dd>按住左下角左右滑，地板底下也能走</dd><dt><svg><use href="#i-jump"/></svg>跳</dt><dd>按兩次是兩段跳；在底下按只會翻上來</dd><dt><svg><use href="#i-flip"/></svg>下翻</dt><dd>翻到地板底下，可以一直待著</dd><dt>反擊</dt><dd>躲完一個板子，會自動衝上去放技能</dd></dl>
           <div class="two"><button type="button" class="plain" id="toPrac">練習單一板子</button><button type="button" class="plain" id="toArt">立繪鑒賞</button></div>
         </div>
       </div>
