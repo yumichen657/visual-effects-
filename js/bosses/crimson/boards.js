@@ -15,13 +15,13 @@ const alt = (i, a, b) => i % 2 ? b : a;
 
 const BOARDS = [
 
-  // ---------- 第 1 條：血線 ----------
-  { theme: '血線', haste: 0.95, boards: [
-    { name: '三線', steps: [...row(0, .14, 3, 'line', i => ({ dx: [0, 92, -92][i], warn: 1.25 })), ...row(2.1, .14, 3, 'line', i => ({ dx: [0, 92, -92][i], warn: 1.2, tilt: .1 })), ...row(4.2, .13, 5, 'line', i => ({ dx: [0, 88, -88, 176, 264][i], warn: 1.25 }))] },
-    { name: '翻面', steps: [[0, 'line', { h: 1, side: 'me', warn: 1.25 }], [1.7, 'line', { h: 1, side: 'me', warn: 1.2 }], [3.4, 'line', { h: 1, side: 1, warn: 1.1 }], [4.9, 'line', { h: 1, side: -1, warn: 1.1 }], [6.4, 'line', { warn: 1.1 }]] },
-    { name: '交叉', steps: [[0, 'line', { d: 1, warn: 1.3 }], [.12, 'line', { d: -1, warn: 1.3 }], [2, 'line', { d: 1, warn: 1.25 }], [2.12, 'line', { d: -1, warn: 1.25 }], [2.3, 'line', { d: 1, dx: 170, warn: 1.25 }], [4.3, 'line', { d: 1, warn: 1.2 }], [4.42, 'line', { d: -1, warn: 1.2 }], [4.6, 'line', { d: 1, dx: 170, warn: 1.2 }], [4.72, 'line', { d: -1, dx: 170, warn: 1.2 }]] },
-    { name: '順斬', steps: [...row(0, .12, 9, 'line', i => ({ x: 18 + i * 69, warn: 1.25 })), ...row(3.4, .12, 9, 'line', i => ({ x: 572 - i * 69, warn: 1.2 }))] },
-    { name: '追線', steps: [...row(0, .62, 5, 'line', i => ({ warn: 1.05, tilt: alt(i, .06, -.06) })), [3.9, 'line', { h: 1, side: 'me', warn: 1.25 }]] },
+  // ---------- 第 1 條：四招 ----------（一次只出一招，一個板子認一招，最後一個四招輪一遍）
+  { theme: '四招', haste: 1, boards: [
+    { name: '認月牙', steps: beats(.35, [['moon', { warn: .9 }]], [['moon', { from: 'L', warn: .85 }]], [['moon', { side: 'me', n: 2, gap: .8, warn: .8 }]], [['moon', { size: 'm', warn: .85 }]]) },
+    { name: '認衝刺', steps: beats(.45, [['rush', { warn: .95 }]], [['rush', { from: 'L', lane: 'me', warn: .9 }]], [['rush', { lane: 'under', warn: .9 }]], [['rush', { dive: 1, warn: .95 }]], [['rush', { from: 'L', lane: 'me', warn: .85 }]]) },
+    { name: '認近身砍', steps: beats(.55, [['near', { warn: .85 }]], [['near', { warn: .8 }]], [['near', { n: 2, gap: .8, warn: .8 }]], [['near', { n: 3, gap: .7, warn: .75 }]]) },
+    { name: '認線', steps: beats(.5, [['cut', { L: cols(75, 110, 5), warn: .9 }]], [['cut', { L: cols(20, 110, 6), warn: .9 }]], [['cut', { L: cols(60, 160, 4, { d: 1 }), warn: .95 }]], [['cut', { L: [{ h: 1, side: 'me' }], warn: 1 }]]) },
+    { name: '四招輪流', steps: beats(.45, [['moon', { warn: .85 }]], [['rush', { from: 'L', lane: 'me', warn: .9 }]], [['near', { warn: .8 }]], [['cut', { L: cols(75, 110, 5), warn: .9 }]], [['moon', { side: 'me', warn: .8 }]]) },
   ] },
 
   // ---------- 第 2 條：劍氣 ----------
@@ -51,13 +51,13 @@ const BOARDS = [
     { name: '蝠與線', steps: [[0, 'bats', { n: 7 }], [1.1, 'line', { warn: 1.1 }], [2.3, 'bats', { high: 140, n: 10 }], [2.8, 'line', { warn: 1.15 }], [2.95, 'line', { dx: 90, warn: 1.15 }], [4.4, 'bats', { n: 8 }], [5.4, 'line', { h: 1, side: 'me', warn: 1.15 }]] },
   ] },
 
-  // ---------- 第 5 條：墜斬 ----------
-  { theme: '墜斬', haste: 1, boards: [
-    { name: '三墜', steps: [...row(0, 1.6, 5, 'dive', i => ({ warn: .92 - i * .03 }))] },
-    { name: '墜與雨', steps: [[0, 'dive', { warn: .9 }], ...row(1.4, .1, 6, 'rain', i => ({ dx: [0, 70, -70, 140, -140, 210][i], warn: .9 })), [3.1, 'dive', { warn: .88 }], ...row(4.5, .1, 6, 'rain', i => ({ dx: [0, 70, -70, 140, -140, 210][i], warn: .9 })), [6.1, 'dive', { warn: .85 }]] },
-    { name: '湖底來', steps: [[0, 'dive', { side: -1, warn: 1 }], [1.7, 'dive', { warn: .88 }], [2.9, 'line', { warn: 1 }], [3.7, 'dive', { side: -1, warn: .95 }], [5.3, 'dive', { warn: .85 }], [6.4, 'line', { warn: 1 }]] },
-    { name: '墜與浪', steps: [[0, 'dive', { warn: .9 }], [1.9, 'wave', { size: 'l', speed: 400, warn: .65 }], [3.4, 'dive', { warn: .9 }], [5.3, 'wave', { size: 'm', speed: 420 }], [6.4, 'wave', {}]] },
-    { name: '墜與線', steps: [[0, 'line', { warn: 1 }], [.12, 'line', { dx: 90, warn: 1 }], [1.3, 'dive', { warn: .88 }], [2.4, 'line', { warn: 1 }], [3.1, 'line', { h: 1, side: 'me', warn: 1.05 }], [4.4, 'dive', { warn: .86 }], [5.5, 'line', { d: 1, warn: 1 }], [5.6, 'line', { d: -1, warn: 1 }], [6.6, 'dive', { warn: .84 }]] },
+  // ---------- 第 5 條：連招 ----------（同一招換花樣，或兩種招一前一後）
+  { theme: '連招', haste: 1, boards: [
+    { name: '三道月', steps: beats(.35, [['moon', { n: 3, gap: .75, warn: .8 }]], [['moon', { size: 'l', warn: .85 }]], [['moon', { sky: 1, from: 'L', n: 3, gap: .6, warn: .8 }]], [['moon', { side: -1, warn: .75 }]]) },
+    { name: '來回衝', steps: beats(.3, [['rush', { warn: .8 }]], .15, [['rush', { from: 'L', lane: 'me', warn: .75 }]], .15, [['rush', { lane: 'me', warn: .75 }]], [['rush', { dive: 1, from: 'L', warn: .85 }]], .2, [['rush', { dive: 1, warn: .8 }]], [['rush', { lane: 'me', warn: .7 }]]) },
+    { name: '砍完接月', steps: beats(.4, [['near', { n: 3, gap: .65, warn: .75 }]], .1, [['moon', { size: 'm', warn: .7 }]], [['near', { n: 3, gap: .62, warn: .7 }]], .1, [['moon', { side: 'me', n: 2, gap: .7, warn: .7 }]]) },
+    { name: '線接衝', steps: beats(.4, [['cut', { L: cols(20, 110, 6), warn: .8 }]], .1, [['rush', { lane: 'me', warn: .75 }]], [['cut', { L: cols(75, 110, 5), warn: .8 }]], .1, [['rush', { from: 'L', lane: 'me', warn: .72 }]], [['cut', { web: [295, 260], n: 5, warn: .85 }]]) },
+    { name: '連環', steps: beats(.3, [['rush', { warn: .8 }]], .15, [['near', { n: 2, gap: .62, warn: .7 }]], [['cut', { L: cols(75, 110, 5), warn: .75 }]], .15, [['moon', { side: 'me', warn: .65 }]], [['near', { n: 2, gap: .6, warn: .68 }]]) },
   ] },
 
   // ---------- 第 6 條：蝠牆 ----------
@@ -96,12 +96,12 @@ const BOARDS = [
     { name: '網中影', steps: [[0, 'web', { n: 6, high: 220, warn: 1.05 }], [1.1, 'dash', { ghost: 1, side: 'me', warn: .7 }], [2.1, 'web', { n: 5, high: -13, turn: .2, warn: 1.05 }], [3.2, 'dash', { side: 'me', from: 'L', warn: .7 }], [3.7, 'dash', { ghost: 1, side: 'me', warn: .7 }], [4.7, 'web', { n: 7, high: 220, turn: .15, warn: 1.05 }], [5.8, 'dash', { side: 'me', warn: .68 }], [6.3, 'dash', { ghost: 1, side: 'me', from: 'L', warn: .68 }], [1.5, 'line', { warn: .92 }], [4.2, 'line', { warn: .92 }]] },
   ] },
 
-  // ---------- 第 10 條：血牢 ----------
-  { theme: '血牢', haste: 1.06, boards: [
-    { name: '牢中線', steps: [[0, 'cage', { l: 180, r: 180, warn: .8, hold: 6.4 }], ...row(1.3, .36, 6, 'line', i => ({ warn: .82, tilt: alt(i, .06, -.06) })), [3.6, 'line', { h: 1, side: 'me', warn: .85 }], [4, 'line', { warn: .88 }], [4.9, 'line', { d: 1, warn: .88 }], [5, 'line', { d: -1, warn: .88 }], [5.8, 'iai', { side: 'me', warn: .75 }], [3.2, 'wave', { side: 'me', warn: .5 }]] },
-    { name: '牢中雨', steps: [[0, 'cage', { l: 150, r: 150, warn: .8, hold: 6.6 }], ...[0, 1, 2, 4, 5].flatMap(k => [[1.2, 'rain', { x: 150 + k * 58, warn: .85 }], [1.2, 'thorn', { x: 440 - k * 58, warn: .85 }]]), [2, 'wave', { side: 'me', warn: .45 }], ...[0, 2, 3, 4, 5].flatMap(k => [[2.7, 'rain', { x: 150 + k * 58, warn: .82 }], [2.7, 'thorn', { x: 440 - k * 58, warn: .82 }]]), [3.5, 'wave', { side: 'me', warn: .45 }], ...[0, 1, 2, 3, 5].flatMap(k => [[4.2, 'rain', { x: 150 + k * 58, warn: .82 }], [4.2, 'thorn', { x: 150 + k * 58, warn: .82 }]]), [5, 'line', { h: 1, side: 'me', warn: .85 }], [5.7, 'dash', { side: 'me', warn: .68 }], [2.2, 'line', { warn: .88 }], [3.7, 'line', { warn: .88 }], [5.3, 'line', { warn: .88 }]] },
-    { name: '牢與浪', steps: [[0, 'cage', { l: 220, r: 110, warn: .8, hold: 6.4 }], [1.2, 'wave', {}], [1.9, 'wave', { size: 'm' }], [2.7, 'wave', { side: 'me' }], [3.1, 'line', { warn: .9 }], [3.9, 'wave', { size: 'l', speed: 450, warn: .5 }], [4.8, 'wave', { side: 'me' }], [5.2, 'line', { warn: .88 }], [5.9, 'wave', { side: 'me', size: 'm' }], [1.6, 'blade', { warn: .72 }], [2.2, 'blade', { warn: .72 }], [4.4, 'blade', { warn: .7 }]] },
-    { name: '牢中網', steps: [[0, 'cage', { l: 140, r: 140, warn: .8, hold: 6.8 }], [1.1, 'web', { n: 7, high: 220, warn: 1 }], [2.2, 'wave', { side: 'me' }], [3, 'web', { n: 6, high: -13, turn: .2, warn: 1 }], [4, 'blade', { warn: .7 }], [4.3, 'blade', { warn: .7 }], [4.8, 'web', { n: 7, high: 220, turn: .2, warn: .98 }], [5.8, 'line', { h: 1, side: 'me', warn: .86 }], [6.1, 'line', { warn: .9 }]] },
-    { name: '牢與影', steps: [[0, 'cage', { l: 150, r: 150, warn: .8, hold: 6.8 }], [1.1, 'dash', { ghost: 1, side: 'me', warn: .68 }], [1.6, 'line', { warn: .88 }], [2.3, 'dash', { ghost: 1, side: 'me', from: 'L', warn: .68 }], [3.2, 'dive', { warn: .78 }], [4.7, 'dash', { side: 'me', warn: .67 }], [5.1, 'dash', { ghost: 1, side: 'other', from: 'L', warn: .7 }], [6, 'dash', { side: 'me', from: 'L', warn: .66 }], [4.3, 'line', { warn: .86 }], [5.5, 'line', { warn: .86 }]] },
+  // ---------- 第 10 條：雙招 ----------（她和黑色分身一起出，最多兩種招同時）
+  { theme: '雙招', haste: 1.02, boards: [
+    { name: '月過線', steps: beats(.35, [['cut', { L: cols(75, 110, 5), warn: 1.35 }], ['moon', { warn: .65 }, .15]], [['cut', { L: cols(20, 110, 6), warn: 1.35 }], ['moon', { side: 'me', from: 'L', warn: .65 }, .15]], [['moon', { n: 2, gap: .65, warn: .6 }]]) },
+    { name: '雙影衝', steps: beats(.35, [['rush', { warn: .75 }], ['rush', { lane: 'air', warn: .85 }, .1]], [['rush', { from: 'L', lane: 'under', warn: .75 }], ['rush', { lane: 'air', warn: .85 }, .1]], [['rush', { dive: 1, warn: .75 }], ['rush', { dive: 1, from: 'L', warn: .75 }, .5]], [['rush', { lane: 'me', warn: .65 }]]) },
+    { name: '砍與線', steps: beats(.35, [['cut', { L: cols(75, 110, 5), warn: 1 }], ['near', { warn: .6 }, .2]], [['cut', { L: cols(20, 110, 6), warn: 1 }], ['near', { warn: .6 }, .2]], [['near', { n: 4, gap: .52, warn: .6 }]], [['cut', { web: [295, 260], n: 6, dark: 1, warn: .8 }]]) },
+    { name: '上下月', steps: beats(.3, [['moon', { warn: .7 }], ['moon', { side: -1, from: 'L', warn: .7 }, .45]], [['moon', { sky: 1, n: 3, gap: .5, warn: .7 }]], [['moon', { size: 'l', warn: .75 }]], [['moon', { size: 'm', warn: .65 }], ['moon', { side: -1, warn: .65 }]]) },
+    { name: '四招齊', steps: beats(.3, [['rush', { lane: 'me', warn: .68 }]], .1, [['near', { n: 2, gap: .52, warn: .6 }]], [['cut', { L: cols(20, 110, 6), warn: 1.2 }], ['moon', { warn: .6 }, .1]], .1, [['rush', { from: 'L', lane: 'me', warn: .65 }]], [['near', { n: 3, gap: .5, warn: .6 }]]) },
   ] },
 ];

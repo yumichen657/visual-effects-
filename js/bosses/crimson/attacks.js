@@ -79,15 +79,10 @@ function perch(from, high) {                           // 飛到某個位置再�
   if (G.busy || G.blink > 0) return; if (from == null) { if (G.perchT > clock && G.perchT < clock + 2) return; G.perchT = clock + 1; G.pn = ((G.pn || 0) + 1 + Math.floor(Math.random() * 3)) % PERCH.length; [from, high] = PERCH[G.pn]; } else G.perchT = clock + .8;
   bossTo(from, 1, high);
 }
-function restless(dt) {                                // 沒在出招的時候不會呆站：半秒後就換個位置、指著你、甩刀。只是動作，不會傷人
-  const free = G.st === 'fight' && !move && !G.busy && !G.clip && !foe.gone && !(G.blink > 0) && Math.hypot(BM.vx, BM.vy) < 60 && G.bu > 0; G.idle = free ? (G.idle || 0) + dt : 0; if (G.idle < (wild() ? .2 : .45)) return; G.idle = 0; const n = G.rn = ((G.rn || 0) + 1) % 4;
-  if (n % 2 === 0) { const side = G.bx > (SPOT.R + SPOT.L) / 2 ? 1 : -1, home1 = side > 0 ? SPOT.R : SPOT.L, h = [150, 260, 90, 210][Math.floor(clock * 3) % 4]; G.goal = [home1 - side * (10 + 90 * H1(Math.floor(clock * 7))), -RH - h]; act(n ? 'spin' : 'taunt'); }      // 在自己那一側飛高飛低
-  else act(n === 1 ? 'taunt' : 'spin');
-}
 const face = f => { if (G.bf !== f) { G.bf = f; turnBody(BB); } };
 function bossIdle(dt) {
   if (G.blink > 0 && (G.blink -= dt) <= 0) appear(); const g = G.goal, up = !move && G.bu > 0 && (G.by < -RH - 14 || wild() && !['orb', 'dive', 'fall', 'back'].includes(G.st)); G.wing = (G.wing || 0) + ((up && !foe.gone ? G.st === 'rage' && G.t < 2 ? .34 : 1 : 0) - (G.wing || 0)) * Math.min(1, dt * (G.st === 'rage' ? 14 : 9));
-  restless(dt); if (!move && !G.busy && !g && G.st === 'fight' && !(G.bpose === 'skid' && G.ct < .42)) face(player.x < ex + G.bx ? 1 : -1);                 // 沒在忙的時候會轉過來看著玩家
+  if (!move && !G.busy && !g && G.st === 'fight' && !(G.bpose === 'skid' && G.ct < .42)) face(player.x < ex + G.bx ? 1 : -1);                 // 沒在忙的時候會轉過來看著玩家
   if (move || G.busy || !g || !['fight', 'orb', 'intro', 'again'].includes(G.st)) { BM.vx *= Math.exp(-6 * dt); BM.vy *= Math.exp(-6 * dt); return; }
   // 飛過去：先加速再煞車，不是等速滑過去；從地板起飛前先蹲一下，落地時會沉一下
   const sky = g[1] < -RH - 14, low = G.by > -RH - 6; if (sky && low && !G.hop) { G.hop = wild() ? .03 : .09; if (!G.clip) act('hop'); BB.qs += 2.4; } if (G.hop > 0) { G.hop -= dt; if (G.hop > 0) return; G.hop = -1; BB.qs -= 5; BM.vy = -260; puff(ex + G.bx, 10, 1); }
@@ -316,6 +311,7 @@ const ATTACKS = {
 };
 // 第一次遇到某一招時，畫面下方顯示的一句話
 const TIPS = {
+  moon: '她刀往後舉：月牙。光有多高，月牙就有多高', rush: '她趴低：衝刺。離開那條紅帶', near: '她站到你旁邊舉刀：近身砍。快離開原地', cut: '她收刀站好：線。站到線和線中間',
   line: '紅線不會痛，等她收刀才會斬', claw: '爪痕會抓在你剛剛站的地方，一直移動', wave: '小月牙跳過去，大月牙要翻面', bats: '蝠群沿直線飛，跳過去或翻面', burst: '蝙蝠往外散開，站在空隙裡', gate: '蝠牆只有一個洞，光點就是洞口', blade: '飛劍照出現的順序射過來，一直移動',
   rain: '落劍只打地板上面', thorn: '血棘只刺地板底下', dash: '她蹲低就是要衝了：跳過去或翻面', dive: '離開落點，再跳過兩邊的劍氣', iai: '亮起來的範圍都會被斬到', tide: '湖水變紅：先回地板上面', fire: '地板裂開發光：先翻到底下', scythe: '巨刃會盪到地板上，翻下去最安全', wheel: '跟在轉動的刀後面，換面躲過去', cage: '血牆往內推，別碰到', sky: '她飛起來了：月牙會斜著劈向你剛剛站的地方', swoop: '她要從空中斜著衝下來，離開那條紅帶', reel: '輪刃很大但很慢：兩段跳過去，或換面', flow: '看縫隙，劍氣高的時候從下面過',
 };

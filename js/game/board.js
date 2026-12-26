@@ -1,7 +1,7 @@
 // ==================== 板子執行器：照時間表出招、判定、結束 ====================
 // 一個板子＝{ name, steps: [[第幾秒, 招式, { 設定 }], ...] }，寫在 Boss 自己的 boards.js
 // 每個招式會放出一個或多個「危險物」：
-//   { life: 活多久, shape(age): 那一刻會打到人的線段 [[x0, y0, x1, y1, 半徑], ...] 或 null, tick(dt, age), draw(age), fx(age) }
+//   { life: 活多久, back(age): 畫在人物後面的東西, shape(age): 那一刻會打到人的線段 [[x0, y0, x1, y1, 半徑], ...] 或 null, tick(dt, age), draw(age), fx(age) }
 // shape 只看 age，不看別的東西 → 可以先算出「等一下」會打到哪裡，自動測試就靠這個確認每個板子躲得掉
 let run = null;
 function startBoard(def, pace = 1) { run = { def, pace, t: 0, i: 0, hz: [], tail: 0, steps: def.steps.slice().sort((a, b) => a[0] - b[0]) }; run.total = run.steps[run.steps.length - 1][0] + 1.6; }
@@ -23,6 +23,7 @@ function segGap(ax, ay, bx, by, cx, cy, dx, dy) {
 }
 function touching(p, list) { if (!list) return null; const k = bodyLine(p); for (const s of list) { if (Math.min(s[0], s[2]) - s[4] - 9 > p.x || Math.max(s[0], s[2]) + s[4] + 9 < p.x) continue; if (segGap(s[0], s[1], s[2], s[3], ...k) < s[4] + BODY_R) return s; } return null; }
 function boardHits() { for (const h of run.hz) { const s = h.shape && touching(player, h.shape(h.age)); if (s) { hurtPlayer(player.x < (s[0] + s[2]) / 2 ? -1 : 1); return; } } }
+const drawBoardBack = () => { if (run) for (const h of run.hz) if (h.back) h.back(h.age); };      // 畫在人物後面的東西（衝刺的紅帶），才不會把人蓋住
 const drawBoard = () => { if (run) for (const h of run.hz) if (h.draw) h.draw(h.age); };
 function boardFx() {
   if (!run) return; c.save(); c.beginPath(); c.rect(-3000, -3000, 9000, gy + 3002); c.clip(); for (const h of run.hz) if (h.fx) h.fx(h.age); c.restore();
