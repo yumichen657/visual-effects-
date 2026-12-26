@@ -1,5 +1,6 @@
 // 自動玩家：不開畫面，把每個板子真的玩過很多次，確認「躲得掉」，也估計有多難。
 // 用法：node tests/bots.mjs [次數=3] [只看第幾條，例如 7 或 7-9；rage＝暴走]
+//   照譜＝完全照板子上寫的動作玩（跳、下翻、翻上……），站在不同位置、按鍵時間有誤差，也不能被打中。被打中＝動作和攻擊沒對好
 //   高手＝0.2 秒才反應、只看得到已經出現的東西；一般人＝反應慢、只看近的、手會抖
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js');
@@ -51,16 +52,38 @@ function playBoard(def, pace, seed, o) {
   }
   return { t, hits, stuck: 1 };
 }
+// 照譜玩：不看畫面上有什麼，只在寫好的那一拍做寫好的動作
+function playScore(def, pace, seed, x0, slip) {
+  seedN = seed * 7919 + 13; for (let i = 0; i < 9; i++) Math.random();
+  Object.assign(player, { x: AL() + x0, vx: 0, h: 0, vh: 0, side: 1, jumps: 0, air: 0, dive: 0, ang: 0, spin: 0, inv: 0 }); Object.assign(G, { goal: null, bx: SPOT.R, by: -RH, bf: 1, bu: 1, busy: 0, blink: 0 }); SHOWN.body = null; quads = []; parts = []; bats = []; scars = [];
+  startBoard(def, pace); clock = 0; let t = 0; const hits = [], how = def.steps.how.map(([T, name, atk]) => ({ T, name, atk, off: rand(-1, 1) * slip, did: 0 }));
+  for (let n = 0; n < 4200; n++) {
+    t += DT; clock += DT; let dir = 0, j = false, f = false, now = run.t;
+    for (const q of how) {
+      if (q.did > 8) continue; const mine = q.atk, left = (q.T - now) / pace + q.off;
+      if (q.name === '跳' && !q.did && left < .36) { j = true; q.did = 9; }
+      if (q.name === '兩段跳' && (!q.did && left < .52 || q.did === 1 && left < .24)) { j = true; q.did = q.did ? 9 : 1; }
+      if (q.name === '下翻' && !q.did && left < .3) { if (player.side > 0) f = true; q.did = 9; }
+      if (q.name === '翻上' && !q.did && left < .25) { if (player.side < 0) j = true; q.did = 9; }
+      if (q.name === '閃開') { const far = mine.some(a => (a[1] || {}).sky) ? 140 : 125, see = mine.some(a => (a[1] || {}).sky) ? .6 : mine.some(a => (a[1] || {}).dive) ? .55 : .36; if (q.did === 0 && left < see) { q.did = 1; q.x = player.x; q.d = player.x > AL() + ROOM / 2 ? -1 : 1; } if (q.did === 1) { if (Math.abs(player.x - q.x) < far && left > -.05) dir = q.d; else q.did = 9; } }
+      if (q.name === '站中間' && left < 1.1) { const X = run.hz.filter(h => h.line && Math.abs(Math.sin(h.line.a)) > .5 && h.age < h.life - .36).map(h => h.line.x - (Math.abs(Math.cos(h.line.a)) > .1 ? 45 / Math.tan(h.line.a) + 8 / Math.tan(h.line.a) : 0)).sort((a, b) => a - b); if (left < -2.2) q.did = 9; if (X.length && player.side > 0 && !player.air && (left > .15 || X.some(x => Math.abs(x - player.x) < 66))) { let best = 1e9, to1 = player.x; for (let i = -1; i < X.length; i++) { const m = i < 0 ? X[0] - 108 : i === X.length - 1 ? X[i] + 108 : (X[i] + X[i + 1]) / 2; if (m > AL() && m < AR() && Math.abs(m - player.x) < best) { best = Math.abs(m - player.x); to1 = m; } } if (Math.abs(to1 - player.x) > 9) dir = Math.sign(to1 - player.x); } }
+    }
+    step(player, DT, [dir, j ? 1 : f ? 2 : 0], j || f); player.inv -= DT; const done = boardTick(DT);
+    if (player.inv <= 0) for (const h of run.hz) { const s = h.shape && h.shape(h.age); if (s && hitBy(player, s, 0)) { let w = how[0]; for (const q of how) if (q.T - .3 <= run.t) w = q; hits.push(w.name + '@' + run.t.toFixed(2) + h.kind); player.inv = .5; break; } }
+    if (n % 60 === 0) { quads = []; parts = []; bats = []; scars = []; } if (done) return hits;
+  }
+  return [...hits, '卡住'];
+}
 var PRO = { react: .2, look: 1.5, every: 6, width: 60, pad: 4 }, CASUAL = { react: .3, look: 1.3, every: 6, think: 12, width: 36, pad: 7, lag: .0001, shaky: .08 };
 `);
 const N = +process.argv[2] || 3, RG = process.argv[3] === 'rage', R = (RG ? '99' : process.argv[3] || '1-15').split('-').map(Number), A = R[0], Z = R[1] || R[0], S = { easy: go('BOARDS'), normal: go('BOARDS'), hard: go('HARD') }, M = go('MODES'), only = process.argv[4];
-let bad = 0; const per = [];
+let bad = 0, score = 0; const per = [];
 for (let b = A; b <= Z; b++) for (let k = 0; k < 5; k++) {
   let def, out = [], shown = '';  let casual = 0, cn = 0, secs = 0;
-  for (const m of Object.keys(M)) { const i = RG ? M[m].bars.length - 1 : M[m].bars.indexOf(b); if (i < 0 || only && only !== m) continue; const B = RG ? go(m === 'hard' ? 'RAGE_HARD' : 'RAGE') : S[m][b - 1]; def = ctx.def = B.boards[k]; if (!shown.includes(def.name)) shown += (shown ? '／' : '') + def.name; const L = M[m].bars.length, pace = (M[m].pace[0] + (M[m].pace[1] - M[m].pace[0]) * i / (L - 1)) * B.haste; let miss = [];
+  for (const m of Object.keys(M)) { const i = RG ? M[m].bars.length - 1 : M[m].bars.indexOf(b); if (i < 0 || only && only !== m) continue; const B = RG ? go(m === 'hard' ? 'RAGE_HARD' : 'RAGE') : S[m][b - 1]; def = ctx.def = B.boards[k]; if (!shown.includes(def.name)) shown += (shown ? '／' : '') + def.name; const L = M[m].bars.length, pace = (M[m].pace[0] + (M[m].pace[1] - M[m].pace[0]) * i / (L - 1)) * B.haste; let miss = []; { const bad1 = {}; let tot = 0; for (const x0 of [130, 260, 350, 470, 620]) for (let s = 1; s <= N; s++) { const h = go(`playScore(def, ${pace}, ${s}, ${x0}, ${s === 1 ? 0 : .06})`); tot++; for (const q of h) bad1[q.replace(/@.*?([a-z]+)$/, '←$1')] = (bad1[q.replace(/@.*?([a-z]+)$/, '←$1')] || 0) + 1; if (h.length) bad1.n = (bad1.n || 0) + 1; } if (bad1.n) { score++; out.push(`${M[m].name} 照譜 ${bad1.n}/${tot} 被打中：` + Object.entries(bad1).filter(q => q[0] !== 'n').map(q => q.join('×')).join(' ')); } }
     for (let s = 1; s <= N; s++) { const r = go(`playBoard(def, ${pace}, ${s + b * 100 + k * 10}, PRO)`); if (r.stuck) miss.push('卡住'); if (r.hits.length) miss.push(`種子${s}:` + r.hits.map(h => h.join('')).join(',')); secs = r.t; }
     if (m === (only || 'hard')) for (let s = 1; s <= N * 4; s++) { casual += go(`playBoard(def, ${pace}, ${s + 50}, CASUAL)`).hits.length; cn++; }
     if (miss.length) { bad++; out.push(`${M[m].name} ${miss.length}/${N} 被打中 → ${miss.slice(0, 3).join(' ; ')}`); } }
   if (cn) (per[b] = per[b] || []).push(casual / cn); console.log(`${RG ? '暴走' : b}-${k + 1} ${shown}　${secs.toFixed(1)} 秒　一般人平均被打 ${cn ? (casual / cn).toFixed(2) : '-'} 次　${out.length ? '✗ ' + out.join('　') : '✓'}`);
 }
-console.log('\n每條血平均：' + per.map((l, i) => l ? `${i}:${(l.reduce((a, c) => a + c, 0) / l.length).toFixed(2)}` : '').filter(Boolean).join('  ') + `\n高手沒辦法全躲的：${bad} 個`);
+console.log('\n每條血平均：' + per.map((l, i) => l ? `${i}:${(l.reduce((a, c) => a + c, 0) / l.length).toFixed(2)}` : '').filter(Boolean).join('  ') + `\n高手沒辦法全躲的：${bad} 個　照譜會被打中的：${score} 個`);

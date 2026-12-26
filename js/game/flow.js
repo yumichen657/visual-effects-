@@ -19,7 +19,7 @@ function startGame(mode, from = 0) {
   Object.assign(G, { mode, bars: MODES[mode].bars, no: from, tries: 0, hits: 0, time: 0, prac: null, show: 0, seen: {}, last: '', rage: 0 }); player.max = player.hp = MODES[mode].hp; foe.hp = foe.lag = 1 - from / G.bars.length; startBar();
 }
 function startBar() { if (G.rage) { startRage(1); return; } clean(); placeAll(); player.hp = player.max; panel(null); tip(''); go('intro'); }                 // 從這條血的開頭開始（死掉重來也是這裡）
-function practice(bar, board) { Object.assign(G, { prac: { bar, board, n: 0 }, bars: [], no: 0, hits: 0, seen: {}, rage: 0, burn: 1 }); player.max = player.hp = MODES[G.mode].hp; foe.hp = foe.lag = 1; startBar(); }
+function practice(bar, board) { Object.assign(G, { prac: { bar, board, n: 0 }, bars: [], no: 0, hits: 0, seen: { moon: 1, rush: 1, near: 1, cut: 1, shade: 1 }, rage: 0, burn: 1 }); player.max = player.hp = MODES[G.mode].hp; foe.hp = foe.lag = 1; startBar(); }
 function watchFinale() { Object.assign(G, { prac: null, mode: 'hard', bars: MODES.hard.bars, no: MODES.hard.bars.length - 1, rage: 1, burn: 0, hits: 0, tries: 0, time: 0, show: 1 }); player.max = player.hp = MODES.hard.hp; foe.hp = foe.lag = 1 / G.bars.length; clean(); placeAll(); panel(null); player.abs = null; G.bx = G.by = 0; G.hpK = 0; G.hpMin = 0; foe.hp = 0; startMove(FINALE); go('cine'); }
 function nextBoard() {                                 // 從這條血的 5 個板子抽 1 個，不會連續兩次一樣
   const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d.name !== G.last), d = G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; if (!G.rage) G.orb = 0; G.orbShow = 0;
@@ -27,7 +27,11 @@ function nextBoard() {                                 // 從這條血的 5 個�
 }
 const onAttack = name => { if (TIPS[name] && !G.seen[name] && !raging()) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
 
+function coach() {                                     // 練習的時候，畫面下方直接寫這一段要怎麼躲
+  const L = run && run.def.steps.talk; if (!G.prac || !L) return; let k = -1; while (k + 1 < L.length && L[k + 1][0] <= run.t) k++; if (k !== run.said) { run.said = k; tip(k < 0 ? '' : `躲法：${L[k][1].join(' → ')}`); G.tipT = 0; }
+}
 function fightTick(dt) {
+  coach();
   const done = boardTick(dt); boardHits(); if (G.st !== 'fight') return; const all = G.rage ? MODES[G.mode].rage : 1, part = (all - Math.max(G.left, 1) + clamp(run.t / run.total, 0, 1)) / all, k = Math.min(7, Math.floor((G.rage ? part : run.t / run.total) * 7.2)); if (raging()) G.burn = Math.max(0, 1 - (G.rage ? part : run.t / run.total));
   if (k > G.orb) { G.orb = k; for (let i = 0; i < 6; i++) G.flecks.push({ x: player.x + rand(-60, 60), y: RY() + rand(-50, 50), o: rand(-60, 60), t: -i * .03, life: .55 }); }
   if (done && G.rage && --G.left > 0) { run = null; nextBoard(); run.t = -.7; rageRoar(); return; }                                         // 暴走：打完一個板子馬上接下一個

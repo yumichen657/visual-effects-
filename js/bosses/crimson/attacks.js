@@ -4,8 +4,8 @@
 //   名稱    她的姿勢                  畫面上的預告                        怎麼躲
 //   moon    月牙：刀往後舉，上身後仰   一彎光慢慢變粗，光多高月牙就多高    跳過去；跟畫面一樣高的要換面
 //   rush    衝刺：趴低，刀拖在地上     整條路鋪滿一條實心帶                離開那條帶子（換一層）
-//   near    近身砍：站到你旁邊舉刀     你剛剛站的地方立起一道細弧          離開原地
-//   cut     線：收刀入鞘，站著不動     細線一條一條畫好，收刀那一下才斬    站到線和線中間
+//   near    近身砍：站到你旁邊舉刀     你剛剛站的地方立起一道細弧          離開原地，或換到另一面
+//   cut     線：收刀入鞘，站著不動     線先一條一條畫好，碰到不會痛        照畫的順序一條一條爆：火花燒過去的那一條下一個爆，離開它就好
 //
 // 每一次出招都照這個順序，不會跳過：
 //   ① 到位：人先站到那裡（還沒舉刀）　② 前搖：擺出那一招的姿勢，預告出現　③ 出手　④ 收
@@ -13,17 +13,21 @@
 //
 // ===== 設定（都可以不寫）=====
 //   moon { from:'R'|'L', side:1 上面|-1 底下|'me' 玩家那一面, size:'s' 跳過|'m' 兩段跳|'l' 要換面, high 離地多高, n 幾道, gap 隔幾秒, speed, warn }
-//        { sky: 1, from, n, gap }　她飛到空中，每一道都對準玩家斜著劈下來
+//        { sky: 1, from, n, gap }　她飛到玩家斜上方，每一道都對準玩家劈下來
 //   rush { from, lane:'low' 地板上|'air' 空中|'under' 地板底下|'me' 玩家那一面, warn }
-//        { dive: 1, from }　從空中的角落斜著衝下來，穿過地板
-//   near { n 幾刀（最多 2）, gap 隔幾秒, warn, ahead: 1 砍在你正要跑過去的地方 }
-//   cut  { L: [線…], warn 畫完到斬下去幾秒, every 每條隔幾秒畫, at: 'R'|'L'|[x, 離地多高] 她停在哪 }　線＝數字（直線的 x，0～590）或 { x, tilt 歪多少, d: 1|-1 斜線, h: 1 橫線, side, high }
-//        { web: [x, 離地多高], n 幾條, turn 轉多少 }　從一點拉到整個畫面；dark: 1 斬之前天色先全黑
+//        { dive: 1, from }　從玩家斜上方衝下來，穿過地板
+//   near { n 幾刀（最多 2）, gap 隔幾秒, warn }　只打玩家那一面
+//   cut  { L: [線…], dark: 1 畫線的時候天色全黑, at: 'R'|'L'|[x, 離地多高] 她停在哪 }　線＝{ h:'high' 空中|'low' 地板上|'under' 底下 } 橫線、{ x } 直線、{ x, d: 1|-1 } 斜線；t＝開始畫之後第幾秒爆
 //   底下的招一律從右邊來，因為左下角會被方向鍵擋住
 //
-// ===== 一波一題 =====
-//   beats(隔幾秒, 第一波, 第二波, …)　每一波＝[[招式, 設定, 晚幾秒], …]，第一個由她本人出，後面的由分身出
-//   前一波結束才會開始下一波，到位的時間會自動提早算好；中間插一個數字＝只改下一波的間隔
+// ===== 先想玩家怎麼躲，再配攻擊 =====
+//   route({ beat 一拍幾秒, warn 前搖幾秒, rest 每一段之間多空幾秒, speed 月牙多快 }, 第一段, 第二段, …)
+//   每一段＝[[動作, 攻擊, 攻擊…], …]，一拍一個動作，攻擊會自動算好時間，剛好在那一拍打到玩家：
+//     [['跳', ['moon']], ['跳', ['moon']], ['下翻', ['rush'], ['rush', { lane: 'air', from: 'L' }]], ['翻上', ['rush', { lane: 'under' }]]]
+//   動作有這幾種：跳、兩段跳、下翻、翻上、閃開（離開原地）、站中間（站到線和線中間）、別動
+//   同一拍可以有好幾個攻擊，但是一定要用同一個動作就能全部躲掉 → 看起來很難，其實很簡單
+//   ['line', …] 是線：同一段裡所有的線會一起先畫好，再各自在自己那一拍爆。{ roll: 'R'|'L', n, gap } 是一排直線從那一邊開始依序爆（加 d 就是斜線）
+//   動作後面可以加數字＝這一拍佔幾拍
 const ATTACKS = {}, SOON = { boss: .3, shade: .55 };   // 前搖開始之前，本人、分身要先站好幾秒
 
 // ---------- 誰來出招：她本人，或黑色分身 ----------
@@ -54,12 +58,12 @@ function drawActor(a) {                                // 分身：全黑的人�
   sprite(() => drawBossAt(j, x, y, a.f, a.u), X, Y, 0, 0, .001, hey > .35 ? '#ffd9d9' : '#ff6d86'); c.globalAlpha = a.vis * .95; for (const [p, q] of [[r, 0], [-r, 0], [0, r], [0, -r]]) c.drawImage(mC, X - 150 + p, Y - 200 + q, 280, 250);
   mc.fillStyle = '#0d0307'; mc.globalCompositeOperation = 'source-in'; mc.fillRect(0, 0, mC.width, mC.height); c.globalAlpha = a.vis; c.drawImage(mC, X - 150, Y - 200, 280, 250); c.globalAlpha = 1;
 }
-// 一次出招＝演員 ＋ 時間表。place()：要站在哪 [x, y, 上下, 面向]；play：[[前搖開始後第幾秒, 做什麼], …]；hit：最後一次打下去是第幾秒，之後就可以換別招
+// 一次出招＝演員 ＋ 時間表。place()：要站在哪 [x, y, 上下, 面向]；play：[[前搖開始後第幾秒, 做什麼], …]；做的事可以回傳更多 [秒, 事]；hit：最後一次打下去是第幾秒，之後就可以換別招
 function scene(o, place, play, hit, end, more, chase) {
   const L = o.lead == null ? SOON.boss : o.lead, a = actor(o, place()), Q1 = play.slice().sort((p, q) => p[0] - q[0]); let i = 0, on1 = 0;
   hazard({ kind: 'actor', life: L + end + .16, shape: null, wait: 1, a, tick(dt, t) {
     if (!on1) { on1 = 1; const p = place(); a.go(...p); a.do(p[1] < RY() - 14 && p[2] > 0 ? 'readyUp' : 'ready'); } else if (chase && t < L) a.go(...place(), 1);
-    while (i < Q1.length && t - L >= Q1[i][0]) { const f = Q1[i++][1]; f(a); } if (a.real && !a.on) { this.wait = i < Q1.length ? 1 : 0; return; } if (more && t >= L) more(a, t - L, dt); a.tick(dt); if (t >= L + hit + .03) a.soft = 1; if (t >= L + end) { this.wait = 0; a.free(); } },
+    while (i < Q1.length && t - L >= Q1[i][0]) { const r = Q1[i++][1](a); if (Array.isArray(r)) { Q1.push(...r); Q1.sort((p, q) => p[0] - q[0]); } } if (a.real && !a.on) { this.wait = i < Q1.length ? 1 : 0; return; } if (more && t >= L) more(a, t - L, dt); a.tick(dt); if (t >= L + (a.hit || hit) + .03) a.soft = 1; if (t >= L + (a.end || end)) { this.wait = 0; a.free(); } },
     draw() { drawActor(a); } });
 }
 
@@ -104,22 +108,23 @@ function crescent(x0, y0, ang, H, speed, warn, far, foot, onGo) {      // 往 an
 }
 const MOON_H = { s: 108, m: 200, l: 430 };
 ATTACKS.moon = o => {
-  const w = o.warn || .7, n = o.n || 1, gap = o.gap || .6, sp = (o.speed || 560) * FAST, last = w + (n - 1) * gap, play = [], at0 = {}; let side, from, dir, H, x0, cy;
-  const place = () => {                                // 底下或上面要到真的開始前搖才決定（跟著玩家換面）
-    side = o.sky ? 1 : laneOf(o.side); from = side < 0 ? 'R' : o.from || 'R'; dir = from === 'R' ? -1 : 1; H = o.sky ? o.H || 200 : side > 0 ? MOON_H[o.size || 's'] : 150; const up = o.high || 0, xs = dir < 0 ? AR() + 72 : AL() - 72; x0 = xs + dir * 34;
-    cy = o.sky ? RY() - (o.high || 330) : laneY(side, side > 0 ? up + H / 2 + 2 : H / 2 + 2); at0.up = up; return [xs, o.sky ? cy + 60 : side < 0 ? laneY(-1, 0) : H > 150 || up ? cy + 62 : RY(), side, -dir]; };
-  place(); for (let i = 0; i < n; i++) {
-    const T = last - (n - 1 - i) * gap, lw = i ? Math.min(gap - .08, .55) : w; play.push([T - lw, a => { a.do('moonSet');
-      const ang = o.sky ? Math.atan2(laneY(player.side, 46) - cy, player.x - x0) : dir < 0 ? Math.PI : 0; crescent(x0, cy, ang, H, sp, lw, o.sky ? 1250 : ROOM + 190, o.sky || at0.up || H > 150 ? 0 : side, () => { punch(Math.cos(ang) * (H > 190 ? 7 : 4), Math.sin(ang) * 5); }); }], [T - STRIKE, a => a.do('moonCut')]);
-  }
-  scene(o, () => at0.done || (at0.done = place()), play, last, last + .14);
+  const n = o.n || 1, gap = o.gap || .6, sp = (o.speed || 700) * FAST, side = o.sky ? 1 : laneOf(o.side), from = side < 0 ? 'R' : o.from || 'R', dir = from === 'R' ? -1 : 1, up = o.high || 0, H = o.sky ? o.H || 128 : side > 0 ? MOON_H[o.size || 's'] : 150;
+  const cy = o.sky ? RY() - (o.high || 330) : laneY(side, side > 0 ? up + H / 2 + 2 : H / 2 + 2), fy = o.sky ? cy + 60 : side < 0 ? laneY(-1, 0) : H > 150 || up ? cy + 62 : RY(), foot = o.sky || up || H > 150 ? 0 : side;
+  const place = () => [o.sky ? clamp(player.x - dir * 290, AL() - 72, AR() + 72) : dir < 0 ? AR() + 72 : AL() - 72, fy, side, -dir], x0 = a => a.tx + dir * 34;      // 天降：飛到玩家斜上方，角度才夠陡、一步就閃得開
+  const shot = (a, lw) => { if (o.sky) a.go(...place()); a.do('moonSet'); const X = x0(a), ang = o.sky ? Math.atan2(laneY(player.side, 46) - cy, player.x - X) : dir < 0 ? Math.PI : 0; crescent(X, cy, ang, H, sp, lw, o.sky ? 800 : ROOM + 190, foot, () => { punch(Math.cos(ang) * (H > 190 ? 7 : 4), Math.sin(ang) * 5); }); };
+  const most = (o.land || o.warn || .7) + (n - 1) * gap;
+  scene(o, place, [[0, a => {
+    const w = o.land ? Math.max(.35, o.land - (o.sky ? Math.hypot(player.x - x0(a), laneY(player.side, 46) - cy) : Math.abs(player.x - x0(a))) / sp - .04) : o.warn || .7, more = [];      // land：要在第幾秒打到玩家（離得近就蓄力久一點）
+    shot(a, w); for (let i = 0; i < n; i++) { const T = w + i * gap, lw = Math.min(gap - .08, .55); if (i) more.push([T - lw, b => shot(b, lw)]); more.push([T - STRIKE, b => b.do('moonCut')]); } a.hit = w + (n - 1) * gap; a.end = a.hit + .14; return more;
+  }]], most, most + .14, null, o.sky);
 };
 
 // ---------- 衝刺 ----------
 ATTACKS.rush = o => {
-  const w = o.warn || .7, sp = (o.speed || 1750) * FAST, lane = o.lane === 'me' ? player.side > 0 ? 'low' : 'under' : o.lane || 'low', side = !o.dive && lane === 'under' ? -1 : 1, from = side < 0 ? 'R' : o.from || 'R', dir = from === 'R' ? -1 : 1, up = lane === 'air' && !o.dive ? 118 : 0, x0 = dir < 0 ? AR() + 72 : AL() - 72, HW = 46;
-  const y0 = o.dive ? RY() - (o.high || 345) - 50 : laneY(side, up + 58), D = o.dive ? 1150 : ROOM + 144, end = w + D / sp, X = t => sp * clamp(t - w, 0, D / sp), fy = o.dive ? 50 : side > 0 ? 58 : -58; let ang = dir < 0 ? Math.PI : 0, C = Math.cos(ang), Z = 0, tilt = 0; const N = (d, s) => [x0 + C * d - Z * s, y0 + Z * d + C * s];
+  const sp = (o.speed || 1750) * FAST, lane = o.lane === 'me' ? player.side > 0 ? 'low' : 'under' : o.lane || 'low', side = !o.dive && lane === 'under' ? -1 : 1, from = side < 0 ? 'R' : o.from || 'R', dir = from === 'R' ? -1 : 1, up = lane === 'air' && !o.dive ? 118 : 0, x0 = o.dive ? clamp(player.x - dir * 330, AL() - 72, AR() + 72) : dir < 0 ? AR() + 72 : AL() - 72, HW = 46;
+  const y0 = o.dive ? RY() - (o.high || 345) - 50 : laneY(side, up + 58), D = o.dive ? 850 : ROOM + 144, X = t => sp * clamp(t - w, 0, D / sp), fy = o.dive ? 50 : side > 0 ? 58 : -58; let w = o.warn || .7, end = w + D / sp, ang = dir < 0 ? Math.PI : 0, C = Math.cos(ang), Z = 0, tilt = 0; const N = (d, s) => [x0 + C * d - Z * s, y0 + Z * d + C * s];
   const band = () => {
+    if (o.land) { w = Math.max(.35, o.land - (o.dive ? Math.hypot(player.x - x0, laneY(player.side, 50) - y0) : Math.abs(player.x - x0)) / sp); end = w + D / sp; }      // land：要在第幾秒打到玩家
     if (o.dive) { ang = Math.atan2(laneY(player.side, 50) - y0, player.x - x0); C = Math.cos(ang); Z = Math.sin(ang); tilt = Math.atan2(Z, Math.abs(C)); } const dry = f => { c.save(); if (Z > 0) { c.beginPath(); c.rect(-3000, -3000, 9000, gy + 3000); c.clip(); } f(); c.restore(); };
     hazard({ kind: 'rush', life: end + .2, seen: () => [[x0, y0, x0 + C * D, y0 + Z * D, HW]], shape: t => t < w || t > end ? null : [[...N(X(t) - 45, 0), ...N(X(t) + 30, 0), 43]],
       tick(dt, t) { if (t > w && t < end) { const [x, y] = N(X(t), 0); inRed(() => sparks(x, y, 2, 380, ang + Math.PI, .4)); if (!o.dive && !up) puff(x, 2, side); if (o.dive) cue(this, 'fl', w + (RY() - y0) / Z / sp, () => { const X1 = x0 + C * (RY() - y0) / Z; puff(X1, 22, 1); puff(X1, 18, -1); scars.push({ x: X1, a: ang, t: 0 }); punch(0, 8); }); } },
@@ -127,9 +132,9 @@ ATTACKS.rush = o => {
       draw(t) { if (t < w) return; const d = X(t), k = t > end ? 1 - (t - end) / .2 : 1; dry(() => drawSpear(...N(d + 74, 0), ang, Math.min(640, d + 150), 158, k)); },
       fx(t) { if (t < w || t > end) return; const d = X(t), L = Math.min(420, d); shape([N(d + 74, 0), N(d - L * .2, -3.4), N(d - L, 0), N(d - L * .2, 3.4)], 'rgba(255,150,150,.85)'); } });
   };
-  scene(o, () => [x0, y0 + fy, side, -dir], [[0, a => { a.do('rushSet'); band(); }], [w, a => { a.do('rushGo', a.real ? 1 : 0); punch(C * 10, Z * 8); if (!o.dive && !up) puff(x0, 14, side); }], [end, a => {
+  const most = (o.land || w) + D / sp; scene(o, () => [x0, y0 + fy, side, -dir], [[0, a => { a.do('rushSet'); band(); a.hit = end; a.end = end + .02; return [[w, a => { a.do('rushGo', a.real ? 1 : 0); punch(C * 10, Z * 8); if (!o.dive && !up) puff(x0, 14, side); }], [end, a => {
     if (o.dive) { splash(x0 + C * D, 30, 420, 0); if (a.real) { a.free([from === 'R' ? AL() - 72 : AR() + 72, RY() - 190, 1, dir]); G.clip = null; G.bpose = 'hover'; } else a.vis = 0; }      // 衝進湖裡，從另一邊的空中回來
-    else { a.f = dir; if (a.real) { G.bf = dir; G.bsmear = 0; } a.do('skid'); puff(x0 + dir * D, 12, side); } }]], end, end + .02, (a, t) => { if (t < w) a.lean(tilt * .7 * ss(0, w, t)); else if (t < end) { a.lean(tilt); a.at(x0 + C * X(t), y0 + Z * X(t) + fy); } else a.lean(0); });
+    else { a.f = dir; if (a.real) { G.bf = dir; G.bsmear = 0; } a.do('skid'); puff(x0 + dir * D, 12, side); } }]]; }]], most, most + .02, (a, t) => { if (t < w) a.lean(tilt * .7 * ss(0, w, t)); else if (t < end) { a.lean(tilt); a.at(x0 + C * X(t), y0 + Z * X(t) + fy); } else a.lean(0); });
 };
 
 // ---------- 近身砍 ----------
@@ -137,14 +142,14 @@ ATTACKS.near = o => {
   const n = Math.min(2, o.n || 1), gap = o.gap || .65, w = o.warn || .65, play = []; let bs = 0;
   const spot = () => { const cx = clamp(player.x, AL(), AR()); if (!bs) bs = Math.random() < .5 ? 1 : -1; if (cx > AR() - 150) bs = -1; else if (cx < AL() + 150) bs = 1; return [cx + bs * 104, laneY(player.side, player.side > 0 && player.h > 120 ? 90 : 0), player.side, bs]; };
   for (let i = 0; i < n; i++) {
-    const T0 = i ? w + .05 : 0, W = i ? gap - .05 : w;      // 砍完一刀才鎖定下一個位置
+    const T0 = i ? Math.max(w + (i - 1) * gap + .05, w + i * gap - w) : 0, W = w + i * gap - T0;      // 砍完一刀才鎖定下一個位置
     play.push([T0, a => {
-      const cx = clamp(player.x + (o.ahead ? Math.sign(player.vx) * 125 : 0), AL(), AR()), b1 = (spot(), bs), top = RY() - 330, bot = gy - 6, P2 = v => [cx - b1 * 34 * (1 - v * v) + b1 * 17, lerp(top, bot, (v + 1) / 2)], seg = [[...P2(-1), ...P2(0), 34], [...P2(0), ...P2(1), 34]], s = spot(); a.go(cx + b1 * 104, s[1], s[2], b1, 1); a.do('nearSet');
+      const cx = clamp(player.x, AL(), AR()), b1 = (spot(), bs), up = player.side > 0, top = up ? RY() - 330 : RY() + TH + 3, bot = up ? RY() - 3 : gy - 6, P2 = v => [cx - b1 * 34 * (1 - v * v) + b1 * 17, lerp(top, bot, (v + 1) / 2)], seg = [[...P2(-1), ...P2(0), 34], [...P2(0), ...P2(1), 34]], s = spot(); a.go(cx + b1 * 104, s[1], s[2], b1, 1); a.do('nearSet');
       hazard({ kind: 'near', life: W + .26, seen: () => seg, shape: t => t >= W && t < W + .1 ? seg : null,
-        tick(dt, t) { cue(this, 'cut', W, () => { punch(-b1 * 6, 5); inRed(() => sparks(cx, s[1] - 50 * s[2], 16, 560, Math.PI / 2, .6)); scars.push({ x: cx, a: Math.PI / 2, t: 0 }); puff(cx, 7, 1); puff(cx, 5, -1); splash(cx, 12, 320, 0); }); },
+        tick(dt, t) { cue(this, 'cut', W, () => { punch(-b1 * 6, 5); inRed(() => sparks(cx, s[1] - 50 * s[2], 16, 560, Math.PI / 2, .6)); scars.push({ x: cx, a: Math.PI / 2, t: 0 }); up ? puff(cx, 12, 1) : splash(cx, 16, 340, 0); }); },
         draw(t) {
           if (t >= W) {                                // 刀從上往下刷：刀頭先到底，刀尾再追上來
-            const q = clamp((t - W) / .26, 0, 1), HT = bot - top, y1 = top + HT * (1 - Math.pow(1 - Math.min(1, q * 3), 2)) + 8, y2 = top - 8 + HT * Math.pow(clamp((q - .3) / .7, 0, 1), 1.4), ww = 188 * (1 - q * .45); c.save(); c.beginPath(); c.rect(cx - 400, y2, 800, Math.max(0, y1 - y2)); c.clip(); c.translate(cx - b1 * 30, 0); c.scale(b1, 1); c.globalAlpha = Math.min(1, (1 - q) * 3); c.drawImage(BOW[frameNow()], -ww * .2, top - 6, ww, HT + 12); c.restore(); return; }
+            const q = clamp((t - W) / .26, 0, 1), HT = bot - top, y1 = top + HT * (1 - Math.pow(1 - Math.min(1, q * 3), 2)) + 8, y2 = top - 8 + HT * Math.pow(clamp((q - .3) / .7, 0, 1), 1.4), ww = (up ? 188 : 130) * (1 - q * .45); c.save(); c.beginPath(); c.rect(cx - 400, y2, 800, Math.max(0, y1 - y2)); c.clip(); c.translate(cx - b1 * 30, 0); c.scale(b1, 1); c.globalAlpha = Math.min(1, (1 - q) * 3); c.drawImage(BOW[frameNow()], -ww * .2, top - 6, ww, HT + 12); c.restore(); return; }
           const g = Math.min(1, t * 11), k = t / W, hot = W - t < .12, m = 2.2 + 2.2 * k, arc = (w1, col) => { const a = [], b = []; for (let j = 0; j <= 18; j++) { const v = -1 + 2 * g * j / 18, p = P2(v), q = w1 * Math.pow(1 - v * v, .5) + .4; a.push([p[0] + q, p[1]]); b.unshift([p[0] - q, p[1]]); } shape([...a, ...b], col); }; arc(m + 2.6, INK); arc(m, hot ? HOT : RED); },
         fx(t) { if (t < W) { const g = Math.min(1, t * 11); rim(v => P2(-1 + (v + 1) * g), 1.3 + 1.6 * t / W, .9); } else { const q = (t - W) / .26; if (q < .45) rim(P2, 5 * (1 - q * 2.2), .95); } } });
     }], [T0 + W - STRIKE, a => a.do('nearCut')]);
@@ -153,33 +158,60 @@ ATTACKS.near = o => {
 };
 
 // ---------- 線 ----------
+const LINE_Y = { high: () => laneY(1, 192), low: () => laneY(1, 48), under: () => laneY(-1, 66) }, FUSE = .5, BLAST = 34;      // 三條橫線的高度；爆之前火花要燒幾秒；爆開來半徑多大
+function boom(P2, a, W, i) {                           // 一條線炸開：瞬間撐到最寬，再碎成一條細的
+  const n = 46, w = W * (a < .12 ? a / .12 : Math.pow(1 - (a - .12) / .88, 1.5)); if (w < .6) return; const z = P2(0), r = P2(.01), d = Math.hypot(r[0] - z[0], r[1] - z[1]) || 1, nx = -(r[1] - z[1]) / d, ny = (r[0] - z[0]) / d, fl = Math.floor(clock * 24) + i * 7;
+  for (const [k, col, jag] of [[1.16, INK, .5], [.92, '#a50c2c', .5], [.66, RED, .42], [.26, HOT, .25]]) { const A = [], B = []; for (let m = 0; m <= n; m++) { const p = P2(m / n * 2 - 1), q = w * k * (1 - jag * H1(m * 1.7 + fl + k * 9)), q2 = w * k * (1 - jag * H1(m * 2.3 + fl * 1.3 + k * 5)); A.push([p[0] + nx * q, p[1] + ny * q]); B.unshift([p[0] - nx * q2, p[1] - ny * q2]); } shape([...A, ...B], col); }
+}
 ATTACKS.cut = o => {
-  const V = [], every = o.every == null ? .05 : o.every; 
-  if (o.web) { const n = o.n || 6, x = AL() + o.web[0] * WIDE(), y = RY() - o.web[1]; for (let i = 0; i < n; i++) V.push({ x, y, a: (o.turn || 0) + (i + .5) * Math.PI / n, L: 1500 }); }
-  const X0 = l => AL() + (l.x || 0) * WIDE(); for (const q of o.L || []) { const l = typeof q === 'number' ? { x: q } : q; V.push(l.h ? { x: midX(), y: laneY(laneOf(l.side), l.high || 48), a: l.tilt || .008, L: 1500 } : l.d ? { x: X0(l), y: RY() + TH / 2, a: l.d * 1.02, L: 1300 } : { x: X0(l), y: RY() - 60, a: Math.PI / 2 + (l.tilt || 0), L: 1000 }); }
-  const w = o.warn || .7, T = (V.length - 1) * every + w, near1 = player.x > midX() ? 'L' : 'R', [px1, ph] = Array.isArray(o.at) ? [AL() + o.at[0] * WIDE(), o.at[1]] : [(o.at || near1) === 'R' ? AR() + 60 : AL() - 60, 215], play = [];
-  play.push([0, a => { a.do('cutSet'); if (o.dark) hazard({ kind: 'dark', life: T + .1, shape: null, tick(dt, t) { G.dark = Math.max(G.dark || 0, Math.min(1, t * 5) * Math.min(1, (this.life - t) * 6)); } }); }], [T - STRIKE, a => a.do('cutGo')], [T, a => { redSteel(a.tx + a.f * -6, a.ty - 62, 70, .5, 5); punch(0, 5); }]);
+  const l1 = q => q.slim ? 26 : BLAST;                  // 斜線細一點，站在兩條中間才夠寬
+  const every = o.every || .07, w = o.warn || .8, V = o.L.map((l, i) => { const x = AL() + (l.x || 0) * WIDE(), q = l.h ? { x: midX(), y: LINE_Y[l.h](), a: .004, L: 1500, v: [-.44, .44] } : l.d ? { x, y: RY() + TH / 2, a: l.d > 0 ? 1.02 : Math.PI - 1.02, L: 1300, v: [-.4, .17], slim: 1 } : { x, y: RY() - 60, a: Math.PI / 2 + (l.tilt || 0), L: 1000, v: [-.38, .25] }; q.t = l.t != null ? l.t : (o.L.length - 1) * every + w + i * (o.gap || .3); return q; });
+  const T = Math.min(...V.map(q => q.t)), near1 = player.x > midX() ? 'L' : 'R', [px1, ph] = Array.isArray(o.at) ? [AL() + o.at[0] * WIDE(), o.at[1]] : [(o.at || near1) === 'R' ? AR() + 60 : AL() - 60, 215], play = [];
+  play.push([0, a => { a.do('cutSet'); const dn = V.length * every + .55; if (o.dark) hazard({ kind: 'dark', life: dn, shape: null, tick(dt, t) { G.dark = Math.max(G.dark || 0, Math.min(1, t * 6) * Math.min(1, (this.life - t) * 5)); } }); }], [T - STRIKE, a => a.do('cutGo')], [T, a => { redSteel(a.tx + a.f * -6, a.ty - 62, 70, .5, 5); }]);
   V.forEach((q, i) => {
-    const X = Math.cos(q.a) * q.L, Y = Math.sin(q.a) * q.L, seg = [[q.x - X, q.y - Y, q.x + X, q.y + Y, 9]], wt = T - i * every, vert = Math.abs(Math.sin(q.a)) > .5, R = i % 2 ? 1 : -1, P2 = v => [q.x + X * v * R, q.y + Y * v * R];
-    play.push([i * every, () => hazard({ kind: 'cut', life: wt + .24, seen: () => seg, shape: t => t >= wt && t < wt + .1 ? seg : null,
-      tick(dt, t) { cue(this, 'cut', wt, () => { const s = vert ? (RY() - 60 - q.y) / Y : 0, x = q.x + X * s, y = q.y + Y * s; inRed(() => sparks(x, y, 6, 520, q.a, .4)); if (vert) { const rx = q.x + (RY() - q.y) / Y * X; scars.push({ x: rx, a: q.a, t: 0 }); puff(rx, 5, 1); splash(q.x + (gy - q.y) / Y * X, 6, 300, 0); } }); },
-      draw(t) { c.save(); c.beginPath(); c.rect(-3000, -3000, 9000, gy + 3002); c.clip(); if (t >= wt) slash(v => P2(v * .66), (t - wt) / .24, 26); else { const hot = wt - t < .16, l = [P2(-1), P2(-1 + 2 * Math.min(1, t / .09))]; line(l, hot ? 19 : 12, INK); line(l, hot ? 13 : 6.6, hot ? '#ff8f9c' : RED); line(l, hot ? 6.5 : 2.4, HOT); } c.restore(); },
-      fx(t) { if (t < wt) line([P2(-1), P2(-1 + 2 * Math.min(1, t / .09))], wt - t < .16 ? 3.4 : 1.6, 'rgba(255,140,140,.8)'); else if (t < wt + .1) line([P2(-.66), P2(.66)], 5 * (1 - (t - wt) / .1), 'rgba(255,170,170,.9)'); } })]);
+    const X = Math.cos(q.a) * q.L, Y = Math.sin(q.a) * q.L, seg = [[q.x - X, q.y - Y, q.x + X, q.y + Y, l1(q)]], wt = q.t - i * every, vert = Math.abs(Math.sin(q.a)) > .5, P2 = v => [q.x + X * v, q.y + Y * v], [vA, vB] = vert || i % 2 ? q.v : [q.v[1], q.v[0]], lit = t => clamp((t - wt + FUSE) / FUSE, 0, 1), jx = Math.sin(q.a) * 2, jy = Math.cos(q.a) * 2;
+    const wet = f => { c.save(); c.beginPath(); c.rect(-3000, -3000, 9000, gy + 3002); c.clip(); f(); c.restore(); };
+    play.push([i * every, () => hazard({ kind: 'cut', line: q, life: wt + .36, seen: () => seg, shape: t => t >= wt && t < wt + .12 ? seg : null,
+      tick(dt, t) {
+        const k = lit(t); if (k > 0 && k < 1 && Math.random() < dt * 90) { const p = P2(lerp(vA, vB, k)); inRed(() => sparks(p[0], p[1], 2, 260, q.a + (vA > vB ? 0 : Math.PI), 1)); }      // 火花沿著線燒過去
+        cue(this, 'cut', wt, () => { inRed(() => { for (let m = 0; m < 9; m++) { const p = P2(lerp(q.v[0], q.v[1], (m + Math.random()) / 9)); sparks(p[0], p[1], 5, 620, q.a + (m % 2 ? 1.57 : -1.57), .9); } }); punch(vert ? 5 : 0, vert ? 2 : 6); const s = vert ? (RY() - q.y) / Y : 0; redGlow(...P2(s), 1);
+          if (vert) { const rx = q.x + s * X; scars.push({ x: rx, a: q.a, t: 0 }); puff(rx, 9, 1); puff(rx, 6, -1); splash(q.x + (gy - q.y) / Y * X, 12, 420, 0); } else for (let m = 0; m < 7; m++) { const x = AL() + (m + .5) / 7 * ROOM; if (q.y < RY()) puff(x, 3, 1); else splash(x, 6, 320, 0); } }); },
+      draw(t) { wet(() => {
+        if (t >= wt) { boom(P2, (t - wt) / .36, l1(q) + 9, i); return; } const k = lit(t), g = -1 + 2 * Math.min(1, t / .09), l = [P2(-1), P2(g)]; line(l, 11, INK); line(l, 6.4, RED); line(l, 2.2, '#ff9aa4');
+        if (k > 0) { const h = wt - t < .1, J = () => [rand(-1, 1) * jx * k, rand(-1, 1) * jy * k], e = [P2(vA + (vA > vB ? 1 : -1) * .4), P2(lerp(vA, vB, k))].map(p => { const r = J(); return [p[0] + r[0], p[1] + r[1]]; }); line(e, h ? 26 : 18, INK); line(e, h ? 19 : 11.5, h ? '#ffb3b9' : '#ff4a66'); line(e, h ? 9 : 5, HOT); } }); },
+      fx(t) { const k = lit(t); if (t >= wt) { const a = (t - wt) / .36; if (a < .5) line([P2(-.6), P2(.6)], 9 * (1 - a * 2), 'rgba(255,180,176,.9)'); } else if (k > 0) { const p = P2(lerp(vA, vB, k)); line([P2(vA), p], 2.6 + 3 * k, 'rgba(255,170,166,.85)'); dot(p[0], p[1], 8 + 3 * Math.random(), 'rgba(255,235,225,1)'); } } })]);
   });
   scene(o, () => [px1, RY() - ph, 1, player.x < px1 ? 1 : -1], play, T, T + .2);
 };
 
-// ---------- 一波一題：自動算好每一波什麼時候開始 ----------
-const LONG = {                                         // 每一招從前搖開始到畫面清空要幾秒
-  moon: o => (o.warn || .7) + ((o.n || 1) - 1) * (o.gap || .6) + (o.sky ? .8 : ROOM / ((o.speed || 560) * FAST)),
-  rush: o => (o.warn || .7) + (o.dive ? .5 : (ROOM + 144) / ((o.speed || 1750) * FAST)) + .22,
-  near: o => (o.warn || .65) + (Math.min(2, o.n || 1) - 1) * (o.gap || .65) + .2,
-  cut: o => (o.warn || .7) + ((o.web ? o.n || 6 : 0) + (o.L || []).length - 1) * (o.every == null ? .05 : o.every) + .22,
-};
-function beats(gap, ...W) {
-  const S1 = []; let t = SOON.shade, g = 0; for (const w of W) { if (typeof w === 'number') { g = w; continue; } t += g; let e = 0; w.forEach(([name, o = {}, d = 0], i) => { const lead = i ? SOON.shade : SOON.boss; S1.push([+Math.max(0, t + d - lead).toFixed(3), name, { ...o, lead, ...(i ? { shade: 1 } : {}) }]); e = Math.max(e, d + LONG[name](o)); }); t += e; g = gap; } return S1;
-}
+// ---------- 先想躲法，再配攻擊 ----------
+// 每一招從前搖開始到打到玩家最多要幾秒（離得比較近的話，她會多蓄力一下，所以還是準時打到）；她出完手（可以換別招）要幾秒
+const HIT = { moon: o => o.warn + (o.sky ? 430 : 640) / ((o.speed || 700) * FAST), rush: o => o.warn + (o.dive ? 490 : 700) / ((o.speed || 1750) * FAST), near: o => o.warn };
+const DONE = { moon: o => o.land - .1 + ((o.n || 1) - 1) * (o.gap || 0), rush: o => o.land + .3, near: o => o.warn + ((o.n || 1) - 1) * (o.gap || 0) + .04 };
 const cols = (x, step, n, o = {}) => Array.from({ length: n }, (_, i) => ({ x: x + i * step, ...o }));      // 一排一樣的線：從 x 開始，每隔 step 一條，共 n 條
+function route(o, ...phrases) {
+  const S1 = [], how = S1.how = [], talk = S1.talk = [], { beat, warn, rest = .3, speed, step = 125 } = o; let end = SOON.shade - rest, free = 0;
+  for (const ph of phrases) {
+    const items = [], lines = [], acts = []; let b = 0, last = null;
+    for (const [name, ...rest1] of ph) {
+      const len = typeof rest1[0] === 'number' ? rest1.shift() : 1; acts.push([b * beat, name, rest1]);
+      rest1.forEach(([n, q = {}], i) => {
+        if (n === 'line') { if (!q.roll) lines.push({ ...q, t: b * beat }); else { const m = q.n || 5, st = q.d ? step * 1.28 : step, W1 = (m - 1) * st, C = cols(295 - W1 / 2 + (q.x || 0), st, m, q.d ? { d: q.d } : {}); (q.roll === 'R' ? C.reverse() : C).forEach((l, j) => lines.push({ ...l, t: b * beat + j * (q.gap || .3) })); } return; }
+        const key1 = n + JSON.stringify(q); if (!i && rest1.length === 1 && last && last.key === key1 && last.b + last.k === b && (n !== 'near' || last.k < 2) && n !== 'rush') { last.k++; Object.assign(last.o, { n: last.k, gap: beat }); return; }      // 連續兩拍一樣的招＝同一個人連出兩下
+        const it = { n, b, k: 1, key: key1, o: { warn, ...(n === 'moon' ? { speed } : {}), ...q } }; items.push(it); last = i ? last : rest1.length === 1 ? it : null; });
+      b += len;
+    }
+    for (const it of items) { const h = HIT[it.n](it.o); it.ws = it.b * beat - h; if (it.n !== 'near') it.o.land = +h.toFixed(3); }
+    if (lines.length) {                                // 線：全部先畫好（第一拍之前），各自等自己那一拍才爆
+      lines.sort((p, q) => p.t - q.t); const every = .07, ws = Math.min(-.35, lines[0].t - FUSE - .15) - lines.length * every; items.push({ n: 'cut', ws, o: { L: lines.map(l => ({ ...l, t: +(l.t - ws).toFixed(3) })), every, ...(lines.length > 4 ? { dark: 1 } : {}) }, done: lines[0].t - ws });
+    }
+    items.sort((p, q) => p.ws - q.ws); const B = end + rest - items[0].ws;
+    for (const it of items) { const t = B + it.ws, mine = t - SOON.boss >= free - .001, lead = mine ? SOON.boss : SOON.shade; if (mine) free = t + (it.done || DONE[it.n](it.o)) + .06; S1.push([+Math.max(0, t - lead).toFixed(3), it.n, { ...it.o, lead, ...(mine ? {} : { shade: 1 }) }]); }
+    for (const [t, name, atk] of acts) how.push([B + t, name, atk]); talk.push([end + rest * .5, ph.map(e => e[0])]);
+    end = B + Math.max(...acts.map(a => a[0]), ...lines.map(l => l.t));
+  }
+  return S1;
+}
 
 // 第一次遇到某一招時，畫面下方顯示的一句話
-const TIPS = { moon: '她刀往後舉：月牙。光有多高，月牙就有多高', rush: '她趴低：衝刺。離開那條紅帶', near: '她站到你旁邊舉刀：近身砍。快離開原地', cut: '她收刀不動：線。站到線和線中間' };
+const TIPS = { moon: '她刀往後舉：月牙。光有多高，月牙就有多高', rush: '她趴低：衝刺。離開那條紅帶', near: '她站到你旁邊舉刀：近身砍。離開原地，或換到另一面', cut: '線碰到不會痛，會照畫的順序一條一條爆。看火花燒到哪一條' };
