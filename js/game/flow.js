@@ -23,7 +23,7 @@ function practice(bar, board) { Object.assign(G, { prac: { bar, board, n: 0 }, b
 function watchFinale() { Object.assign(G, { prac: null, mode: 'hard', bars: MODES.hard.bars, no: MODES.hard.bars.length - 1, rage: 1, burn: 0, hits: 0, tries: 0, time: 0, show: 1 }); player.max = player.hp = MODES.hard.hp; foe.hp = foe.lag = 1 / G.bars.length; clean(); placeAll(); panel(null); player.abs = null; G.bx = G.by = 0; G.hpK = 0; G.hpMin = 0; foe.hp = 0; startMove(FINALE); go('cine'); }
 function nextBoard() {                                 // 從這條血的 5 個板子抽 1 個，不會連續兩次一樣
   const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d !== STORM && d.name !== G.last), d = G.rage && G.storm ? STORM : G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; bladeReset();
-  G.banner = { t: 0, a: G.prac ? raging() ? '練習　暴走' : `練習　第 ${barNo()} 條血` : G.rage ? '血條歸零' : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, d === STORM ? STORM.pace[G.mode] : paceNow()); G.last1 = 0; G.fallen = null; go('fight');
+  G.banner = { t: 0, a: G.prac ? raging() ? '練習　暴走' : `練習　第 ${barNo()} 條血` : G.rage ? '血條歸零' : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, d === STORM ? STORM.pace[G.mode] : paceNow()); G.last1 = 0; G.fallen = null; if (d === STORM) { tip('先跑到最左邊'); G.tipT = 3; } go('fight');
 }
 const onAttack = name => { if (TIPS[name] && !G.seen[name] && !raging()) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
 
