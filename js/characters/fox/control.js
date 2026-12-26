@@ -5,12 +5,12 @@ const runPose = f => { const s = a => [Math.cos(a) * 27 + 5, -Math.max(0, -Math.
 
 // ---------- 身體怎麼動（只算數字，不畫東西；自動測試也用這一個）----------
 // side：1＝地板上面、-1＝地板底下　h：離地多高　ang：翻轉到哪裡（0 → π）
-// 回傳剛剛做了什麼：'jump'、'jump2'、'up'（從底下翻上來起跳）、'flip'、'plunge'（空中往下翻）、'land'、'through'
+// 回傳剛剛做了什麼：'jump'、'jump2'、'up'（在底下按跳：只翻上來，不會跳起來）、'flip'、'plunge'（空中往下翻）、'land'、'through'
 function stepBody(p, dt, dir, jump, flip, push = 0) {
   const turning = p.ang !== (p.side > 0 ? 0 : Math.PI); let did = '';
   p.vx += ((push || dir * TUNE.speed) - p.vx) * Math.min(1, dt * (p.air ? 11 : 20)); p.x = clamp(p.x + p.vx * dt, AL(), AR());
   if (jump) {
-    if (p.side < 0) { if (!turning) { p.side = 1; p.air = 1; p.h = 0; p.vh = TUNE.jump; p.jumps = 1; did = 'up'; } }
+    if (p.side < 0) { if (!turning) { p.side = 1; did = 'up'; } }
     else if (!p.air) { if (!turning) { p.air = 1; p.vh = TUNE.jump; p.jumps = 1; did = 'jump'; } }
     else if (p.jumps < 2) { p.jumps = 2; p.vh = TUNE.jump2; did = 'jump2'; }
   }
@@ -37,7 +37,7 @@ function playerTick(dt) {
   if (dir && p.hurt <= 0 && dir !== p.face) { p.face = dir; FOX.at = {}; } if (!dir && G.st !== 'menu' && !p.air && p.face < 0 && Math.abs(p.vx) < 20) { p.face = 1; FOX.at = {}; }
   const ok = p.hurt < .2, did = stepBody(p, dt, dir, ok && p.wantJ > 0, ok && p.wantF > 0, p.hurt > 0 ? p.vx * .9 : 0);
   if (did === 'up' || did === 'jump' || did === 'jump2') p.wantJ = 0; if (did === 'flip' || did === 'plunge') p.wantF = 0;
-  if (did === 'up') { p.spin = 0; puff(p.x, 12, 1); } if (did === 'jump') puff(p.x, 10, 1); if (did === 'flip') { puff(p.x, 10, -p.side); puff(p.x, 12, p.side); }
+  if (did === 'up') { p.spin = 0; puff(p.x, 10, -1); puff(p.x, 12, 1); } if (did === 'jump') puff(p.x, 10, 1); if (did === 'flip') { puff(p.x, 10, -p.side); puff(p.x, 12, p.side); }
   if (did === 'jump2') { p.spin = .001; const [x, y] = centre(); flameArc({ x, y: y + 14, w: 44, h: 40, life: .34, ax: p.face > 0 ? [2.6, .2, .5, .34] : [.5, 2.9, .5, .34] }); sparks(x, y + 30, 14, 240, 1.57, .8); }
   if (did === 'land' || did === 'through') { p.spin = 0; puff(p.x, 6 + Math.min(1, p.fell / 1100) * 12, 1); if (did === 'through') puff(p.x, 14, -1); }
   if (p.spin) p.spin = Math.min(TAU, p.spin + dt * 17);

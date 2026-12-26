@@ -14,7 +14,10 @@
 <div id="app">
   <div id="stage"><canvas id="gl" role="img" aria-label="狐耳劍士在湖上的石橋和緋翼劍姬對戰"></canvas><canvas id="ui" aria-hidden="true"></canvas><p id="msg" hidden>這個瀏覽器不支援 WebGL2，無法顯示特效。請更新瀏覽器再試一次。</p></div>
   <p id="tip" hidden></p>
-  <div id="pad" hidden><button type="button" id="bL" aria-label="往左">◀</button><button type="button" id="bR" aria-label="往右">▶</button><button type="button" id="bF">下翻</button><button type="button" id="bJ">跳</button></div>
+  <div id="pad" hidden>
+    <div id="move" role="group" aria-label="左右移動：按住左右滑"><i class="al"></i><i class="ar"></i><b id="knob"></b></div>
+    <button type="button" id="bJ">跳</button><button type="button" id="bF">下翻</button>
+  </div>
   <div id="top"><button type="button" id="pause" hidden>暫停</button><button type="button" id="full" hidden>全螢幕</button></div>
 
   <div id="panel" hidden>
@@ -27,7 +30,7 @@
           <button type="button" id="m-hard"><b>困難</b><small></small></button>
         </div>
         <div>
-          <dl id="how"><dt>◀ ▶</dt><dd>左右走，地板上面、底下都可以</dd><dt>跳</dt><dd>按兩次是兩段跳；在底下按會翻回來</dd><dt>下翻</dt><dd>翻到地板底下，可以一直待著</dd><dt>勾鎖</dt><dd>躲完一個板子球會亮，下翻鍵變成勾鎖</dd></dl>
+          <dl id="how"><dt>左右</dt><dd>按住左下角左右滑，地板底下也能走</dd><dt>跳</dt><dd>按兩次是兩段跳；在底下按只會翻上來</dd><dt>下翻</dt><dd>翻到地板底下，可以一直待著</dd><dt>勾鎖</dt><dd>躲完一個板子球會亮，下翻鍵變成勾鎖</dd></dl>
           <button type="button" class="plain" id="toPrac">練習單一板子</button>
         </div>
       </div>

@@ -50,4 +50,4 @@ function drawPrac() {
   const A = boardsOf(pick.mode); pick.bar = Math.min(pick.bar, A.length); A.forEach((d, i) => mk1(B, i, pick.bar === i + 1, String(i + 1), () => { pick.bar = i + 1; })); $('pTheme').textContent = A[pick.bar - 1].theme;
   A[pick.bar - 1].boards.forEach((d, i) => mk1(L, i, pick.board === i + 1, d.name, () => { pick.board = i + 1; })); for (const m in MODES) mk1(M, m, pick.mode === m, MODES[m].name, () => { pick.mode = m; });
 }
-function setPause(v) { if (v && ($('pause').hidden || !$('panel').hidden)) return; G.paused = v; last = 0; if (v) { touch.clear(); held.l = held.r = 0; syncKeys(); panel('pause'); } else panel(null); }
+function setPause(v) { if (v && ($('pause').hidden || !$('panel').hidden)) return; G.paused = v; last = 0; if (v) { letGo(); panel('pause'); } else panel(null); }
