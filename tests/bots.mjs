@@ -59,7 +59,7 @@ for (let b = A; b <= Z; b++) for (let k = 0; k < 5; k++) {
   let def, out = [], shown = '';  let casual = 0, cn = 0, secs = 0;
   for (const m of Object.keys(M)) { const i = RG ? M[m].bars.length - 1 : M[m].bars.indexOf(b); if (i < 0 || only && only !== m) continue; const B = RG ? go(m === 'hard' ? 'RAGE_HARD' : 'RAGE') : S[m][b - 1]; def = ctx.def = B.boards[k]; if (!shown.includes(def.name)) shown += (shown ? '／' : '') + def.name; const L = M[m].bars.length, pace = (M[m].pace[0] + (M[m].pace[1] - M[m].pace[0]) * i / (L - 1)) * B.haste; let miss = [];
     for (let s = 1; s <= N; s++) { const r = go(`playBoard(def, ${pace}, ${s + b * 100 + k * 10}, PRO)`); if (r.stuck) miss.push('卡住'); if (r.hits.length) miss.push(`種子${s}:` + r.hits.map(h => h.join('')).join(',')); secs = r.t; }
-    if (m === 'hard') for (let s = 1; s <= N * 4; s++) { casual += go(`playBoard(def, ${pace}, ${s + 50}, CASUAL)`).hits.length; cn++; }
+    if (m === (only || 'hard')) for (let s = 1; s <= N * 4; s++) { casual += go(`playBoard(def, ${pace}, ${s + 50}, CASUAL)`).hits.length; cn++; }
     if (miss.length) { bad++; out.push(`${M[m].name} ${miss.length}/${N} 被打中 → ${miss.slice(0, 3).join(' ; ')}`); } }
   if (cn) (per[b] = per[b] || []).push(casual / cn); console.log(`${RG ? '暴走' : b}-${k + 1} ${shown}　${secs.toFixed(1)} 秒　一般人平均被打 ${cn ? (casual / cn).toFixed(2) : '-'} 次　${out.length ? '✗ ' + out.join('　') : '✓'}`);
 }

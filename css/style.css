@@ -84,10 +84,10 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #talk .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
 #prac{width:min(720px,94%)}
 #prac .pick{display:grid;gap:6px;margin-bottom:10px}
-#pBar{grid-template-columns:repeat(15,1fr)}#pBoard{grid-template-columns:repeat(5,1fr)}#pMode{grid-template-columns:repeat(3,1fr)}
+#prac #pBar{display:flex}#pBar button{flex:1 1 0;min-width:0}#pBar button:last-child{flex-grow:1.7;color:#ff8ea0}#pBar button[aria-pressed=true]:last-child{color:#b3122f}#pBoard{grid-template-columns:repeat(5,1fr)}#pMode{grid-template-columns:repeat(3,1fr)}
 #prac .pick button{padding:0 2px;border-radius:3px 9px;background:#17394a;border:1.5px solid transparent;font-size:14px;font-weight:700;white-space:nowrap}
 #prac .pick button[aria-pressed=true]{background:var(--ink);color:#0b1a22}
 #prac .row{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
-@media (max-width:600px) and (orientation:landscape),(max-height:600px) and (orientation:portrait){#menu .cols{gap:6px 16px}#pBar{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:600px) and (orientation:landscape),(max-height:600px) and (orientation:portrait){#menu .cols{gap:6px 16px}#prac #pBar{display:grid;grid-template-columns:repeat(8,1fr)}}
 @media (max-height:350px),(max-width:350px) and (orientation:portrait){#panel>div{padding:10px 16px}#panel h1{font-size:20px}#modes button{min-height:50px;padding:4px 14px}}
 @media (prefers-reduced-motion:reduce){#pad #bF.hook,#art.in #aName,#art.in #aRole{animation:none}}

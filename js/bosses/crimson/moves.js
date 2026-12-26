@@ -23,7 +23,7 @@ const CLIPS = {
   iai:   [[0, 'iaiset', -10], [.05, 'cross', 26], [.13, 'crossF', 40], [.5, 'crossF', 40], [.68, 'flick', 24], [.86, 'noto', 10], [1.15, 'noto', 0], [1.3, 'bidle', 0]],      // 拔刀、甩刀、收刀
   rear:  [[0, 'hover', 0], [.18, 'high', -8, 16], [4, 'high', -14, 24]],                                                                                   // 墜斬前在空中舉刀
   slam:  [[0, 'spike', 0, 0, { r: .3 }], [.07, 'land', 0, 0, { r: 0 }], [.3, 'land', 0], [.6, 'bidle', 0]],
+  bored: [[0, 'bidle', 0], [.35, 'flick', 3], [.75, 'flick', 3], [1.05, 'castU', 0], [1.5, 'bidle', 0]],                                                          // 站太久會甩一下刀
   hop:   [[0, 'crouch', 0], [.09, 'crouch', 0], [.2, 'leap', 0], [.4, 'hover', 0]],
 };
-const BORED = [[0, 'bidle', 0], [.5, 'flick', 2], [.75, 'riseF', 2], [1.1, 'bidle', 0]];                                                                          // 站太久會甩一下刀
 const rest = () => G.by < -RH - 14 && G.bu > 0 ? 'hover' : 'bidle';

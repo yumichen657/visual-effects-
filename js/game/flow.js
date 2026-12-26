@@ -36,11 +36,11 @@ function fightTick(dt) {
 }
 function gameTick(dt) {
   const p = player, st = G.st; G.t += dt; if (!['menu', 'dead', 'win', 'art'].includes(st)) G.time += dt; if (G.banner && (G.banner.t += dt) > 2.4) G.banner = null; if (G.tipT > 0 && (G.tipT -= dt) <= 0 && st !== 'orb') tip('');
-  G.dark = Math.max(0, G.dark - dt * 4); for (const f of G.flecks) f.t += dt; G.flecks = G.flecks.filter(f => f.t < f.life);
+  G.dark = Math.max(0, G.dark - dt * 4); G.ecl = (G.ecl || 0) + ((raging() && !move && (st !== 'rage' || G.t > 1) ? 1 : 0) - (G.ecl || 0)) * Math.min(1, dt * 2.2); for (const f of G.flecks) f.t += dt; G.flecks = G.flecks.filter(f => f.t < f.life);
   const red = ['menu', 'end', 'win'].includes(st) ? 0 : raging() ? 1.27 : G.prac ? (G.prac.bar - 1) / 14 : barNo() ? (barNo() - 1) / 14 : 0, mn = raging() && (st !== 'rage' || G.t > .3) ? .8 : 0; if (st === 'art') artTick(dt); else if (move !== FINALE && !((st === 'end' || st === 'win') && MODES[G.mode].finale)) { G.blood += (Math.min(1, Math.pow(red, 1.5) * .7) - G.blood) * Math.min(1, dt * 1.5); G.moon += (mn - G.moon) * Math.min(1, dt * (mn ? 1.6 : 3)); }
   if (st === 'rage') rageTick(dt);
   if (['menu', 'intro', 'fight', 'orb', 'stun', 'again'].includes(st) || st === 'rage' && !p.abs) { if (st === 'menu') key.l = key.r = 0; playerTick(dt); }
-  if (st === 'menu') act('bidle');
+  if (['menu', 'intro'].includes(st) && !G.clip && (G.nb = (G.nb == null ? 2.5 : G.nb) - dt) < 0) { G.nb = rand(4, 8); act('bored'); }
   if (st === 'intro' && G.t > .9) nextBoard();
   if (st === 'again' && G.t > 1.1) nextBoard();
   if (st === 'fight') fightTick(dt);
