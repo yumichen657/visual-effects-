@@ -13,7 +13,7 @@ function rageTick(dt) {
   const p = player, t = G.t, [x, y] = [MX() + 150, RY() - 150];
   if (G.back) {                                         // 主角從湖面翻回橋上
     const q = clamp(t / .45, 0, 1); p.abs = [lerp(G.back[0], MX() - 90, q), lerp(gy, RY(), q) - Math.sin(q * Math.PI) * 60]; poseTo({ ...P[q < .25 ? 'leap' : q < .8 ? 'ball' : 'drop'], rot: -TAU * ss(.1, .85, q) }, dt, 1.2, 'rage'); p.face = 1;
-    if (q >= 1) { p.x = p.abs[0]; p.abs = null; p.ang = p.h = p.air = p.vx = 0; p.side = 1; G.back = null; PB.v[12] = 0; PB.qs += 3.5; puff(p.x, 14, 1); }
+    if (q >= 1) { p.x = p.abs[0]; p.abs = null; p.ang = p.h = p.air = p.vx = 0; p.side = 1; G.back = null; PB.v[12] = 0; PB.src = null; PB.qs += 3.5; puff(p.x, 14, 1); }
   }
   foe.vx = 0; G.bx = MX() + 150 - ex; G.by = -RH - 150 - 40 * ss(1.2, 2, t);
   if (t > .25 && t < 1.25 && Math.random() < dt * 110) { const a = rand(0, TAU), d = rand(420, 760); bats.push({ x0: x + Math.cos(a) * d, y0: y - 60 + Math.sin(a) * d * .5, x: x + Math.cos(a) * d, y: y, s: rand(9, 24), ph: rand(0, 9), age: 0, life: rand(.4, .75), home: () => [x + rand(-8, 8), y - 60 + rand(-14, 14)] }); }      // 四面八方的蝙蝠往一點聚
@@ -21,9 +21,9 @@ function rageTick(dt) {
   for (const [i, s] of [[0, 1.45], [1, 1.75]]) at('h' + i, s, () => { punch(0, 5 + i * 3); redGlow(x, y - 50, 1.3); inRed(() => sparks(x, y - 20, 26, 520, -1.57, .7)); BB.qs += i ? -3 : 3; });      // 兩下心跳
   at('b', 1.98, () => { act('burst'); });
   at('c', 2.04, () => {
-    G.wing = .3; G.burn = 1; stop = .1 * HITSTOP; quake(11); punch(0, -12); redGlow(x, y - 40, 2);  inRed(() => { for (const a of [-2.75, -.4, -1.57]) sparks(x, y - 60, 44, 1150, a, .42); }); G.banner = { t: 0, a: '血條歸零', b: '暴走' };
+    snapCam(MX() + 40, RY() - 120, .62); G.burn = 1; stop = .1 * HITSTOP; quake(11); punch(0, -12); redGlow(x, y - 40, 2);  inRed(() => { for (const a of [-2.75, -.4, -1.57]) sparks(x, y - 60, 44, 1150, a, .42); }); G.banner = { t: 0, a: '血條歸零', b: '暴走' };
     for (let i = 0; i < 9; i++) { const X = AL() - 40 + i * (ROOM + 80) / 8; water(X, 100, 120 + 50 * H1(i), .9, i % 2, { col: BLOOD }); splash(X, 14, 520, 0); puff(X, 8, 1); puff(X, 6, -1); }
-    for (let i = 0; i < 56; i++) { const a = rand(0, TAU), v = rand(260, 900); bats.push({ x: x + Math.cos(a) * 20, y: y - 50, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, s: rand(8, 22), ph: rand(0, 9), age: 0, life: rand(.5, 1.2) }); }
+    for (let i = 0; i < 56; i++) { const a = rand(0, TAU), v = 90 + 900 * Math.pow(Math.random(), 1.4); bats.push({ x: x + Math.cos(a) * rand(4, 60), y: y - 50, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, s: rand(8, 22), ph: rand(0, 9), age: 0, life: rand(.5, 1.2) }); }
     if (Math.hypot(p.x - x, RY() - 48 - y) < 330 && !p.abs) p.vx = -420;
   });
   at('d', 2.1, () => { wave(x, y - 50, .026, 1.7); });

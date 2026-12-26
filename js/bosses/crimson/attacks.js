@@ -70,7 +70,7 @@ const wild = () => typeof raging === 'function' && raging();                    
 function bossTo(to, side = 1, high = 0, blink = 0) {   // 換位置：同一側就用飛的／跳的，太遠或要倒掛才化成蝙蝠
   const bx = SPOT[to] != null ? SPOT[to] : AL() + to * WIDE() - ex, by = side > 0 ? -RH - high : -RH + TH, bf = SPOT[to] != null ? (to === 'L' ? -1 : 1) : player.x < ex + bx ? 1 : -1;
   if (Math.abs(G.bx - bx) < 6 && Math.abs(G.by - by) < 6 && G.bu === side) { G.bf = bf; G.goal = null; return; }
-  if (!blink && side > 0 && G.bu > 0 && Math.abs(G.bx - bx) < (wild() ? 760 : 260) && !(G.blink > 0)) { G.goal = [bx, by]; G.bf = bf; return; }
+  if (!blink && side > 0 && G.bu > 0 && Math.abs(G.bx - bx) < (wild() ? 760 : 260) && !(G.blink > 0)) { G.goal = [bx, by]; face(bf); return; }
   scatter(20, 0, -20); Object.assign(G, { bx, by, bf, bu: side, bsmear: 0, blink: .17, goal: null, hop: by < -RH - 14 ? -1 : 0, rot: 0 }); BOSS.at = {}; BM.vx = BM.vy = 0; gather(.2, 18, 120);
 }
 const bossHome = () => { bossTo('R', 1); act('bidle'); };
@@ -79,13 +79,15 @@ function perch(from, high) {                           // 飛到某個位置再�
   if (G.busy || G.blink > 0) return; if (from == null) { if (G.perchT > clock && G.perchT < clock + 2) return; G.perchT = clock + 1; G.pn = ((G.pn || 0) + 1 + Math.floor(Math.random() * 3)) % PERCH.length; [from, high] = PERCH[G.pn]; } else G.perchT = clock + .8;
   bossTo(from, 1, high);
 }
+const face = f => { if (G.bf !== f) { G.bf = f; turnBody(BB); } };
 function bossIdle(dt) {
-  if (G.blink > 0 && (G.blink -= dt) <= 0) appear(); const g = G.goal, up = !move && G.bu > 0 && (G.by < -RH - 14 || wild() && !['orb', 'dive', 'fall', 'back'].includes(G.st)); G.wing = (G.wing || 0) + ((up && !foe.gone ? 1 : 0) - (G.wing || 0)) * Math.min(1, dt * 9);
+  if (G.blink > 0 && (G.blink -= dt) <= 0) appear(); const g = G.goal, up = !move && G.bu > 0 && (G.by < -RH - 14 || wild() && !['orb', 'dive', 'fall', 'back'].includes(G.st)); G.wing = (G.wing || 0) + ((up && !foe.gone ? G.st === 'rage' && G.t < 2 ? .34 : 1 : 0) - (G.wing || 0)) * Math.min(1, dt * (G.st === 'rage' ? 14 : 9));
+  if (!move && !G.busy && !g && G.st === 'fight' && !(G.bpose === 'skid' && G.ct < .42)) face(player.x < ex + G.bx ? 1 : -1);                 // 沒在忙的時候會轉過來看著玩家
   if (move || G.busy || !g || !['fight', 'orb', 'intro', 'again'].includes(G.st)) { BM.vx *= Math.exp(-6 * dt); BM.vy *= Math.exp(-6 * dt); return; }
   // 飛過去：先加速再煞車，不是等速滑過去；從地板起飛前先蹲一下，落地時會沉一下
   const sky = g[1] < -RH - 14, low = G.by > -RH - 6; if (sky && low && !G.hop) { G.hop = wild() ? .03 : .09; if (!G.clip) act('hop'); BB.qs += 2.4; } if (G.hop > 0) { G.hop -= dt; if (G.hop > 0) return; G.hop = -1; BB.qs -= 5; BM.vy = -260; puff(ex + G.bx, 10, 1); }
   const mad = wild(), W2 = mad ? 170 : 62, D2 = mad ? 20 : 12.5, n = 2; for (let i = 0; i < n; i++) { const d = dt / n, dx = g[0] - G.bx, dy = g[1] + (sky ? Math.sin(clock * 3.2) * 9 : 0) - G.by; BM.vx += (W2 * dx - D2 * BM.vx) * d; BM.vy += (W2 * dy - D2 * BM.vy) * d; G.bx += BM.vx * d; G.by += BM.vy * d; }
-  if (!sky && G.by > g[1] - 2 && G.hop < 0) { G.hop = 0; G.by = g[1]; BB.qs += 3.4; BM.vy = 0; puff(ex + G.bx, 14, 1); } if (!sky && G.by > g[1]) { G.by = g[1]; BM.vy = 0; } G.bf = player.x < ex + G.bx ? 1 : -1;
+  if (!sky && G.by > g[1] - 2 && G.hop < 0) { G.hop = 0; G.by = g[1]; BB.qs += 3.4; BM.vy = 0; puff(ex + G.bx, 14, 1); } if (!sky && G.by > g[1]) { G.by = g[1]; BM.vy = 0; } face(player.x < ex + G.bx ? 1 : -1);
 }
 const ghostJ = {}, ghost = (pose, x, side, f, y0) => { const j = ghostJ[pose] || (ghostJ[pose] = bossJoints(P[pose])), Y = y0 == null ? laneY(side, 0) : y0; sprite(() => drawBossAt(j, x, Y, f, side), x + 16 * f, side > 0 ? Y : Y + 150, 0, 0, .9, '#24040f'); };
 
@@ -143,7 +145,7 @@ const ATTACKS = {
     const tilt = Math.atan2(Z, Math.abs(C)); if (!g) { bossTo(from, 1, high); G.busy = 1; act('coil'); } const cy = y0 - 50;
     hazard({ kind: 'swoop', life: end + .22, seen: () => [[x0, cy, x0 + C * D, cy + Z * D, 44]], shape: t => { if (t < w || t > end) return null; const d = X(t); return [[x0 + C * (d - 50), cy + Z * (d - 50), x0 + C * (d + 10), cy + Z * (d + 10), 42]]; },
       tick(dt, t) {
-        if (!g) { G.busy = 1; if (t < w) { const e = Math.min(1, dt * 9); G.bx += (x0 - ex - G.bx) * e; G.by += (y0 - gy - G.by) * e; G.bf = f; G.rot = tilt * .75 * ss(0, w, t); } else { G.goal = null; G.rot = tilt; G.bx = x0 + C * X(t) - ex; G.by = y0 + Z * X(t) - gy; act('dash', 1); if (t > end - .02) { foe.gone = 1; } } }
+        if (!g && t < end) { G.busy = 1; if (t < w) { const e = Math.min(1, dt * 9); G.bx += (x0 - ex - G.bx) * e; G.by += (y0 - gy - G.by) * e; G.bf = f; G.rot = tilt * .75 * ss(0, w, t); } else { G.goal = null; G.rot = tilt; G.bx = x0 + C * X(t) - ex; G.by = y0 + Z * X(t) - gy; act('dash', 1); if (t > end - .02) { foe.gone = 1; } } }
         cue(this, 'go', w, () => { punch(C * 9, 8); redGlow(x0, cy, 1); }); if (t > w && t < end) { const d = X(t), x = x0 + C * d, y = cy + Z * d; inRed(() => sparks(x, y, 4, 420, ang + Math.PI, .5)); redGlow(x, y, .8); cue(this, 'fl', w + (RY() - cy) / Z / sp, () => { const fx1 = x0 + C * (RY() - cy) / Z; puff(fx1, 24, 1); puff(fx1, 20, -1); scars.push({ x: fx1, a: ang, t: 0 }); punch(0, 9); }); cue(this, 'wt', w + (gy - cy) / Z / sp, () => { const wx = x0 + C * (gy - cy) / Z; water(wx, 120, 120, .9, 1); splash(wx, 40, 560, 0); }); }
         cue(this, 'end', end, () => { if (!g) { G.busy = 0; G.bsmear = 0; G.rot = 0; bossTo(from === 'R' ? 'L' : 'R', 1, 230, 1); act('hover'); } }); },
       draw(t) { if (g && t < end) ghost(t < w ? 'coil' : 'dash', x0 + C * X(t), 1, f, y0 + Z * X(t)); if (t > w) { const d = X(t), k = t > end ? 1 - (t - end) / .22 : 1; drawSpear(x0 + C * (d + 70), cy + Z * (d + 70), ang, Math.min(560, d + 120), 150, k); } },
@@ -200,13 +202,13 @@ const ATTACKS = {
     if (!g) { bossTo(from, side, up); act('coil'); G.busy = 1; }
     hazard({ kind: 'dash', life: end + .2, seen: () => [[x0, y, x0 + dir * SP, y, 46]], shape: t => t < w || t > end ? null : [[X(t) - 40, y, X(t) + 40, y, 44]],
       tick(dt, t) {
-        if (!g) { G.busy = 1; if (t < w && G.goal) { const e = Math.min(1, dt * 11); G.bx += (x0 - ex - G.bx) * e; G.by += (laneY(side, up) - gy - G.by) * e; } if (t >= w) { G.goal = null; G.bx = X(t) - ex; G.by = laneY(side, up) - gy; if (t < end) act('dash', 1); } }
-        cue(this, 'go', w, () => { redArc({ x: x0 + dir * 300, y, w: 360, h: 70, life: .5, ax: dir > 0 ? [3.05, -.05, .95, .5] : [.05, 3.09, .95, .5] }); punch(dir * 10, 0); if (!up) puff(x0, 14, side); });
+        if (!g && t < end) { G.busy = 1; if (t < w && G.goal) { const e = Math.min(1, dt * 11); G.bx += (x0 - ex - G.bx) * e; G.by += (laneY(side, up) - gy - G.by) * e; } if (t >= w) { G.goal = null; G.bx = X(t) - ex; G.by = laneY(side, up) - gy; if (t < end) act('dash', 1); } }
+        cue(this, 'gl', w - .15, () => { redSteel(x0 + dir * 14, y - side * 6, 120, .04 * dir, 5); redGlow(x0, y, .9); }); cue(this, 'go', w, () => { redArc({ x: x0 + dir * 300, y, w: 360, h: 70, life: .5, ax: dir > 0 ? [3.05, -.05, .95, .5] : [.05, 3.09, .95, .5] }); punch(dir * 10, 0); if (!up) puff(x0, 14, side); });
         if (t > w && t < end) { const x = X(t); inRed(() => sparks(x, y, 5, 460, dir > 0 ? Math.PI : 0, .5)); if (!up) puff(x, 3, side); redGlow(x, y, .8); }
         cue(this, 'stop', end, () => { if (!g) { G.busy = 0; G.bsmear = 0; G.bf = dir > 0 ? -1 : 1; act('skid'); BB.qs += 2; puff(x0 + dir * SP, 16, side); } else { const Y = laneY(side, up + 50); for (let i = 0; i < 12; i++) bats.push({ x: x0 + dir * SP, y: Y + rand(-30, 30), vx: dir * rand(0, 200), vy: rand(-160, 90), s: rand(5, 12), ph: rand(0, 9), age: 0, life: rand(.3, .7) }); } });
       },
       draw(t) { if (g && t < end && t > .05) ghost(t < w ? 'coil' : 'dash', X(t), side, -dir, up ? laneY(1, up) : null); if (t > w) { const d = Math.abs(X(t) - x0), k = t > end ? 1 - (t - end) / .2 : 1; drawSpear(X(t) + dir * 80, y, dir < 0 ? Math.PI : 0, Math.min(620, d + 140), 160, k); } },
-      fx(t) { if (t < w) { const k = t / w, a = laneY(side, up + 14), b = laneY(side, up + 102), e = x0 + dir * SP * Math.min(1, t * 5); c.fillStyle = css(BLOOD.deep, .14 + .22 * k); c.fillRect(Math.min(x0, e), Math.min(a, b), Math.abs(e - x0), Math.abs(b - a)); for (const h of [a, b]) { line([[x0, h], [e, h]], 4.6, css(BLOOD.main, .5 + .4 * k)); line([[x0, h], [e, h]], 1.7, css(BLOOD.core, .35 + .55 * k)); } if (w - t < .16) line([[x0 - dir * 30, y], [x0 + dir * 80, y]], 8, css(BLOOD.core, .9)); } } });
+      fx(t) { if (t < w) { const k = t / w, a = laneY(side, up + 14), b = laneY(side, up + 102), e = x0 + dir * SP * Math.min(1, t * 5); c.fillStyle = css(BLOOD.deep, .14 + .22 * k); c.fillRect(Math.min(x0, e), Math.min(a, b), Math.abs(e - x0), Math.abs(b - a)); for (const h of [a, b]) { line([[x0, h], [e, h]], 4.6, css(BLOOD.main, .5 + .4 * k)); line([[x0, h], [e, h]], 1.7, css(BLOOD.core, .35 + .55 * k)); } } } });
   },
   dive(o) {
     const side = o.side || 1, x = clamp(aimX(o), AL() + 30, AR() - 30), w = o.warn || .8, far = side > 0 ? laneY(1, 350) : gy + 90, seg = [[x, side > 0 ? RY() - 460 : gy, x, laneY(side, 14), 34]];
@@ -214,8 +216,8 @@ const ATTACKS = {
     for (const d of [-1, 1]) moonShot(x + d * 60, laneY(side, side > 0 ? 48 : 75), d > 0 ? 0 : Math.PI, side > 0 ? 92 : 150, (o.shock || 440) * FAST, w + .07, d > 0 ? AR() + 90 - x : x - AL() + 90, { floor: side }).known = 1;      // 落地後往兩邊跑的劍氣，先淡淡地看得到
     hazard({ kind: 'dive', life: w + .3, seen: () => seg, shape: t => t >= w && t < w + .12 ? seg : null,
       tick(dt, t) {
-        G.busy = 1; if (side < 0 && t < w && Math.random() < dt * 60) splash(x + rand(-34, 34), 2, 120 + 240 * t / w, 0); if (side > 0 && t < w && !(G.blink > 0)) { const e = Math.min(1, dt * 12); G.bx += (x - ex - G.bx) * e; G.by += (far - gy - G.by) * e; }
-        if (t >= w) { const q = clamp((t - w) / .07, 0, 1); G.goal = null; G.blink = 0; foe.gone = 0; G.bx = x - ex; G.by = side > 0 ? lerp(far, RY(), q) - gy : lerp(far, gy - 4, q) - gy; G.bsmear = 0; cue(this, 'sl', w, () => { act(side > 0 ? 'slam' : 'cutB'); BB.qs -= 6; }); }
+        if (t < w + .24) G.busy = 1; if (side < 0 && t < w && Math.random() < dt * 60) splash(x + rand(-34, 34), 2, 120 + 240 * t / w, 0); if (side > 0 && t < w && !(G.blink > 0)) { const e = Math.min(1, dt * 12); G.bx += (x - ex - G.bx) * e; G.by += (far - gy - G.by) * e; }
+        if (t >= w && t < w + .24) { const q = clamp((t - w) / .07, 0, 1); G.goal = null; G.blink = 0; foe.gone = 0; G.bx = x - ex; G.by = side > 0 ? lerp(far, RY(), q) - gy : lerp(far, gy - 4, q) - gy; G.bsmear = 0; cue(this, 'sl', w, () => { act(side > 0 ? 'slam' : 'cutB'); BB.qs -= 6; }); }
         cue(this, 'hit', w + .05, () => { BB.qs += 7; const Y = laneY(side, 0); punch(0, side * 15); redGlow(x, Y - side * 20, 1.6); inRed(() => { sparks(x, Y - side * 6, 70, 820, side > 0 ? -1.57 : 1.57, 1.2); }); puff(x, 34, 1); puff(x, 26, -1); if (side > 0) Q({ k: 12, x, y: RY() - 40, w: 110, h: 60, life: .6, a: .9, col: BLOOD, ax: [1.8, .6, .04, 0] }); else { water(x, 180, 150, .9, 1); splash(x, 50, 640, 0); } });
         cue(this, 'end', w + .24, () => { G.busy = 0; if (side < 0) bossTo(player.x > midX() ? 'L' : 'R', 1, 200, 1); });
       },

@@ -38,7 +38,7 @@ const standY = () => RY() + TH * player.ang / Math.PI;    // 腳踩的高度
 const centre = () => player.abs ? [player.abs[0], player.abs[1] - 48] : [player.x, standY() - (player.side * player.h + 48 * Math.cos(player.ang))];
 function playerTick(dt) {
   const p = player, dir = key.r - key.l; p.inv = Math.max(0, p.inv - dt); p.hurt = Math.max(0, p.hurt - dt); p.wantJ -= dt; p.wantF -= dt;
-  if (dir && p.hurt <= 0 && dir !== p.face) { p.face = dir; FOX.at = {}; } if (!dir && G.st !== 'menu' && !p.air && p.face < 0 && Math.abs(p.vx) < 20) { p.face = 1; FOX.at = {}; }
+  if (dir && p.hurt <= 0 && dir !== p.face) { p.face = dir; FOX.at = {}; turnBody(PB); } if (!dir && G.st !== 'menu' && !p.air && p.face < 0 && Math.abs(p.vx) < 20) { p.face = 1; FOX.at = {}; turnBody(PB); }
   const ok = p.hurt < .2, did = stepBody(p, dt, dir, ok && p.wantJ > 0, ok && p.wantF > 0, p.hurt > 0 ? p.vx * .9 : 0);
   if (did === 'up' || did === 'jump' || did === 'jump2') p.wantJ = 0; if (did === 'flip' || did === 'plunge') p.wantF = 0;
   if (did === 'up') { p.spin = 0; puff(p.x, 10, -1); puff(p.x, 12, 1); } if (did === 'jump') { puff(p.x, 10, 1); PB.qs -= 5; } if (did === 'flip') { puff(p.x, 10, -p.side); puff(p.x, 12, p.side); }

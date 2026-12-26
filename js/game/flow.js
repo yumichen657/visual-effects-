@@ -59,7 +59,7 @@ function gameTick(dt) {
     if (G.rage && isM(RIFT) && mt > 5.6) move = null;                                                           // 最後一下：她沒有再站起來
     if (!move) { foe.hp = Math.max(0, 1 - (G.no + 1) / G.bars.length); p.side = 1; p.ang = 0; p.face = 1; p.air = 0; p.h = 0; p.spin = 0; FOX.at = {}; p.pose = toPose(PB);
       if (G.rage) { p.abs = [hx + meX, gy]; G.bx = bX; G.by = 0; act('kneel'); go('end'); } else { go('back'); splash(hx, 30, 420, 0); water(hx, 60, 60, .7, 0); } } }
-  if (st === 'back') { const q = clamp(G.t / .42, 0, 1), s = Math.sin(q * Math.PI) * 60; p.abs = [lerp(hx, MX() - 90, q), lerp(gy, RY(), q) - s]; poseTo({ ...P[q < .25 ? 'leap' : q < .8 ? 'ball' : 'drop'], rot: TAU * ss(.12, .85, q) }, dt, 1.2, 'back'); G.rot = -TAU * ss(.05, .9, q); G.bx = lerp(0, SPOT.R, q); G.by = -RH * q - s * .7; act(q < .8 ? 'fly' : 'kneel'); if (q >= 1) { p.x = p.abs[0]; p.abs = null; G.rot = 0; BB.v[12] = PB.v[12] = 0; PB.qs += 3.5; BB.qs += 4; puff(p.x, 14, 1); puff(ex + G.bx, 14, 1); p.hp = Math.min(p.max, p.hp + TUNE.heal); G.orb = 0; go('stun'); tip(`她暈了 ${TUNE.stun} 秒，喘口氣`); } }
+  if (st === 'back') { const q = clamp(G.t / .42, 0, 1), s = Math.sin(q * Math.PI) * 60; p.abs = [lerp(hx, MX() - 90, q), lerp(gy, RY(), q) - s]; poseTo({ ...P[q < .25 ? 'leap' : q < .8 ? 'ball' : 'drop'], rot: TAU * ss(.12, .85, q) }, dt, 1.2, 'back'); G.rot = -TAU * ss(.05, .9, q); G.bx = lerp(0, SPOT.R, q); G.by = -RH * q - s * .7; act(q < .8 ? 'fly' : 'kneel'); if (q >= 1) { p.x = p.abs[0]; p.abs = null; G.rot = 0; BB.v[12] = PB.v[12] = 0; BB.src = PB.src = null; PB.qs += 3.5; BB.qs += 4; puff(p.x, 14, 1); puff(ex + G.bx, 14, 1); p.hp = Math.min(p.max, p.hp + TUNE.heal); G.orb = 0; go('stun'); tip(`她暈了 ${TUNE.stun} 秒，喘口氣`); } }
   if (st === 'stun') { act('kneel'); if (G.t > TUNE.stun) { tip(''); G.no++; act('bidle'); nextBoard(); } }
   if (st === 'end' || st === 'win') poseTo(P.noto, dt);
   if (st === 'end') {                                  // 她化成蝙蝠飛走
@@ -69,7 +69,7 @@ function gameTick(dt) {
 }
 function playerDown() { run = null; go('dead'); }
 function toMenu() { clean(); placeAll(); G.show = 0; G.rage = 0; G.prac = null; G.bars = []; G.no = 0; foe.hp = foe.lag = 1; player.max = player.hp = MODES[G.mode].hp; G.banner = null; tip(''); go('menu'); panel('menu'); }
-const gameCam = () => { const m = MX(), z = TUNE.zoom; if (G.st === 'art') return ART.cam; if (G.st === 'pull' || G.st === 'dive') { const [x, y] = centre(); return [x + 40, y + 20, .8]; } if (G.st === 'fall') return [m + 10, gy - 100, .98]; if (G.st === 'end' || G.st === 'win') return [m + 30, gy - 88, 1.1]; return [m - 50, RY() - vh * (.685 - .5) / z, z]; };      // 平常鏡頭完全固定
+const gameCam = () => { const m = MX(), z = TUNE.zoom; if (G.st === 'art') return ART.cam; if (G.st === 'rage' && G.t > .75 && G.t < 2.03) { const k = ss(.75, 2, G.t); return [m + 110 - 20 * k, RY() - 165, .6 + .34 * k]; } if (G.st === 'pull' || G.st === 'dive') { const [x, y] = centre(); return [x + 40, y + 20, .8]; } if (G.st === 'fall') return [m + 10, gy - 100, .98]; if (G.st === 'end' || G.st === 'win') return [m + 30, gy - 88, 1.1]; return [m - 50, RY() - vh * (.685 - .5) / z, z]; };      // 平常鏡頭完全固定
 
 // ---------- 能量小球：一開始是燒黑的石頭，躲得越久裂得越亮 ----------
 const orbPos = () => [MX() + 135, RY() - 240 + 92 * G.orbShow + Math.sin(clock * 1.6) * 3], CR = Array.from({ length: 7 }, (_, i) => { const a = i * 2.39; return [[Math.cos(a) * 2, Math.sin(a) * 2], [Math.cos(a + .35) * 7, Math.sin(a + .35) * 7], [Math.cos(a + .1) * 13, Math.sin(a + .1) * 13]]; });

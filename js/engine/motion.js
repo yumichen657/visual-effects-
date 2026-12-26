@@ -8,22 +8,23 @@
 
 // ---------- 姿勢 ↔ 一串數字 ----------
 //            腰x 腰y 前傾 前腳x y 後腳x y 前手角度 長 後手角度 長 刀 翻滾 轉身
-const SPRING_W = [40, 40, 30, 66, 66, 66, 66, 46, 50, 25, 30, 44, 36, 60], SPRING_Z = [.72, .62, .5, .95, .95, .95, .95, .52, .75, .42, .6, .5, .8, 1];      // 多快跟上、會不會晃（越小越晃）
+const SPRING_W = [40, 40, 30, 66, 66, 66, 66, 46, 50, 25, 30, 44, 36, 34], SPRING_Z = [.72, .62, .5, .95, .95, .95, .95, .52, .75, .42, .6, .5, .8, 1];      // 多快跟上、會不會晃（越小越晃）
 const DRIFT = [.5, .7, 1, 0, 0, 0, 0, 1, 0, 1.2, 0, 1, 0, 0];                                      // 停住時哪些部位會繼續加深
 const toVec = p => [p.hip[0], p.hip[1], p.lean, p.ff[0], p.ff[1], p.bf[0], p.bf[1], Math.atan2(p.fh[1], p.fh[0]), Math.hypot(p.fh[0], p.fh[1]), Math.atan2(p.bh[1], p.bh[0]), Math.hypot(p.bh[0], p.bh[1]), p.b, p.rot || 0, p.turn || 0];
 const near = (v, ref) => v - Math.round((v - ref) / TAU) * TAU;                                      // 同一個角度，挑離 ref 最近的那一圈
-const newBody = () => ({ v: null, s: [], off: [0, 0, 0, 0], src: null, h: 0, hs: 0, q: 0, qs: 0 });
+const newBody = () => ({ v: null, s: [], off: [0, 0, 0, 0, 0], src: null, h: 0, hs: 0, q: 0, qs: 0 });
 const PB = newBody(), BB = newBody();                                                                // 主角、Boss 現在的身體
 
 // 讓身體 B 追上目標 T。src 換了（換招）就把角度接到最近的一圈，刀才不會突然倒轉；stiff 越大越緊
 function follow(B, T, dt, src, stiff = 1) {
-  if (!B.v) { B.v = T.slice(); B.s = T.map(() => 0); B.h = T[2]; B.hs = B.q = B.qs = 0; B.off = [0, 0, 0, 0]; B.src = src; return B.v; }
-  if (B.src !== src) { B.src = src; [7, 9, 11, 12].forEach((i, k) => { B.off[k] = i === 12 ? Math.round(B.v[12] / TAU) * TAU : near(T[i], B.v[i]) - T[i]; }); }
-  const n = Math.max(1, Math.ceil(dt / .0042)), d = dt / n, G1 = [7, 9, 11, 12];
+  if (!B.v) { B.v = T.slice(); B.s = T.map(() => 0); B.h = T[2]; B.hs = B.q = B.qs = 0; B.off = [0, 0, 0, 0, 0]; B.src = src; return B.v; }
+  if (B.src !== src) { B.src = src; [7, 9, 11, 12, 13].forEach((i, k) => { B.off[k] = i > 11 ? Math.round(B.v[i] / TAU) * TAU : near(T[i], B.v[i]) - T[i]; }); }
+  const n = Math.max(1, Math.ceil(dt / .0042)), d = dt / n, G1 = [7, 9, 11, 12, 13];
   for (let i = 0; i < 14; i++) { const k = G1.indexOf(i), to1 = T[i] + (k < 0 ? 0 : B.off[k]), w = SPRING_W[i] * stiff, z = SPRING_Z[i]; for (let m = 0; m < n; m++) { B.s[i] += (w * w * (to1 - B.v[i]) - 2 * z * w * B.s[i]) * d; B.v[i] += B.s[i] * d; } }
   for (let m = 0; m < n; m++) { B.hs += (420 * (B.v[2] - B.h) - 14 * B.hs) * d; B.h += B.hs * d; B.qs += (-620 * B.q - 20 * B.qs) * d; B.q = clamp(B.q + B.qs * d, -.3, .3); }
   return B.v;
 }
+const turnBody = B => { if (B.v) { B.v[13] = B.off[4] + Math.PI; B.s[13] = 0; } };      // 換方向時：先維持原本的樣子，再轉過來
 const jolt = (B, o) => { if (B.v) for (const k in o) k === 'q' ? B.qs += o[k] : B.s[k] += o[k]; };      // 推一把：{ 2: 上身往後, q: 壓扁 }，之後會自己彈回來
 // 變回畫圖用的姿勢，順便加上呼吸。live：動得多明顯；shiver：用力時的顫抖
 function toPose(B, live = 1, sd = 0, shiver = 0) {
