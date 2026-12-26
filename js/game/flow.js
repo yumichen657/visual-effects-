@@ -13,7 +13,7 @@ const paceNow = () => { const M = MODES[G.mode], n = M.bars.length; return lerp(
 function clean() { run = null; swords = []; bats = []; quads = []; scars = []; G.flecks = []; move = null; G.hook = null; }
 function placeAll() {                                  // 兩個人回到橋上的起始位置
   Object.assign(player, { x: MX() - 120, vx: 0, h: 0, vh: 0, side: 1, jumps: 0, face: 1, ang: 0, spin: 0, inv: 0, hurt: 0, pose: null, abs: null, dive: 0, air: 0, wantJ: 0, wantF: 0 });
-  Object.assign(G, { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, clip: null, rot: 0, hop: 0, busy: 0, blink: 0, orb: 0, orbShow: 0, dark: 0, moon: 0, noFloor: 0, goal: null, wing: 0, perchT: 0, roar: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {}; BB.v = null; Object.assign(BM, { x: 0, y: 0, vx: 0, vy: 0 });
+  Object.assign(G, { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, clip: null, rot: 0, hop: 0, busy: 0, blink: 0, orb: 0, orbShow: 0, dark: 0, moon: 0, noFloor: 0, goal: null, wing: 0, perchT: 0, roar: 0, idle: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {}; BB.v = null; Object.assign(BM, { x: 0, y: 0, vx: 0, vy: 0 });
 }
 function startGame(mode, from = 0) {
   Object.assign(G, { mode, bars: MODES[mode].bars, no: from, tries: 0, hits: 0, time: 0, prac: null, show: 0, seen: {}, last: '', rage: 0 }); player.max = player.hp = MODES[mode].hp; foe.hp = foe.lag = 1 - from / G.bars.length; startBar();
