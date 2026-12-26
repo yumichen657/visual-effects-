@@ -119,8 +119,8 @@ function moonShot(x0, y0, ang, H, speed, warn, far, o = {}) {
   H *= SIZE; const C = Math.cos(ang), Z = Math.sin(ang), n = 5, D = t => { const q = Math.max(0, t - warn); return speed * (q - .055 * (1 - Math.exp(-q / .055))); }, life = warn + .06 + far / speed, r = clamp(H * .07, 7, 15), pts = t => { const d = D(t), X = x0 + C * d, Y = y0 + Z * d; return Array.from({ length: n + 1 }, (_, i) => { const v = i / n * 2 - 1, a = -H * .34 * v * v + 4 - r, b = v * (H / 2 - r * .8); return [X + C * a - Z * b, Y + Z * a + C * b]; }); };
   return hazard({ kind: o.kind || 'wave', life, shape: t => { if (t < warn) return null; const p = pts(t); return p.slice(1).map((b, i) => [...p[i], ...b, r]); }, seen: () => [[x0, y0, x0 + C * far, y0 + Z * far, H / 2]],
     tick(dt, t) { if (t < warn) return; const d = D(t), x = x0 + C * d, y = y0 + Z * d; cue(this, 'go', warn, () => { redArc({ x: x0 - C * H * .2, y: y0, w: H * .45, h: H * .56, life: .4, rot: 0, ax: C < 0 ? [Math.PI + 1.42, Math.PI - 1.42, .8, .4] : [-1.42, 1.42, .8, .4] }); }); if (Math.random() < dt * 70) inRed(() => sparks(x - C * H * .3, y + rand(-.4, .4) * H, 1, 260, ang + Math.PI, .5)); if (o.floor && Math.random() < dt * 24) { puff(x, 2, o.floor); if (o.floor > 0) Q({ k: 12, x: x - C * 20, y: RY() - 18, w: 40, h: 26, life: .45, a: .8, col: BLOOD, ax: [1.6, .45, .04, 0] }); else splash(x, 3, 240, 0); } if (Math.random() < .3) redGlow(x, y, .5); },
-    draw(t) { const g = Math.min(1, t / Math.max(.1, warn * .8)), d = D(t), k = g * Math.min(1, (life - t) * 7); if (t < warn) drawMoon(x0 - C * 26 * ss(warn - .2, warn, t) + rand(-1, 1) * 2 * g, y0 - Z * 26 * ss(warn - .2, warn, t), ang, H * (.35 + .65 * g), k * .9); else flyMoon(x0 + C * d, y0 + Z * d, ang, H, k, t - warn); },
-    fx(t) { const d = D(t); halo(x0 + C * (d - H * .25), y0 + Z * (d - H * .25), H * .62, .55 * Math.min(1, t / Math.max(.1, warn))); } });
+    draw(t) { const g = Math.min(1, t / Math.max(.1, warn * .8)), d = D(t), k = g * Math.min(1, (life - t) * 7); if (t < warn && o.soft) drawMoon(x0 + C * (30 + 34 * g), y0 + Z * 30, ang, H * (.4 + .3 * g), k * .5); else if (t < warn) drawMoon(x0 - C * 26 * ss(warn - .2, warn, t) + rand(-1, 1) * 2 * g, y0 - Z * 26 * ss(warn - .2, warn, t), ang, H * (.35 + .65 * g), k * .9); else flyMoon(x0 + C * d, y0 + Z * d, ang, H, k, t - warn); },
+    fx(t) { const d = D(t); halo(x0 + C * (d - H * .25), y0 + Z * (d - H * .25), H * .62, (t < warn && o.soft ? .2 : .55) * Math.min(1, t / Math.max(.1, warn))); } });
 }
 const WAVE_H = { s: 108, m: 200, l: 430 };
 
@@ -213,7 +213,7 @@ const ATTACKS = {
   dive(o) {
     const side = o.side || 1, x = clamp(aimX(o), AL() + 30, AR() - 30), w = o.warn || .8, far = side > 0 ? laneY(1, 350) : gy + 90, seg = [[x, side > 0 ? RY() - 460 : gy, x, laneY(side, 14), 34]];
     if (side > 0) bossTo((x - AL()) / WIDE(), 1, 350); else { scatter(20, 0, -20); Object.assign(G, { bx: x - ex, by: far - gy, bf: player.x < x ? 1 : -1, bu: 1, bsmear: 0, blink: 9, goal: null }); BOSS.at = {}; } G.busy = 1; act('rear');
-    for (const d of [-1, 1]) moonShot(x + d * 60, laneY(side, side > 0 ? 48 : 75), d > 0 ? 0 : Math.PI, side > 0 ? 92 : 150, (o.shock || 440) * FAST, w + .07, d > 0 ? AR() + 90 - x : x - AL() + 90, { floor: side }).known = 1;      // 落地後往兩邊跑的劍氣，先淡淡地看得到
+    for (const d of [-1, 1]) moonShot(x + d * 60, laneY(side, side > 0 ? 48 : 75), d > 0 ? 0 : Math.PI, side > 0 ? 92 : 150, (o.shock || 440) * FAST, w + .07, d > 0 ? AR() + 90 - x : x - AL() + 90, { floor: side, soft: 1 }).known = 1;      // 落地後往兩邊跑的劍氣，先淡淡地看得到
     hazard({ kind: 'dive', life: w + .3, seen: () => seg, shape: t => t >= w && t < w + .12 ? seg : null,
       tick(dt, t) {
         if (t < w + .24) G.busy = 1; if (side < 0 && t < w && Math.random() < dt * 60) splash(x + rand(-34, 34), 2, 120 + 240 * t / w, 0); if (side > 0 && t < w && !(G.blink > 0)) { const e = Math.min(1, dt * 12); G.bx += (x - ex - G.bx) * e; G.by += (far - gy - G.by) * e; }

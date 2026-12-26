@@ -26,11 +26,20 @@ function rageTick(dt) {
     for (let i = 0; i < 56; i++) { const a = rand(0, TAU), v = 90 + 900 * Math.pow(Math.random(), 1.4); bats.push({ x: x + Math.cos(a) * rand(4, 60), y: y - 50, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, s: rand(8, 22), ph: rand(0, 9), age: 0, life: rand(.5, 1.2) }); }
     if (Math.hypot(p.x - x, RY() - 48 - y) < 330 && !p.abs) p.vx = -420;
   });
+  at('e', 2.3, () => { tip('撐到上面那條火燒完，才能給她最後一擊'); G.tipT = 3.4; });
   at('d', 2.1, () => { wave(x, y - 50, .026, 1.7); });
   if (t > RAGE_IN) nextBoard();
 }
+function rageRoar() {                                  // 兩輪之間：張開翅膀怒吼，半秒後又撲過來
+  G.busy = 0; bossTo(player.x < MX() - 70 ? 470 : 130, 1, 170); act('gather'); G.roar = .34;
+}
+function roarTick(dt) {
+  if (!(G.roar > 0) || (G.roar -= dt) > 0) return; act('burst'); const [x, y] = bossPos(); BB.qs -= 5; punch(0, -9); if (!calm) quake(6); redGlow(x, y - 60, 1.7); wave(x, y - 60, .02, 1.6);
+  inRed(() => { for (const a of [-2.7, -.45, -1.57]) sparks(x, y - 60, 26, 900, a, .4); }); for (let i = 0; i < 7; i++) { const X = AL() + i * ROOM / 6; water(X, 80, 74 + 40 * H1(i + clock), .8, i % 2, { col: BLOOD }); splash(X, 7, 400, 0); } for (let i = 0; i < 24; i++) { const a = rand(0, TAU), v = rand(120, 700); bats.push({ x, y: y - 60, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, s: rand(6, 16), ph: rand(0, 9), age: 0, life: rand(.4, .9) }); }
+}
 // ---------- 暴走時身上一直有的東西 ----------
 function rageFx(dt) {
+  roarTick(dt);
   const on1 = raging() && G.st !== 'menu', [bx, by] = bossPos(), seen1 = on1 && foe.vis > .5 && !foe.gone && !move;
   for (const s of RG.shots) s.age += dt; RG.shots = RG.shots.filter(s => s.age < .26);
   if (!on1) { RG.eye.length = RG.shots.length = 0; return; }

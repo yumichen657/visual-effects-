@@ -13,7 +13,7 @@ const paceNow = () => { const M = MODES[G.mode], n = M.bars.length; return lerp(
 function clean() { run = null; swords = []; bats = []; quads = []; scars = []; G.flecks = []; move = null; G.hook = null; }
 function placeAll() {                                  // 兩個人回到橋上的起始位置
   Object.assign(player, { x: MX() - 120, vx: 0, h: 0, vh: 0, side: 1, jumps: 0, face: 1, ang: 0, spin: 0, inv: 0, hurt: 0, pose: null, abs: null, dive: 0, air: 0, wantJ: 0, wantF: 0 });
-  Object.assign(G, { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, clip: null, rot: 0, hop: 0, busy: 0, blink: 0, orb: 0, orbShow: 0, dark: 0, moon: 0, noFloor: 0, goal: null, wing: 0, perchT: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {}; BB.v = null; Object.assign(BM, { x: 0, y: 0, vx: 0, vy: 0 });
+  Object.assign(G, { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, clip: null, rot: 0, hop: 0, busy: 0, blink: 0, orb: 0, orbShow: 0, dark: 0, moon: 0, noFloor: 0, goal: null, wing: 0, perchT: 0, roar: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {}; BB.v = null; Object.assign(BM, { x: 0, y: 0, vx: 0, vy: 0 });
 }
 function startGame(mode, from = 0) {
   Object.assign(G, { mode, bars: MODES[mode].bars, no: from, tries: 0, hits: 0, time: 0, prac: null, show: 0, seen: {}, last: '', rage: 0 }); player.max = player.hp = MODES[mode].hp; foe.hp = foe.lag = 1 - from / G.bars.length; startBar();
@@ -25,12 +25,12 @@ function nextBoard() {                                 // 從這條血的 5 個�
   const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d.name !== G.last), d = G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; if (!G.rage) G.orb = 0; G.orbShow = 0;
   G.banner = { t: 0, a: G.prac ? raging() ? '練習　暴走' : `練習　第 ${barNo()} 條血` : G.rage ? '血條歸零' : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, paceNow()); go('fight');
 }
-const onAttack = name => { if (TIPS[name] && !G.seen[name]) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
+const onAttack = name => { if (TIPS[name] && !G.seen[name] && (!raging() || name === 'claw')) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
 
 function fightTick(dt) {
   const done = boardTick(dt); boardHits(); if (G.st !== 'fight') return; const all = G.rage ? MODES[G.mode].rage : 1, part = (all - Math.max(G.left, 1) + clamp(run.t / run.total, 0, 1)) / all, k = Math.min(7, Math.floor((G.rage ? part : run.t / run.total) * 7.2)); if (raging()) G.burn = Math.max(0, 1 - (G.rage ? part : run.t / run.total));
   if (k > G.orb) { G.orb = k; for (let i = 0; i < 6; i++) G.flecks.push({ x: player.x + rand(-60, 60), y: RY() + rand(-50, 50), o: rand(-60, 60), t: -i * .03, life: .55 }); }
-  if (done && G.rage && --G.left > 0) { run = null; nextBoard(); return; }                                         // 暴走：打完一個板子馬上接下一個
+  if (done && G.rage && --G.left > 0) { run = null; nextBoard(); run.t = -.7; rageRoar(); return; }                                         // 暴走：打完一個板子馬上接下一個
   if (done) { bossHome(); run = null; G.orb = 7;
     if (G.prac) { const n = G.hits - G.prac.n; G.prac.n = G.hits; G.banner = { t: 0, a: '練習', b: n ? `這次被打中 ${n} 次，再來一次` : '全部躲過！再來一次' }; go('again'); } else { G.burn = 0; go('orb'); tip(G.rage ? '她燒完了，按「勾鎖」了結她' : '球亮了，按「勾鎖」飛過去'); } }
 }

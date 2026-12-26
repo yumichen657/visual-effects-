@@ -68,10 +68,10 @@ function trailPut(k, tip, hand, on) {                  // on：現在是不是�
   const L = TRAIL[k], l = L[L.length - 1]; if (l && Math.hypot(tip[0] - l[1], tip[1] - l[2]) > 230) L.length = 0;
   if (on) L.push([clock, tip[0], tip[1], hand[0], hand[1]]); while (L.length && clock - L[0][0] > TRAIL_LIFE) L.shift();
 }
-function trailFx(k, E, amt = 1) {
+function trailFx(k, E, amt = 1, inner = 0) {         // inner：離手多遠以內不畫（主角的刀已經帶火了，只留刀尖的反光）
   const L = TRAIL[k], n = L.length; if (n < 4) return; let len = 0; for (let i = 1; i < n; i++) len += Math.hypot(L[i][1] - L[i - 1][1], L[i][2] - L[i - 1][2]); const f = ss(40, 120, len) * ss(TRAIL_LIFE, TRAIL_LIFE * .3, clock - L[n - 1][0]) * amt; if (f < .03) return;
   const cr = (a, b, p, d, t) => .5 * (2 * b + (p - a) * t + (2 * a - 5 * b + 4 * p - d) * t * t + (3 * b - a - 3 * p + d) * t * t * t), at = v => { const x = v * (n - 1), i = Math.min(n - 2, Math.floor(x)), t = x - i, g = j => L[clamp(j, 0, n - 1)]; return [1, 2, 3, 4].map(m => cr(g(i - 1)[m], g(i)[m], g(i + 1)[m], g(i + 2)[m], t)); }, M = 26, C = []; for (let i = 0; i <= M; i++) C.push(at(i / M));
-  for (const q of STRANDS) {
+  for (const q of STRANDS) { if (q.r < inner) continue;
     const i0 = Math.floor(q.a * M), A = [], B = []; for (let i = i0; i <= M; i++) { const v = (i - i0) / (M - i0), w = q.w * Math.pow(Math.sin(Math.PI * Math.min(1, .03 + Math.pow(v, 1.9) * .95)), .8), p = C[i], X = r => [lerp(p[2], p[0], r), lerp(p[3], p[1], r)]; A.push(X(q.r + w)); B.unshift(X(q.r - w)); }
     shape([...A, ...B], css(q.k > 1 ? E.core : q.k > .55 ? E.main : E.deep, (q.k > 1 ? .85 : q.k > .55 ? .5 : .55) * f));
   }
