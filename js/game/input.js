@@ -1,5 +1,5 @@
 // ==================== 操作：左邊滑動走路，右邊上面是跳、下面是翻；鍵盤也能玩 ====================
-const CAN = ['intro', 'fight', 'orb', 'stun', 'again'];
+const CAN = ['intro', 'fight', 'orb', 'stun', 'again', 'rage'];
 const pressJ = () => { if (CAN.includes(G.st)) player.wantJ = .17; };
 function pressF() {                                    // 平常是翻面；球亮的時候變成勾鎖
   if (G.st === 'orb') { const p = player, foot = standY() - p.h, s = [p.x, p.side < 0 ? foot + 96 : foot]; p.abs = s.slice(); p.ang = 0; p.side = 1; p.h = p.air = p.spin = p.dive = 0; p.face = 1; FOX.at = {}; G.hook = { s, from: [p.x + 12, s[1] - 60], q: 0 }; go('pull'); tip(''); }

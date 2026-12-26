@@ -1,0 +1,20 @@
+// ==================== 緋翼劍姬：暴走（血條歸零之後）====================
+// 她不再站在遠處放招，而是整個人撲過來：突進、俯衝、爪痕一個接一個，幾乎沒有空檔。
+// 每次抽 5 個板子裡的一個；簡單抽 1 次、普通 2 次、困難 3 次，連著打不休息（次數在 config.js 的 rage）。
+//   claw 爪痕 { n 幾次, gap 隔幾秒, warn }　撲到你旁邊抓三道，對準你剛剛站的地方 → 一直移動就不會中
+const RAGE = { theme: '暴走', haste: 1.02, boards: [            // 簡單、普通
+  { name: '撲殺', steps: [[0, 'dash', { side: 'me', warn: .8 }], [1.35, 'dash', { from: 'L', side: 'me', warn: .7 }], [2.6, 'swoop', { from: 'R', warn: .8 }], [4.1, 'claw', { n: 3, gap: .5 }], [6.3, 'dash', { from: 'L', side: 'me', warn: .7 }], [7.6, 'dive', { warn: .8 }]] },
+  { name: '爪痕', steps: [[0, 'claw', { n: 4, gap: .5 }], [2.9, 'wave', { size: 'm', warn: .55 }], [3.9, 'claw', { n: 4, gap: .48 }], [6.6, 'iai', { band: 'low', warn: .85 }], [7.8, 'claw', { n: 2, gap: .46 }]] },
+  { name: '血翼', steps: [[0, 'sky', { from: 'R', n: 3, gap: .55 }], [2.3, 'swoop', { from: 'R', warn: .75 }], [3.9, 'sky', { from: 'L', n: 3, gap: .5 }], [6.1, 'swoop', { from: 'L', warn: .72 }], [7.7, 'dive', { warn: .8 }]] },
+  { name: '亂月', steps: [[0, 'wave', { side: 'me' }], [.8, 'wave', { side: 'me', from: 'L' }], [1.7, 'wave', { size: 'm' }], [2.7, 'claw', { n: 3, gap: .5 }], [4.7, 'wave', { side: 'me' }], [5.4, 'wave', { side: 'me', from: 'L' }], [6.3, 'iai', { band: 'full', warn: .95 }], [7.7, 'wave', { side: 'me' }]] },
+  { name: '血影', steps: [[0, 'dash', { side: 'me', warn: .78 }], [.55, 'dash', { ghost: 1, from: 'L', side: 'me', warn: .85 }], [2.2, 'swoop', { from: 'L', warn: .78 }], [2.9, 'swoop', { ghost: 1, from: 'R', warn: .9 }], [4.8, 'claw', { n: 3, gap: .5 }], [6.9, 'dash', { side: 'me', warn: .72 }], [7.5, 'dash', { ghost: 1, from: 'L', side: 'me', warn: .85 }]] },
+] };
+const RAGE_HARD = { theme: '暴走', haste: 1.02, boards: [       // 困難：同時還有別的東西在飛
+  { name: '撲殺', steps: [[0, 'dash', { side: 'me', warn: .66 }], [1.05, 'dash', { from: 'L', side: 'me', warn: .6 }], [2.1, 'dash', { side: 'me', warn: .58 }], [2.4, 'reel', { side: -1, from: 'L' }], [3.2, 'swoop', { from: 'L', warn: .68 }], [4.5, 'claw', { n: 5, gap: .4 }], [6.2, 'reel', LOW({ from: 'R' })], [7.2, 'dash', { from: 'L', side: 'me', warn: .62 }], [8.3, 'dive', { warn: .7 }], [8.9, 'line', { warn: .95 }]] },
+  { name: '爪痕', steps: [[0, 'claw', { n: 7, gap: .4 }], [1.2, 'wave', { side: -1, free: 1 }], [2.5, 'wave', { free: 1, from: 'L' }], [3.6, 'iai', { band: 'low', warn: .75 }], [4.7, 'claw', { n: 6, gap: .36 }], [5.4, 'wave', { side: 'me', free: 1 }], [7.4, 'web', { n: 4, warn: 1.1 }], [8.7, 'claw', { n: 3, gap: .36 }]] },
+  { name: '血翼', steps: [[0, 'sky', { from: 'R', n: 4, gap: .42 }], [.8, 'wave', { side: -1, free: 1 }], [2.1, 'swoop', { from: 'R', warn: .66 }], [2.7, 'swoop', { ghost: 1, from: 'L', warn: .8 }], [4.2, 'sky', { from: 'L', n: 4, gap: .4 }], [4.9, 'reel', { side: -1 }], [6.4, 'swoop', { from: 'L', warn: .64 }], [7.7, 'dive', { warn: .7 }], [8.4, 'claw', { n: 3, gap: .38 }]] },
+  { name: '亂月', steps: [[0, 'wave', { side: 'me' }], [.55, 'wave', { side: 'me', from: 'L' }], [1.2, 'wave', { size: 'm' }], [1.8, 'flow', { n: 9, turn: 1.5, from: 'L' }], [3, 'claw', { n: 4, gap: .4 }], [4.9, 'wave', { side: 'me', free: 1 }], [5.5, 'wave', { side: 'me', free: 1, from: 'L' }], [6, 'iai', { band: 'full', warn: .85 }], [7.2, 'flow', { n: 9, turn: 3.1 }], [7.6, 'claw', { n: 4, gap: .4 }]] },
+  { name: '血影', steps: [[0, 'dash', { side: 'me', warn: .64 }], [.4, 'dash', { ghost: 1, from: 'L', side: 'other', warn: .7 }], [1.5, 'swoop', { from: 'L', warn: .66 }], [2, 'swoop', { ghost: 1, from: 'R', warn: .74 }], [3.4, 'claw', { n: 4, gap: .4 }], [5.2, 'dash', { side: 'me', warn: .6 }], [5.6, 'dash', { ghost: 1, from: 'L', side: 'other', warn: .7 }], [6.8, 'dive', { warn: .68 }], [7.4, 'swoop', { ghost: 1, from: 'L', warn: .78 }], [8.8, 'dash', { from: 'L', side: 'me', warn: .6 }]] },
+] };
+const BOOK = { deep: null, plain: null };                // 每種難度的所有板子：第 1 條、第 2 條……最後一個一定是暴走
+const boardsOf = mode => MODES[mode].deep ? BOOK.deep || (BOOK.deep = [...HARD, RAGE_HARD]) : BOOK.plain || (BOOK.plain = [...BOARDS, RAGE]);

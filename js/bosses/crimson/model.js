@@ -12,13 +12,12 @@ const BOSS = loadActor({ meta: {"w": 1024, "h": 1225, "p": {"leg": [0, 0, 343, 5
   sleeve: bs('sleeve', [[326, 490], [280, 556], [228, 626], [176, 712]], 90, 90, 120, 8, .08, 2.6, .6),
   tassel: bs('tassel', [[226, 560], [226, 625], [224, 700]], 40, 40, 120, 6, .1, 2, .9),
 } }, 'assets/crimson/atlas.webp');
-const bossArt = new Image(); bossArt.src = 'assets/crimson/art.webp';
 let bats = [];
-const bossJoints = p => { const hip = [p.hip[0], p.hip[1]], sh = [hip[0] + Math.sin(p.lean) * 35, hip[1] - Math.cos(p.lean) * 35], lim = v => { const d = Math.hypot(...v), f = d > 39 ? 39 / d : 1; return [sh[0] + v[0] * f, sh[1] + v[1] * f]; }, fh = lim(p.fh); return { hip, sh, fh, bh: lim(p.bh), ff: [p.ff[0], p.ff[1] - 4], bf: [p.bf[0], p.bf[1] - 4], tip: [fh[0] + Math.cos(p.b) * 62, fh[1] + Math.sin(p.b) * 62], b: p.b, lean: p.lean }; };
-const bossW = p => { const [x, y] = bossPos(); return [x - p[0] * BS * bossF(), y + p[1] * BS * bossU()]; };           // 身上某一點在畫面的哪裡
-const bossRig = j => { const body = frameOf([430, 600], j.hip, j.lean), headA = j.lean * .3, head = frameOf([425, 256], body([425, 256]), headA); return { body, head, headA, sw: frameOf([342, 622], j.fh, j.b - .458, K.unit * 1.12) }; };
+const bossJoints = p => { const hip = [p.hip[0], p.hip[1]], sh = [hip[0] + Math.sin(p.lean) * 35, hip[1] - Math.cos(p.lean) * 35], lim = v => { const d = Math.hypot(...v), f = d > 39 ? 39 / d : 1; return [sh[0] + v[0] * f, sh[1] + v[1] * f]; }, fh = lim(p.fh); return { hip, sh, fh, bh: lim(p.bh), ff: [p.ff[0], p.ff[1] - 4], bf: [p.bf[0], p.bf[1] - 4], tip: [fh[0] + Math.cos(p.b) * 62, fh[1] + Math.sin(p.b) * 62], b: p.b, lean: p.lean, rot: p.rot || 0, turn: p.turn || 0, headK: p.head || 0, sq: p.sq || 0 }; };
+const bossW = q => { const p = turnPt(BJ, q), [x, y] = bossPos(); return [x - p[0] * BS * bossF(), y + p[1] * BS * bossU()]; };           // 身上某一點在畫面的哪裡
+const bossRig = j => { const body = frameOf([430, 600], j.hip, j.lean), headA = j.lean * .3 + (j.headK || 0), head = frameOf([425, 256], body([425, 256]), headA); return { body, head, headA, sw: frameOf([342, 622], j.fh, j.b - .458, K.unit * 1.12) }; };
 function bossTick(dt) {
-  bossSample(dt); if (dt > 0) { K = BOSS; const j = BJ, r = bossRig(j), th = Math.max(thigh(j.hip, j.ff), thigh(j.hip, j.bf)), [X0, Y0] = bossPos(), f = bossF(), v = bossU(), W = q => [q[0] - X0 * f / BS, q[1] + Y0 * v / BS]; softG = v < 0 ? -620 : 0;      // 換成鏡像後的座標，披風才會往正確的方向飄
+  bossSample(dt); wingTick(dt, move ? 0 : BM.vy); if (dt > 0) { K = BOSS; const j = BJ, r = bossRig(j), th = Math.max(thigh(j.hip, j.ff), thigh(j.hip, j.bf)), [X0, Y0] = bossPos(), f = bossF(), v = bossU(), W = q => [q[0] - X0 * f / BS, q[1] + Y0 * v / BS]; softG = v < 0 ? -620 : 0;      // 換成鏡像後的座標，披風才會往正確的方向飄
     softTick(BOSS, dt, { hair: [W(r.head([374, 160])), r.headA * .5], ribbon: [W(r.head([354, 142])), r.headA * .5], coatB: [W(r.body([392, 545])), j.lean * .5 + .1 * Math.max(0, th)], coatF: [W(r.body([510, 600])), j.lean * .4 - th * .4], sash: [W(r.body([498, 446])), j.lean * .4], skirt: [W(r.body([444, 470])), j.lean * .55 - Math.max(0, th) * .32], sleeve: [W(j.fh), 0], tassel: [W(r.sw([226, 560])), 0] }); softG = 0; }
   for (const b of bats) { b.age += dt; if (b.home) { const q = clamp(b.age / b.life, 0, 1), e = q * q * (3 - 2 * q), [hx1, hy1] = b.home(); b.x = lerp(b.x0, hx1, e) + Math.sin(q * 9 + b.ph) * 26 * (1 - e); b.y = lerp(b.y0, hy1, e) + Math.cos(q * 8 + b.ph) * 20 * (1 - e); } else { b.vx += (Math.sin(b.age * 7 + b.ph) * 300 - b.vx * .9) * dt; b.vy += (Math.cos(b.age * 9 + b.ph * 2) * 260 - 60) * dt; b.x += b.vx * dt; b.y += b.vy * dt; } }
   bats = bats.filter(b => b.age < b.life);
@@ -30,7 +29,7 @@ const appear = () => { foe.gone = 0; foe.vis = .6; foe.ink = 1; };
 function drawBossAt(j, x, y, f = 1, v = 1) {          // 由後往前畫。f：面向（1 朝左）、v：-1 倒掛
   if (!BOSS.ready) return; K = BOSS; mesh = []; const r = bossRig(j); c.save(); c.translate(x, y); c.scale(-BS * f, BS * v);
   soft('coatF', r.body([510, 600])); arms(r.body([466, 284]), j.bh, 0); soft('ribbon', r.head([354, 142])); soft('hair', r.head([374, 160])); legs([j.hip[0] + 3, j.hip[1] + 1], j.bf, 0); soft('coatB', r.body([392, 545])); legs([j.hip[0], j.hip[1] + 1], j.ff); soft('skirt', r.body([444, 470])); rigid('body', r.body); soft('sash', r.body([498, 446])); rigid('head', r.head);
-  const s = r.body([372, 276]), d = Math.hypot(j.fh[0] - s[0], j.fh[1] - s[1]), e = bend(s, j.fh, Math.max(K.armL, d / 2 + .1), -1); soft('sleeve', [lerp(e[0], j.fh[0], .3), lerp(e[1], j.fh[1], .3)]); soft('tassel', r.sw([226, 560])); rigid('sword', r.sw); arms(s, j.fh); flush(); c.restore();
+  const s = r.body([372, 276]), d = Math.hypot(j.fh[0] - s[0], j.fh[1] - s[1]), e = bend(s, j.fh, Math.max(K.armL, d / 2 + .1), -1); soft('sleeve', [lerp(e[0], j.fh[0], .3), lerp(e[1], j.fh[1], .3)]); soft('tassel', r.sw([226, 560])); rigid('sword', r.sw); arms(s, j.fh); flushBody(j); c.restore();
 }
 const boss = () => { const [x, y] = bossPos(); drawBossAt(BJ, x, y, bossF(), bossU()); };
 const inkFill = (col, a) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = a; c.fillStyle = col; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
@@ -49,8 +48,17 @@ function drawBat(x, y, size, ph, tilt = 0) {        // 一隻蝙蝠：ph 是翅�
 }
 function drawBossFx() { for (const b of bats) drawBat(b.x, b.y, b.s * Math.min(1, b.age * 14) * Math.min(1, (b.life - b.age) * 9), b.age * 38 + b.ph, clamp((b.vx || 0) / 900, -.5, .5)); }
 const resetBossFx = () => { bats = []; };
-function drawWings(X, Y, k, z) {                       // 背後的血翼：蝠翼的骨頭和膜。k：張開多少；z：多大。飛在空中和結局都用這個
-  if (k < .03) return; const flap = Math.sin(clock * (z < 1 ? 7 : 3.4)) * (z < 1 ? .2 : .07), K1 = k * z;
-  for (const s of [1, -1]) { const tip1 = [[-1.36, 150], [-.86, 214], [-.36, 220], [.06, 176], [.42, 118]].map(([a, r], i) => { const q = a - flap * (3 - i) * .6 - (1 - k) * .7; return [X + s * Math.cos(q) * r * K1, Y + Math.sin(q) * r * K1]; }), elb = [X + s * 58 * K1, Y - (74 * k + flap * 60) * z], p = [[X, Y - 8 * z], elb, tip1[0]]; for (let i = 0; i < 4; i++) { const a = tip1[i], b = tip1[i + 1], mx = lerp((a[0] + b[0]) / 2, X, .3), my = lerp((a[1] + b[1]) / 2, Y, .3); for (let j = 1; j <= 5; j++) { const t = j / 5, u1 = 1 - t; p.push([u1 * u1 * a[0] + 2 * u1 * t * mx + t * t * b[0], u1 * u1 * a[1] + 2 * u1 * t * my + t * t * b[1]]); } } p.push([X, Y + 34 * z]);
-    c.globalAlpha = Math.min(1, k * 1.4) * .95; shape(p, '#1b0610'); c.globalAlpha = 1; const g = c.createRadialGradient(X, Y, 10 * z, X, Y, 210 * z); g.addColorStop(0, 'rgba(150,20,48,.65)'); g.addColorStop(1, 'rgba(60,4,20,.1)'); c.fillStyle = g; c.fill(); for (const t of tip1) line([elb, [lerp(elb[0], t[0], .5), lerp(elb[1], t[1], .5) - 5 * z], t], 2.2, '#4d1022'); line([[X, Y - 8 * z], elb, tip1[0]], 4, '#4d1022'); line(p.slice(1, -1), 1.6, 'rgba(255,92,128,.9)'); }
+const WG = { a: 0, v: 0, t: 0, L: [0, 0, 0, 0, 0] };      // 翅膀拍到哪裡：骨頭先動，越外側的指骨越慢跟上
+function wingTick(dt, lift) {                          // lift：往上飛拍得用力，往下衝就收起來
+  WG.t += dt * (5.2 + clamp(-lift, -120, 420) * .016); const s = Math.sin(WG.t), to = (s > 0 ? s : s * .72) * (.3 + clamp(Math.abs(lift), 0, 300) * .0009) + clamp(lift, 0, 500) * .0016; WG.v += ((to - WG.a) * 160 - WG.v * 15) * dt; WG.a += WG.v * dt; let p = WG.a; WG.L = WG.L.map((v, i) => { const n = v + (p - v) * Math.min(1, dt * (15 - i * 1.6)); p = n; return n; });
+}
+function drawWings(X, Y, k, z, tilt = 0) {             // 背後的血翼：上臂、手腕、四根指骨，中間的膜會跟著垮下去再繃緊。k：張開多少；z：多大；tilt：身體斜幾度
+  if (k < .03) return; const K1 = k * z;
+  for (const s of [-1, 1]) {
+    const far1 = s < 0 ? .84 : 1, up = WG.a, C = Math.cos(tilt), Z = Math.sin(tilt), at1 = (r, a) => { const x = Math.cos(a) * r * K1 * far1 * s, y = Math.sin(a) * r * K1 * far1; return [X + x * C - y * Z, Y + x * Z + y * C]; }, fold = (1 - k) * .8;
+    const elb = at1(66, -.78 + up * .75 - fold), wr = at1(128, -.98 + up * 1.05 - fold), tips = [[202, -1.06, 0], [226, -.62, 1], [218, -.18, 2], [180, .24, 3], [122, .62, 4]].map(([r, a, i]) => at1(r * (1 - Math.abs(WG.L[i]) * .1), a + WG.L[i] * (1.15 - i * .13) - fold)), root = at1(6, -1), p = [root, elb, wr, tips[0]];
+    for (let i = 0; i < 4; i++) { const a = tips[i], b = tips[i + 1], sag = .3 + clamp(WG.v * .02, -.12, .14), mx = lerp((a[0] + b[0]) / 2, wr[0], sag), my = lerp((a[1] + b[1]) / 2, wr[1], sag); for (let j = 1; j <= 6; j++) { const t = j / 6, u1 = 1 - t; p.push([u1 * u1 * a[0] + 2 * u1 * t * mx + t * t * b[0], u1 * u1 * a[1] + 2 * u1 * t * my + t * t * b[1]]); } } p.push(at1(34, 1.3));
+    c.globalAlpha = Math.min(1, k * 1.4) * .95; shape(p, s < 0 ? '#14040c' : '#1b0610'); c.globalAlpha = 1; const g = c.createRadialGradient(...wr, 8 * z, ...wr, 190 * z); g.addColorStop(0, `rgba(170,24,54,${s < 0 ? .42 : .68})`); g.addColorStop(1, 'rgba(60,4,20,.08)'); c.fillStyle = g; c.fill();
+    for (const t of tips) line([wr, [lerp(wr[0], t[0], .5) + (t[1] - wr[1]) * .06 * s, lerp(wr[1], t[1], .5) - Math.abs(t[0] - wr[0]) * .06], t], 2.1 * z + .5, '#4d1022'); line([root, elb, wr, tips[0]], 4.4 * z + .6, '#4d1022'); line([root, elb, wr], 1.4 * z, 'rgba(255,120,150,.55)'); line(p.slice(3, -1), 1.5, 'rgba(255,92,128,.85)');
+  }
 }

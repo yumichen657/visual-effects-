@@ -1,8 +1,8 @@
 // ==================== 主迴圈：每一格先算（update）再畫（draw…）====================
 function update(dt) {
   clock += dt; gameTick(dt); if (move) mt += dt * moveRate();
-  sample(); J = joints(me, hx + meX, gy + meY); if (move) skillEvents(dt); if (move && mt >= move.dur) move = null;
-  fxTick(dt); bossIdle(dt); foeTick(dt); bossTick(dt); skillTick(dt); scarTick(dt); if (G.st === 'cine') foxUpdate(dt, J);
+  sample(dt); J = joints(me, hx + meX, gy + meY); if (move) { if (!(isM(RIFT) && on(.52, 3.03))) trailPut('fox', J.wt, J.wf, slashing(PB, move.keys, mt)); skillEvents(dt); } if (move && mt >= move.dur) move = null;
+  fxTick(dt); bossIdle(dt); foeTick(dt); bossTick(dt); rageFx(dt); if (BJ && !foe.gone) trailPut('boss', bossW(BJ.tip), bossW(BJ.fh), move ? move === FINALE && slashing(BB, move.foe, mt) : !!G.clip && slashing(BB, G.clip, G.ct)); skillTick(dt); scarTick(dt); if (G.st === 'cine') foxUpdate(dt, J);
 }
 const view = () => { const q = S * px * cam.z; c.setTransform(q, 0, 0, q, (vw / 2 - cam.x * cam.z + sx) * S * px, (vh / 2 - cam.y * cam.z + sy) * S * px); };
 function drawBase() {                                  // 由後往前：天空 → 橋 → 她 → 主角 → 攻擊
@@ -12,23 +12,23 @@ function drawBase() {                                  // 由後往前：天空 
   view(); if (!G.noFloor) drawPillars(); if (G.dark > .02) { c.fillStyle = `rgba(3,4,9,${.84 * G.dark})`; c.fillRect(MX() - 1300, RY() - 1200, 2600, 2400); }
    c.globalAlpha = 1; const thru = !move && player.ang > .02 && player.ang < 3.12, floor = () => { if (G.noFloor) return; drawFloor(); if (G.dark > .02) { c.fillStyle = `rgba(3,4,9,${.72 * G.dark})`; c.fillRect(MX() - 1200, RY() - 2, 2400, TH + 7); for (const y of [RY(), RY() + TH]) line([[MX() - 1200, y], [MX() + 1200, y]], 1.4, `rgba(190,90,110,${.8 * G.dark})`); } };
   if (G.st === 'art') { drawArtShow(artFade()); drawBossFx(); parts2(true); return; }
-  if (!thru) floor(); if (move && move.back) move.back(); drawShades(); if (!move && G.wing > .03 && foe.vis > .4) { const [x, y] = bossPos(); drawWings(x - 9 * bossF(), y - 86, G.wing, .66); } bossSprite(); if (!move && !G.noFloor) drawLamps(); if (move) drawSkillHero(); else drawPlayer(); if (thru) floor(); drawOrb(); for (const s of swords) drawSword(s); drawBoard(); drawBossFx(); parts2(true); drawCels();
+  if (!thru) floor(); if (move && move.back) move.back(); drawShades(); drawShots(); if (!move && G.wing > .03 && foe.vis > .4) { const [x, y] = bossPos(); const [wx, wy] = bossW([BJ.sh[0] - 7, BJ.sh[1] + 6]); drawWings(wx, wy, G.wing, raging() ? .9 : .66, (BJ.rot + BJ.lean * .4) * -bossF()); } bossSprite(); if (!move && !G.noFloor) drawLamps(); if (move) drawSkillHero(); else drawPlayer(); if (thru) floor(); drawOrb(); for (const s of swords) drawSword(s); drawBoard(); drawBossFx(); parts2(true);
 }
 function drawRedMoon(x, y, z) {                        // 她剩的血越少，天越紅
   const b = G.blood, m = G.moon; if (b < .02) return; c.globalCompositeOperation = 'multiply'; c.fillStyle = css([1, 1 - .5 * b, 1 - .42 * b]); c.fillRect(0, 0, vw, vh); c.globalCompositeOperation = 'source-over';
   const r = 62 * z * (1 + m * 1.1), g = c.createRadialGradient(x, y, r * .7, x, y, r * 3); g.addColorStop(0, `rgba(190,20,44,${.5 * b})`); g.addColorStop(1, 'rgba(120,10,30,0)'); c.fillStyle = g; c.fillRect(x - r * 3, y - r * 3, r * 6, r * 6); c.fillStyle = `rgba(${206 - 40 * m},${34 - 14 * m},${48 - 14 * m},${Math.min(1, .75 * b + m)})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
   if (m > .02) { c.fillStyle = `rgba(90,4,20,${.4 * m})`; for (const [a, d, s] of [[-.33, -.22, .23], [.26, .13, .3], [-.13, .42, .15], [.45, -.39, .13]]) { c.beginPath(); c.arc(x + a * r, y + d * r, s * r, 0, TAU); c.fill(); } }
 }
-function drawFx() { c = fx; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, fxC.width, fxC.height); view(); c.globalCompositeOperation = 'lighter'; scarFx(); if (!move && !G.noFloor) lampFx(); swordFx(); orbFx(); boardFx(); if (move && move.fx) move.fx(); parts2(false); c.globalCompositeOperation = 'source-over'; }
+function drawFx() { c = fx; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, fxC.width, fxC.height); view(); c.globalCompositeOperation = 'lighter'; scarFx(); if (!move && !G.noFloor) lampFx(); swordFx(); shadeFx(); trailFx('fox', el, .5); trailFx('boss', BLOOD); orbFx(); boardFx(); if (!move) eyeFx(); if (move && move.fx) move.fx(); parts2(false); c.globalCompositeOperation = 'source-over'; }
 const maskC = mk(), mcx = maskC.getContext('2d');       // 角色的輪廓：讓身後的火被她擋住
-function drawMask() { const w = baseC.width >> 1, h = baseC.height >> 1; if (maskC.width !== w || maskC.height !== h) { maskC.width = w; maskC.height = h; } mcx.setTransform(1, 0, 0, 1, 0, 0); mcx.fillStyle = '#000'; mcx.fillRect(0, 0, w, h); const q = S * px * cam.z * .5; c = mcx; c.setTransform(q, 0, 0, q, (vw / 2 - cam.x * cam.z + sx) * S * px * .5, (vh / 2 - cam.y * cam.z + sy) * S * px * .5); if (G.st === 'art') { c = fx; return; } bossSprite('#00ff00'); for (const s of swords) drawSword(s, '#00ff00'); if (move) { if (!move.hide || !move.hide()) sprite(() => hero(J), hx + meX + slideX, gy + meY, 0, 0, 1, '#ff0000'); } else drawPlayer('#ff0000'); c = fx; }
+function drawMask() { const w = baseC.width >> 1, h = baseC.height >> 1; if (maskC.width !== w || maskC.height !== h) { maskC.width = w; maskC.height = h; } mcx.setTransform(1, 0, 0, 1, 0, 0); mcx.fillStyle = '#000'; mcx.fillRect(0, 0, w, h); const q = S * px * cam.z * .5; c = mcx; c.setTransform(q, 0, 0, q, (vw / 2 - cam.x * cam.z + sx) * S * px * .5, (vh / 2 - cam.y * cam.z + sy) * S * px * .5); if (G.st === 'art') { c = fx; return; } bossSprite('#00ff00'); for (const s of swords) drawSword(s, '#00ff00'); if (move) { if (!move.hide || !move.hide()) sprite(() => hero(J), hx + meX, gy + meY, 0, 0, 1, '#ff0000'); } else drawPlayer('#ff0000'); c = fx; }
 
 let last = 0, lag = 0, dirty = 1, lastSide = 1;
 function frame(now) {
   requestAnimationFrame(frame); if (!last) last = now; const raw = (now - last) / 1000, real = Math.min(raw, .04); last = now;
   if (G.paused && !dirty) return; dirty = 0;
   lag = raw > .027 && raw < .2 ? lag + 1 : Math.max(0, lag - 1); if (lag > 45 && quality > 1) { quality = quality > 1.5 ? 1.5 : 1; lag = 0; resize(); }      // 太慢就自動降低解析度
-  if (!G.paused) { if (stop > 0) stop -= real; else { const d = real * timeScale(); update(d / 2); update(d / 2); } if (cut >= 0 && (cut += real * 1.4) > .9) cut = -1; }
+  if (!G.paused) { if (stop > 0) stop -= real; else { const d = real * timeScale(); update(d / 2); update(d / 2); } }
   const dec = r => Math.exp(-r * real); shake = shake < .15 ? 0 : shake * dec(6); flash *= dec(9); ca *= dec(5); sx = rand(-shake, shake) + kick[0]; sy = rand(-shake, shake) * .7 + kick[1]; kick = [kick[0] * -.55, kick[1] * -.55]; if (Math.abs(kick[0]) + Math.abs(kick[1]) < .4) kick = [0, 0];
   const t = move ? skillCam() : gameCam(), e = 1 - Math.exp(-(isM(ULT) && mt < .3 ? 14 : 7) * real); cam.x += (t[0] - cam.x) * e; cam.y += (t[1] - cam.y) * e; cam.z += (t[2] - cam.z) * e;
   if (player.side !== lastSide) { lastSide = player.side; buttons(); }
@@ -37,7 +37,7 @@ function frame(now) {
 if (!gl) $('msg').hidden = false; else {
   document.documentElement.style.setProperty('--el', el.css); initGl(); glc.addEventListener('webglcontextlost', e => e.preventDefault()); glc.addEventListener('webglcontextrestored', () => { tgt = []; initGl(); resize(); });
   resize(); toMenu(); { const t = gameCam(); snapCam(...t); } update(.001); new ResizeObserver(() => { resize(); dirty = 1; }).observe(stage);
-  // 測試用網址：?mode=hard&bar=14 從困難第 14 條開始；?practice=9-3 練第 9 條的第 3 個板子；?finale 直接看結局
-  const U = new URLSearchParams(location.search), m = MODES[U.get('mode')] ? U.get('mode') : 'hard'; if (U.has('finale')) watchFinale(); else if (U.get('practice')) { const [a, b] = U.get('practice').split('-').map(Number); G.mode = m; if (boardsOf(m)[a - 1]) practice(a, clamp(b || 1, 1, 5)); } else if (U.get('bar')) startGame(m, clamp(+U.get('bar') || 1, 1, MODES[m].bars.length) - 1);
+  // 測試用網址：?mode=hard&bar=14 從困難第 14 條開始；?practice=9-3 練第 9 條的第 3 個板子；?rage 直接打暴走；?finale 直接看結局
+  const U = new URLSearchParams(location.search), m = MODES[U.get('mode')] ? U.get('mode') : 'hard'; if (U.has('finale')) watchFinale(); else if (U.has('rage')) { startGame(m, MODES[m].bars.length - 1); startRage(1); } else if (U.get('practice')) { const [a, b] = U.get('practice').split('-').map(Number); G.mode = m; if (boardsOf(m)[a - 1]) practice(a, clamp(b || 1, 1, 5)); } else if (U.get('bar')) startGame(m, clamp(+U.get('bar') || 1, 1, MODES[m].bars.length) - 1);
   requestAnimationFrame(frame);
 }

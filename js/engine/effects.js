@@ -10,7 +10,6 @@ const groundFire = (x, w, h, life, sweep, a = 1) => Q({ k: 12, x, y: gy - h + 3,
 const water = (x, w, h, life, two = 1, o = {}) => Q(Object.assign({ k: 15, x, y: gy - h + 4, w, h, life, a: .78, ax: [w / h, life, two, 0] }, o));      // 被砸起來的水
 const steam = (x, y, w, h, a = .5) => Q({ k: 14, x, y, w, h, life: 1.2, a, ax: [w / h, 0, 0, 0], beh: 1 });
 const heatC = (h, E = el) => h > .72 ? E.core : h > .3 ? E.main.map((v, i) => lerp(v, E.core[i], (h - .3) / .5)) : E.deep.map((v, i) => lerp(v, E.main[i], Math.max(0, h) / .3));      // 溫度變顏色：暗 → 主色 → 最亮
-const H1 = n => { const v = Math.sin(n * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); };      // 固定的亂數：同一個 n 永遠一樣
 function drawSword(s, tone) {
   const k = s.age < 0 ? 1 + s.age / .09 : 1, D = (1 - k) * 460, w = s.age > 0 && !s.loose ? Math.sin(s.age * 62) * Math.exp(-s.age * 9) * .07 : 0, h = s.hot, E = s.pal || el;
   c.save(); if (!s.loose) { c.beginPath(); c.rect(-400, -600, vw + 800, gy + 601); c.clip(); } c.translate(s.x - Math.cos(s.a) * D, s.y - Math.sin(s.a) * D); c.rotate(s.a + w); c.scale(s.L / 60, s.L / 60);

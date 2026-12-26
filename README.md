@@ -16,11 +16,13 @@ js/characters/fox/             主角
 js/bosses/common.js            所有 Boss 共用：位置、扣血、被打的反應
 js/bosses/crimson/             緋翼劍姬
   model.js                       圖怎麼切、蝙蝠
-  attacks.js                     21 種攻擊積木 ← 每種的設定寫在檔案最上面
+  moves.js                       身體的短動作：揮刀、施法、煞車、拔刀……
+  attacks.js                     22 種攻擊積木 ← 每種的設定寫在檔案最上面
   boards.js                      簡單、普通的板子（第 1～10 條血）
   boards-hard.js                 困難的 15 條血：好幾層攻擊疊在一起
-js/game/                       流程、血條選單、按鍵、結局動畫、板子執行器、立繪鑒賞（gallery.js）
-js/engine/                     畫面引擎：骨架、火、水、場景、光暈
+  boards-rage.js                 血條歸零後的暴走（簡單普通 5 個、困難 5 個）
+js/game/                       流程、血條選單、按鍵、結局動畫、板子執行器、暴走（rage.js）、立繪鑒賞（gallery.js）
+js/engine/                     畫面引擎：骨架、動作彈簧（motion.js）、火、水、場景、光暈
 tests/bots.mjs                 自動玩過每個板子，確認躲得掉
 ```
 
@@ -36,12 +38,25 @@ tests/bots.mjs                 自動玩過每個板子，確認躲得掉
 ] },
 ```
 
-寫完跑 `node tests/bots.mjs 3 7`（3＝每個板子玩 3 次，7＝第 7 條血），出現 ✗ 就代表有躲不掉的地方。
+寫完跑 `node tests/bots.mjs 3 7`（3＝每個板子玩 3 次，7＝第 7 條血，寫 `rage` 就是測暴走），出現 ✗ 就代表有躲不掉的地方。
+
+## 改角色的動作
+
+招式的動作是一張時間表，寫在 `skills.js` 的 `MOVES`（主角）和 `moves.js` 的 `CLIPS`（Boss）：
+
+```js
+[.17, 'strike', .4],                      // 第 .17 秒：變成 strike 姿勢，前進到 .4
+[1.02, 'ball', .36, 44, { r: -2.4 }],     // 縮起來、離地 44、往後翻 2.4 弧度
+```
+
+姿勢本身寫在 `engine/rig.js` 的 `P`。想要不僵硬，每一刀都排四個姿勢：預備（`twist`、`coil`、`high`）→ 斬（`strike`、`cross`、`rise`）→ 收勢（`follow`、`crossF`、`riseF`）→ 接下一刀。
+中間的加速、衝過頭再彈回來、手和刀慢半拍，都是 `engine/motion.js` 自動做的。
 
 ## 測試用網址
 
 - `?mode=hard&bar=14`：從困難的第 14 條血開始
 - `?practice=9-3&mode=hard`：練第 9 條血的第 3 個板子
+- `?rage&mode=hard`：直接打困難的暴走
 - `?finale`：直接看困難的結局動畫
 
 ## 加一個新 Boss

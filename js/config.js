@@ -19,10 +19,11 @@ const TUNE = {
 
 // ===== 難度 =====
 // hp：玩家血量　bars：依序打哪幾條血（號碼對應 boards.js 的第幾條）　pace：板子的速度 [第一條, 最後一條]，1＝原速
+// rage：血條歸零、她暴走之後，要連續撐過幾個板子
 // deep：改用 boards-hard.js 的板子（每一條血都是多層疊加）
 // finale：最後一次勾鎖是不是進入「雙方開大」的動畫
 const MODES = {
-  easy:   { name: '簡單', hp: 8, bars: [1, 2, 3, 4, 5], pace: [.76, .84], note: '5 條血，出招慢，先學怎麼躲' },
-  normal: { name: '普通', hp: 6, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], pace: [.92, 1], note: '10 條血，會繞背、丟分身' },
-  hard:   { name: '困難', hp: 5, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], pace: [1.1, 1.24], finale: true, deep: true, note: '15 條血，最後一條雙方開大' },
+  easy:   { name: '簡單', hp: 8, bars: [1, 2, 3, 4, 5], pace: [.76, .84], rage: 1, note: '5 條血，出招慢，先學怎麼躲' },
+  normal: { name: '普通', hp: 6, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], pace: [.92, 1], rage: 2, note: '10 條血，會繞背、丟分身，最後暴走' },
+  hard:   { name: '困難', hp: 5, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], pace: [1.1, 1.24], rage: 3, finale: true, deep: true, note: '15 條血，暴走後雙方開大' },
 };

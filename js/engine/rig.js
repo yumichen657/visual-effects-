@@ -19,10 +19,31 @@ const P = {
   raise: { hip:[0,-54],  lean:-.05,ff:[15,0],  bf:[-17,0],  fh:[34,-13], bh:[-16,16],b:-1.42 },
   air:   { hip:[0,-52],  lean:-.1, ff:[14,-14],bf:[-14,-2], fh:[-25,-26],bh:[27,-2], b:-2.0 },
   slam:  { hip:[0,-50],  lean:.5,  ff:[12,-16],bf:[-22,-8], fh:[30,16],  bh:[-28,-8],b:.9 },
+  // 收勢和預備：斬完刀會繼續帶著身體走，下一刀從這裡再出發
+  follow:{ hip:[24,-37], lean:.72, ff:[50,0],  bf:[-30,-3], fh:[-2,37],  bh:[-32,-6], b:1.95 },
+  riseF: { hip:[12,-58], lean:-.3, ff:[34,0],  bf:[-14,-5], fh:[-6,-37], bh:[-28,18], b:-2.35 },
+  twist: { hip:[-14,-40],lean:.2,  ff:[18,0],  bf:[-32,0],  fh:[-34,10], bh:[28,-6],  b:3.0 },
+  cross: { hip:[18,-42], lean:.34, ff:[46,0],  bf:[-28,0],  fh:[35,2],   bh:[-32,2],  b:.02 },
+  crossF:{ hip:[22,-44], lean:.18, ff:[46,0],  bf:[-24,-4], fh:[12,-34], bh:[-34,10], b:-1.9 },
+  land:  { hip:[4,-25],  lean:.95, ff:[34,0],  bf:[-38,0],  fh:[-26,-8], bh:[26,34],  b:3.45 },
+  skid:  { hip:[-10,-33],lean:-.2, ff:[36,0],  bf:[-22,0],  fh:[30,20],  bh:[-30,-14],b:.35 },
+  noto:  { hip:[4,-40],  lean:.4,  ff:[32,0],  bf:[-30,0],  fh:[4,25],   bh:[-11,23], b:2.7 },
+  flick: { hip:[6,-49],  lean:.08, ff:[26,0],  bf:[-24,0],  fh:[33,14],  bh:[-22,18], b:.95 },
+  high:  { hip:[-4,-60], lean:-.34,ff:[16,0],  bf:[-20,-4], fh:[-14,-35],bh:[24,-20], b:-2.2 },
+  ball:  { hip:[0,-42],  lean:.95, ff:[17,-26],bf:[2,-20],  fh:[-20,12], bh:[22,10],  b:2.9 },
+  spike: { hip:[0,-50],  lean:.3,  ff:[6,-22], bf:[-20,-14],fh:[24,28],  bh:[10,30],  b:1.42 },
   // Boss 用的
+  hover: { hip:[0,-54],  lean:.1,  ff:[9,-15], bf:[-13,-3], fh:[-16,33], bh:[20,26],  b:.75 },
+  curl:  { hip:[-3,-47], lean:.5,  ff:[13,-20],bf:[-8,-10], fh:[14,22],  bh:[18,14],  b:2.2 },
+  burst: { hip:[4,-55],  lean:-.42,ff:[20,-8], bf:[-18,0],  fh:[-33,-14],bh:[35,-12], b:-2.7 },
+  castU: { hip:[2,-56],  lean:-.2, ff:[20,0],  bf:[-20,0],  fh:[-24,24], bh:[24,-31], b:2.5 },
+  castD: { hip:[8,-44],  lean:.44, ff:[32,0],  bf:[-24,0],  fh:[-28,12], bh:[33,20],  b:2.8 },
+  castF: { hip:[14,-47], lean:.32, ff:[38,0],  bf:[-24,0],  fh:[-28,16], bh:[39,-3],  b:2.8 },
+  iaiset:{ hip:[-8,-34], lean:.56, ff:[32,0],  bf:[-34,0],  fh:[6,22],   bh:[-10,24], b:2.85 },
+  tumble:{ hip:[0,-46],  lean:-.8, ff:[28,-22],bf:[10,-2],  fh:[-4,-36], bh:[-26,-22],b:-2.2 },
   bidle: { hip: [0, -57], lean: .01, ff: [9, 0],  bf: [-8, 0],  fh: [-10, 37], bh: [11, 35],  b: .46 },
   hurt:  { hip: [-9, -50], lean: -.36, ff: [18, 0], bf: [-24, 0], fh: [-22, 18], bh: [24, -14], b: 1.1 },
-  fly:   { hip: [0, -50], lean: -1.05, ff: [30, -26], bf: [14, -10], fh: [24, -26], bh: [2, -36], b: -1.9 },
+  fly:   { hip: [0, -50], lean: -.95, ff: [30, -26], bf: [14, -10], fh: [24, -26], bh: [2, -36], b: -1.9 },
   kneel: { hip: [-4, -30], lean: .26, ff: [22, 0], bf: [-28, 0], fh: [24, 6], bh: [16, 24], b: 1.42 },
   up:    { hip: [-4, -46], lean: -.08, ff: [22, 0], bf: [-24, 0], fh: [18, -32], bh: [36, -22], b: -.12 },
   press: { hip: [16, -44], lean: .42, ff: [42, 0], bf: [-28, 0], fh: [33, -8], bh: [30, 4], b: -.95 },
@@ -30,6 +51,8 @@ const P = {
   // 遊戲中
   leap: { hip: [0, -52], lean: .16, ff: [17, -20], bf: [-17, -4], fh: [-20, 20], bh: [20, -8], b: 2.75 },
   drop: { hip: [0, -52], lean: .04, ff: [13, -6],  bf: [-17, -16], fh: [-24, -4], bh: [24, -14], b: 3.5 },
+  apex: { hip: [0, -49], lean: .26, ff: [17, -29], bf: [-7, -21], fh: [-25, 8], bh: [25, 0], b: 2.95 },      // 跳到最高點：收腿
+  reach: { hip: [0, -56], lean: -.06, ff: [11, -1], bf: [-15, -9], fh: [-20, -22], bh: [27, -23], b: 3.65 },    // 快落地：腿往下伸
   tuck: { hip: [0, -46], lean: .6, ff: [15, -24], bf: [-3, -20], fh: [-14, 18], bh: [18, 12], b: 2.8 },
 };
 const mixPose = (a, b, t) => { const v = k => [lerp(a[k][0], b[k][0], t), lerp(a[k][1], b[k][1], t)]; return { hip: v('hip'), ff: v('ff'), bf: v('bf'), fh: v('fh'), bh: v('bh'), lean: lerp(a.lean, b.lean, t), b: lerp(a.b, b.b, t) }; };
@@ -38,7 +61,8 @@ function joints(p, x, y) {
   const hip = [x + p.hip[0], y + p.hip[1]], sh = [hip[0] + Math.sin(p.lean) * 31, hip[1] - Math.cos(p.lean) * 31];
   const lim = v => { const d = Math.hypot(...v), f = d > 37 ? 37 / d : 1; return [sh[0] + v[0] * f, sh[1] + v[1] * f]; };
   const fh = lim(p.fh), tip = [fh[0] + Math.cos(p.b) * 66, fh[1] + Math.sin(p.b) * 66];
-  return { hip, sh, fh, bh: lim(p.bh), ff: [x + p.ff[0], y + p.ff[1] - 4], bf: [x + p.bf[0], y + p.bf[1] - 4], tip, b: p.b, lean: p.lean, head: [sh[0] + Math.sin(p.lean) * 11 + 2, sh[1] - Math.cos(p.lean * .5) * 15] };
+  const j = { hip, sh, fh, bh: lim(p.bh), rot: p.rot || 0, turn: p.turn || 0, headK: p.head || 0, sq: p.sq || 0, ff: [x + p.ff[0], y + p.ff[1] - 4], bf: [x + p.bf[0], y + p.bf[1] - 4], tip, b: p.b, lean: p.lean, head: [sh[0] + Math.sin(p.lean) * 11 + 2, sh[1] - Math.cos(p.lean * .5) * 15] };
+  j.wf = turnPt(j, fh); j.wt = turnPt(j, tip); j.wff = turnPt(j, j.ff); return j;      // wf、wt、wff：翻滾之後，手、刀尖、前腳真正在哪裡
 }
 
 // ---------- 把一張立繪切成零件，綁在骨架上 ----------

@@ -13,10 +13,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.
 const rand = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const css = (v, a = 1) => `rgba(${v.map(x => Math.round(x * 255)).join()},${a})`;
+const H1 = n => { const v = Math.sin(n * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); };      // 固定的亂數：同一個 n 永遠一樣
 let S = 1, vw = 360, vh = 400, gy = 300, hx = 80, ex = 250, px = 1, quality = 2;                       // gy：湖面高度；hx、ex：演出時主角和 Boss 站的位置
 let ei = 1, el = ELEMENTS[1], move = null, mt = 0, fired = {}, clock = 0;                               // move：正在演的招式；mt：演到第幾秒
 let parts = [], quads = [], waves = [];                                                                 // 粒子、公式特效、空氣震波
-let shake = 0, stop = 0, dim = 0, mono = 0, flash = 0, ca = 0, cut = -1, bars = 0, sx = 0, sy = 0, amb = 0;
+let shake = 0, stop = 0, dim = 0, mono = 0, flash = 0, ca = 0, bars = 0, sx = 0, sy = 0, amb = 0;
 const cam = { x: 180, y: 200, z: 1 };
 
 // ---------- 特效工具 ----------

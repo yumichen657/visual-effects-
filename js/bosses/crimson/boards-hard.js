@@ -147,4 +147,3 @@ const HARD = [
     { name: '緋月領域', steps: [[0, 'dark', { hold: 18 }], ...late(.3, [{ h: 1, side: -1 }, 60, 180, 300, 420, 540, { h: 1, side: 1 }], 3.2, .34), [1.2, 'wave', {}], [2.2, 'wave', { size: 'm' }], ...reels(1.8, 2.2, [SKY(), LOW({ from: 'L' })]), ...late(6.4, [100, 220, 340, 460].map(x => ({ x, d: -1 })), 2.8, .34), [7.2, 'flow', { n: 13 }], [8.6, 'wave', { side: 'me' }], [11, 'web', { n: 6, high: -13, turn: .2, warn: 2.4 }], [11.8, 'wave', { side: 'me' }], [12.6, 'reel', U()], [14.2, 'iai', { band: 'high', warn: .84 }], [15.2, 'iai', { side: 'me', band: 'full', from: 'L', warn: .88 }], [4.4, 'swoop', { ghost: 1 }], [9.6, 'sky', { from: 'L', n: 2 }], [16.4, 'swoop', {}], [11, 'sky', { from: 'L', n: 1 }], [15.9, 'line', { warn: 1 }], [1, 'wave', { side: 'me', free: 1, from: 'R' }], [8.6, 'line', { warn: 1 }]] },
   ] },
 ];
-const boardsOf = mode => MODES[mode].deep ? HARD : BOARDS;

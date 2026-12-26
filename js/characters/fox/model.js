@@ -10,7 +10,7 @@ const fs = spring(.122), FOX = loadActor({ meta: {"w": 1024, "h": 1044, "p": {"l
 } }, 'assets/fox/atlas.webp');
 const HIPS = [420, 640], sword0 = Math.atan2(805 - 645, 828 - 374);
 function rig(j) {                                    // 從骨架算出每個零件的位置
-  const body = frameOf(HIPS, j.hip, j.lean), neck = body([414, 296]), headA = j.lean * .32, head = frameOf([414, 296], neck, headA), sw = frameOf([374, 645], j.fh, j.b - sword0, K.unit * 1.13);
+  const body = frameOf(HIPS, j.hip, j.lean), neck = body([414, 296]), headA = j.lean * .32 + (j.headK || 0), head = frameOf([414, 296], neck, headA), sw = frameOf([374, 645], j.fh, j.b - sword0, K.unit * 1.13);
   return { body, head, headA, sw, skirt: body([438, 508]) };
 }
 function foxUpdate(dt, j) {
@@ -21,6 +21,5 @@ function hero(j) {
   if (!FOX.ready) return; K = FOX; mesh = []; const r = rig(j);
   soft('flapF', r.body([484, 640])); soft('tail', r.body([343, 590])); arms(r.body([424, 408]), j.bh, 0); soft('hair', r.head([388, 205]));
   legs([j.hip[0] + 2.6, j.hip[1]], j.bf, 0); soft('flapB', r.body([372, 500])); legs(j.hip, j.ff); soft('skirt', r.skirt); rigid('body', r.body); rigid('head', r.head);
-  soft('tassel', r.sw([260, 598])); rigid('sword', r.sw); arms(r.body([386, 398]), j.fh); flush();
+  soft('tassel', r.sw([260, 598])); rigid('sword', r.sw); arms(r.body([386, 398]), j.fh); flushBody(j);
 }
-const artImg = new Image(); artImg.src = 'assets/fox/art.webp';                       // 特寫用的立繪
