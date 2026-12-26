@@ -11,6 +11,7 @@ function drawBase() {                                  // 由後往前：天空 
   c.fillStyle = G.blood > .02 ? css([lerp(.04, .1, G.blood), lerp(.11, .05, G.blood), lerp(.15, .08, G.blood)]) : '#0a1c26'; c.fillRect(0, hz, vw, vh);
   view(); if (!G.noFloor) drawPillars(); if (G.dark > .02) { c.fillStyle = `rgba(3,4,9,${.84 * G.dark})`; c.fillRect(MX() - 1300, RY() - 1200, 2600, 2400); }
    c.globalAlpha = 1; const thru = !move && player.ang > .02 && player.ang < 3.12, floor = () => { if (G.noFloor) return; drawFloor(); if (G.dark > .02) { c.fillStyle = `rgba(3,4,9,${.72 * G.dark})`; c.fillRect(MX() - 1200, RY() - 2, 2400, TH + 7); for (const y of [RY(), RY() + TH]) line([[MX() - 1200, y], [MX() + 1200, y]], 1.4, `rgba(190,90,110,${.8 * G.dark})`); } };
+  if (G.st === 'art') { drawArtShow(artFade()); drawBossFx(); parts2(true); return; }
   if (!thru) floor(); if (move && move.back) move.back(); drawShades(); if (!move && G.wing > .03 && foe.vis > .4) { const [x, y] = bossPos(); drawWings(x - 9 * bossF(), y - 86, G.wing, .66); } bossSprite(); if (!move && !G.noFloor) drawLamps(); if (move) drawSkillHero(); else drawPlayer(); if (thru) floor(); drawOrb(); for (const s of swords) drawSword(s); drawBoard(); drawBossFx(); parts2(true); drawCels();
 }
 function drawRedMoon(x, y, z) {                        // 她剩的血越少，天越紅
@@ -20,7 +21,7 @@ function drawRedMoon(x, y, z) {                        // 她剩的血越少，�
 }
 function drawFx() { c = fx; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, fxC.width, fxC.height); view(); c.globalCompositeOperation = 'lighter'; scarFx(); if (!move && !G.noFloor) lampFx(); swordFx(); orbFx(); boardFx(); if (move && move.fx) move.fx(); parts2(false); c.globalCompositeOperation = 'source-over'; }
 const maskC = mk(), mcx = maskC.getContext('2d');       // 角色的輪廓：讓身後的火被她擋住
-function drawMask() { const w = baseC.width >> 1, h = baseC.height >> 1; if (maskC.width !== w || maskC.height !== h) { maskC.width = w; maskC.height = h; } mcx.setTransform(1, 0, 0, 1, 0, 0); mcx.fillStyle = '#000'; mcx.fillRect(0, 0, w, h); const q = S * px * cam.z * .5; c = mcx; c.setTransform(q, 0, 0, q, (vw / 2 - cam.x * cam.z + sx) * S * px * .5, (vh / 2 - cam.y * cam.z + sy) * S * px * .5); bossSprite('#00ff00'); for (const s of swords) drawSword(s, '#00ff00'); if (move) { if (!move.hide || !move.hide()) sprite(() => hero(J), hx + meX + slideX, gy + meY, 0, 0, 1, '#ff0000'); } else drawPlayer('#ff0000'); c = fx; }
+function drawMask() { const w = baseC.width >> 1, h = baseC.height >> 1; if (maskC.width !== w || maskC.height !== h) { maskC.width = w; maskC.height = h; } mcx.setTransform(1, 0, 0, 1, 0, 0); mcx.fillStyle = '#000'; mcx.fillRect(0, 0, w, h); const q = S * px * cam.z * .5; c = mcx; c.setTransform(q, 0, 0, q, (vw / 2 - cam.x * cam.z + sx) * S * px * .5, (vh / 2 - cam.y * cam.z + sy) * S * px * .5); if (G.st === 'art') { c = fx; return; } bossSprite('#00ff00'); for (const s of swords) drawSword(s, '#00ff00'); if (move) { if (!move.hide || !move.hide()) sprite(() => hero(J), hx + meX + slideX, gy + meY, 0, 0, 1, '#ff0000'); } else drawPlayer('#ff0000'); c = fx; }
 
 let last = 0, lag = 0, dirty = 1, lastSide = 1;
 function frame(now) {

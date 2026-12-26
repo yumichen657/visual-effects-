@@ -37,6 +37,28 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #pad #bF.hook{background:var(--el);border-color:var(--ink);color:#0b1a22;animation:pop .7s ease-in-out infinite alternate}
 @keyframes pop{to{transform:scale(1.12)}}
 #tip{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);margin:0;padding:4px 14px;border-radius:4px 14px;background:var(--deep);font-size:14px;white-space:nowrap;pointer-events:none}
+#tip.up{bottom:auto;top:14px}
+
+/* 立繪鑒賞 */
+#art{position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab}
+#art:active{cursor:grabbing}
+#art button{background:var(--deep);font-size:14px;font-weight:700}
+#aBack{position:absolute;left:14px;top:8px;padding:0 18px;border-radius:22px}
+#aTitle{position:absolute;left:max(40px,8%);top:50%;transform:translateY(-50%);display:flex;align-items:flex-end;gap:12px;pointer-events:none;text-shadow:0 1px 14px rgba(3,10,16,.8)}
+#aTitle h1{margin:0;writing-mode:vertical-rl;font:400 min(62px,15.5vmin)/1.1 "Yuji Boku","Noto Serif TC","Songti TC",serif;letter-spacing:.06em}
+#aTitle p{margin:0 0 6px;writing-mode:vertical-rl;font-size:14px;color:var(--soft);letter-spacing:.2em}
+#aWho{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:14px}
+#aWho button{width:62px;height:62px;padding:0;overflow:hidden;border-radius:50%;border:2px solid var(--rim);opacity:.75}
+#aWho button[aria-pressed=true]{border-color:var(--ink);opacity:1}
+#aWho img{display:block;max-width:none;pointer-events:none}
+#aView{position:absolute;right:16px;bottom:12px;display:flex;gap:6px}
+#aView button{padding:0 14px;border-radius:3px 10px;border:1.5px solid transparent}
+#aView button[aria-pressed=true]{background:var(--ink);color:#0b1a22}
+#aStill{margin-left:8px;border-color:var(--rim)!important}
+#art>*{transition:opacity .25s}
+#art.bare>*{opacity:0;pointer-events:none}
+#art.in #aName{animation:name .7s cubic-bezier(.2,.8,.2,1) both}#art.in #aRole{animation:name .7s .12s cubic-bezier(.2,.8,.2,1) both}
+@keyframes name{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 
 /* 選單 */
 #panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,12,18,.5)}
@@ -55,6 +77,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #m-hard small{color:#f2c6d0!important}
 #how{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 12px;font-size:14px}
 #how dt{font-weight:700}#how dd{margin:0;color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .plain{width:100%;border-radius:4px 14px;background:transparent;border:1.5px solid var(--rim);font-size:15px;font-weight:700}
 .main{width:100%;min-height:48px;border-radius:4px 14px;background:var(--el);color:#0b1a22;font-weight:900;font-size:18px}
 #talk{width:min(420px,86%)}
@@ -67,4 +90,4 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #prac .row{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
 @media (max-width:600px) and (orientation:landscape),(max-height:600px) and (orientation:portrait){#menu .cols{gap:6px 16px}#pBar{grid-template-columns:repeat(8,1fr)}}
 @media (max-height:350px),(max-width:350px) and (orientation:portrait){#panel>div{padding:10px 16px}#panel h1{font-size:20px}#modes button{min-height:50px;padding:4px 14px}}
-@media (prefers-reduced-motion:reduce){#pad #bF.hook{animation:none}}
+@media (prefers-reduced-motion:reduce){#pad #bF.hook,#art.in #aName,#art.in #aRole{animation:none}}

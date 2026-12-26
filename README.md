@@ -19,7 +19,7 @@ js/bosses/crimson/             緋翼劍姬
   attacks.js                     21 種攻擊積木 ← 每種的設定寫在檔案最上面
   boards.js                      簡單、普通的板子（第 1～10 條血）
   boards-hard.js                 困難的 15 條血：好幾層攻擊疊在一起
-js/game/                       流程、血條選單、按鍵、結局動畫、板子執行器
+js/game/                       流程、血條選單、按鍵、結局動畫、板子執行器、立繪鑒賞（gallery.js）
 js/engine/                     畫面引擎：骨架、火、水、場景、光暈
 tests/bots.mjs                 自動玩過每個板子，確認躲得掉
 ```

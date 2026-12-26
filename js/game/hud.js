@@ -2,12 +2,12 @@
 const HPC = ['#ff5a4d', '#f0903c', '#d9568c'];          // 每一條血換一個顏色，看得出來換條了
 const tip = s => { $('tip').textContent = s; $('tip').hidden = !s; };
 const inFinale = () => move === FINALE || (G.st === 'end' || G.st === 'win') && !!MODES[G.mode].finale;       // 結局動畫時，畫面上什麼字都不要
-function buttons() { const o = G.st === 'orb'; $('bF').textContent = o ? '勾鎖' : player.side < 0 ? '翻上' : '下翻'; $('bF').classList.toggle('hook', o); $('pad').classList.toggle('dim', FLY.includes(G.st)); $('pad').hidden = G.st === 'menu' || inFinale(); $('pause').hidden = ['menu', 'win', 'dead'].includes(G.st); if ($('panel').hidden) $('top').hidden = inFinale(); }
+function buttons() { const o = G.st === 'orb'; $('bF').textContent = o ? '勾鎖' : player.side < 0 ? '翻上' : '下翻'; $('bF').classList.toggle('hook', o); $('pad').classList.toggle('dim', FLY.includes(G.st)); $('pad').hidden = ['menu', 'art'].includes(G.st) || inFinale(); $('pause').hidden = ['menu', 'art', 'win', 'dead'].includes(G.st); if ($('panel').hidden) $('top').hidden = inFinale(); }
 function drawUi() {
   const q = S * px, F = '"Noto Sans TC","PingFang TC",sans-serif'; u.setTransform(1, 0, 0, 1, 0, 0); u.clearRect(0, 0, uic.width, uic.height); u.setTransform(q, 0, 0, q, 0, 0);
   if (cut >= 0) drawCut(); drawArt(); if (move && move.ui) move.ui(); if (on(2.15, 3.02)) return; drawChunks();
   const bh = bars * 22; if (bh > .3) { u.fillStyle = '#04090d'; u.fillRect(0, -1, vw, bh + 1); u.fillRect(0, vh - bh, vw, bh + 1); }
-  if (G.st === 'menu' || inFinale()) return; u.globalAlpha = 1 - bars; if (!G.prac) hudBoss(F); hudPlayer(); hudBanner(F); u.globalAlpha = 1;
+  if (['menu', 'art'].includes(G.st) || inFinale()) return; u.globalAlpha = 1 - bars; if (!G.prac) hudBoss(F); hudPlayer(); hudBanner(F); u.globalAlpha = 1;
 }
 function hudBoss(F) {                                  // 一條一條疊起來的血：最上面那條被打光，就露出下一條
   const n = G.bars.length || 1, v = clamp(foe.hp, 0, 1) * n, lv = clamp(foe.lag, 0, 1) * n, k = Math.max(0, Math.ceil(v - .001)), f = k ? v - (k - 1) : 0, lf = clamp(lv - (k ? k - 1 : 0), 0, 1), w = Math.min(230, vw * .46), x = vw / 2 - w / 2, col = i => HPC[((i % 3) + 3) % 3];

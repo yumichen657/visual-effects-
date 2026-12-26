@@ -1,5 +1,5 @@
 // ==================== 遊戲流程：抽板子 → 躲完 → 勾鎖 → 演出 → 暈眩 → 下一條血 ====================
-// G.st 是現在在哪一步：menu 選單、intro 準備、fight 躲板子、orb 球亮了、pull 勾鎖、dive 撞下去、fall 掉到湖面、cine 演出、back 回到橋上、stun 她暈眩、end 結尾、win 贏了、dead 輸了
+// G.st 是現在在哪一步：menu 選單、intro 準備、fight 躲板子、orb 球亮了、pull 勾鎖、dive 撞下去、fall 掉到湖面、cine 演出、back 回到橋上、stun 她暈眩、art 立繪鑒賞、end 結尾、win 贏了、dead 輸了
 const G = {
   st: 'menu', t: 0, ev: {}, paused: false, mode: 'normal', bars: [], no: 0, tries: 0, hits: 0, time: 0, prac: null, last: '', banner: null,
   bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, busy: 0, blink: 0, hpK: 1, hpMin: 0,      // 她的位置、面向、姿勢
@@ -34,9 +34,9 @@ function fightTick(dt) {
     if (G.prac) { const n = G.hits - G.prac.n; G.prac.n = G.hits; G.banner = { t: 0, a: '練習', b: n ? `這次被打中 ${n} 次，再來一次` : '全部躲過！再來一次' }; go('again'); } else { go('orb'); tip('球亮了，按「勾鎖」飛過去'); } }
 }
 function gameTick(dt) {
-  const p = player, st = G.st; G.t += dt; if (!['menu', 'dead', 'win'].includes(st)) G.time += dt; if (G.banner && (G.banner.t += dt) > 2.4) G.banner = null; if (G.tipT > 0 && (G.tipT -= dt) <= 0 && st !== 'orb') tip('');
+  const p = player, st = G.st; G.t += dt; if (!['menu', 'dead', 'win', 'art'].includes(st)) G.time += dt; if (G.banner && (G.banner.t += dt) > 2.4) G.banner = null; if (G.tipT > 0 && (G.tipT -= dt) <= 0 && st !== 'orb') tip('');
   G.dark = Math.max(0, G.dark - dt * 4); for (const f of G.flecks) f.t += dt; G.flecks = G.flecks.filter(f => f.t < f.life);
-  const red = st === 'menu' ? 0 : G.prac ? (G.prac.bar - 1) / 14 : barNo() ? (barNo() - 1) / 14 : 0; if (move !== FINALE && st !== 'end' && st !== 'win') { G.blood += (Math.pow(red, 1.5) * .7 - G.blood) * Math.min(1, dt * 1.5); G.moon += -G.moon * Math.min(1, dt * 3); }
+  const red = st === 'menu' ? 0 : G.prac ? (G.prac.bar - 1) / 14 : barNo() ? (barNo() - 1) / 14 : 0; if (st === 'art') artTick(dt); else if (move !== FINALE && st !== 'end' && st !== 'win') { G.blood += (Math.pow(red, 1.5) * .7 - G.blood) * Math.min(1, dt * 1.5); G.moon += -G.moon * Math.min(1, dt * 3); }
   if (['menu', 'intro', 'fight', 'orb', 'stun', 'again'].includes(st)) { if (st === 'menu') key.l = key.r = 0; playerTick(dt); }
   if (st === 'menu') G.bpose = 'bidle';
   if (st === 'intro' && G.t > .9) nextBoard();
@@ -65,7 +65,7 @@ function gameTick(dt) {
 }
 function playerDown() { run = null; go('dead'); }
 function toMenu() { clean(); placeAll(); G.show = 0; cut = -1; G.prac = null; G.bars = []; G.no = 0; foe.hp = foe.lag = 1; player.max = player.hp = MODES[G.mode].hp; G.banner = null; tip(''); go('menu'); panel('menu'); }
-const gameCam = () => { const m = MX(), z = TUNE.zoom; if (G.st === 'pull' || G.st === 'dive') { const [x, y] = centre(); return [x + 40, y + 20, .8]; } if (G.st === 'fall') return [m + 10, gy - 100, .98]; if (G.st === 'end' || G.st === 'win') return [m + 30, gy - 88, 1.1]; return [m - 50, RY() - vh * (.685 - .5) / z, z]; };      // 平常鏡頭完全固定
+const gameCam = () => { const m = MX(), z = TUNE.zoom; if (G.st === 'art') return ART.cam; if (G.st === 'pull' || G.st === 'dive') { const [x, y] = centre(); return [x + 40, y + 20, .8]; } if (G.st === 'fall') return [m + 10, gy - 100, .98]; if (G.st === 'end' || G.st === 'win') return [m + 30, gy - 88, 1.1]; return [m - 50, RY() - vh * (.685 - .5) / z, z]; };      // 平常鏡頭完全固定
 
 // ---------- 能量小球：一開始是燒黑的石頭，躲得越久裂得越亮 ----------
 const orbPos = () => [MX() + 135, RY() - 240 + 92 * G.orbShow + Math.sin(clock * 1.6) * 3], CR = Array.from({ length: 7 }, (_, i) => { const a = i * 2.39; return [[Math.cos(a) * 2, Math.sin(a) * 2], [Math.cos(a + .35) * 7, Math.sin(a + .35) * 7], [Math.cos(a + .1) * 13, Math.sin(a + .1) * 13]]; });
