@@ -40,7 +40,7 @@ function playerTick(dt) {
   const p = player, dir = key.r - key.l; p.inv = Math.max(0, p.inv - dt); p.hurt = Math.max(0, p.hurt - dt); p.wantJ -= dt; p.wantF -= dt;
   if (dir && p.hurt <= 0 && dir !== p.face) { p.face = dir; FOX.at = {}; turnBody(PB); } if (!dir && G.st !== 'menu' && !p.air && p.face < 0 && Math.abs(p.vx) < 20) { p.face = 1; FOX.at = {}; turnBody(PB); }
   const ok = p.hurt < .2, did = stepBody(p, dt, dir, ok && p.wantJ > 0, ok && p.wantF > 0, p.hurt > 0 ? p.vx * .9 : 0);
-  if (did === 'up' || did === 'jump' || did === 'jump2') p.wantJ = 0; if (did === 'flip' || did === 'plunge') p.wantF = 0;
+  if (did === 'up' || did === 'jump' || did === 'jump2') p.wantJ = 0; if (did === 'flip' || did === 'plunge' || did === 'through') p.wantF = 0;      // 快落地時按下翻：同一格就穿過去了，也要算按過，不然會馬上翻回來
   if (did === 'up') { p.spin = 0; puff(p.x, 10, -1); puff(p.x, 12, 1); } if (did === 'jump') { puff(p.x, 10, 1); PB.qs -= 5; } if (did === 'flip') { puff(p.x, 10, -p.side); puff(p.x, 12, p.side); }
   if (did === 'flip' || did === 'up') PB.qs -= 3;
   if (did === 'jump2') { p.spin = .001; PB.qs -= 3.5; const [x, y] = centre(); flameArc({ x, y: y + 14, w: 44, h: 40, life: .34, ax: p.face > 0 ? [2.6, .2, .5, .34] : [.5, 2.9, .5, .34] }); sparks(x, y + 30, 14, 240, 1.57, .8); }

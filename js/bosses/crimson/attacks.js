@@ -22,6 +22,7 @@
 //
 // ===== 先想玩家怎麼躲，再配攻擊 =====
 //   route({ beat 一拍幾秒, warn 前搖幾秒, rest 每一段之間多空幾秒, speed 月牙多快 }, 第一段, 第二段, …)
+//     困難用 link 代替 rest：上一段最後一拍過後幾秒，下一段的第一拍就到（跟 beat 一樣長＝完全不停）
 //   每一段＝[[動作, 攻擊, 攻擊…], …]，一拍一個動作，攻擊會自動算好時間，剛好在那一拍打到玩家：
 //     [['跳', ['moon']], ['跳', ['moon']], ['下翻', ['rush'], ['rush', { lane: 'air', from: 'L' }]], ['翻上', ['rush', { lane: 'under' }]]]
 //   動作有這幾種：跳、兩段跳、下翻、翻上、閃開（離開原地）、站中間（站到線和線中間）、別動
@@ -190,9 +191,10 @@ const HIT = { moon: o => o.warn + (o.sky ? 430 : 640) / ((o.speed || 700) * FAST
 const DONE = { moon: o => o.land - .1 + ((o.n || 1) - 1) * (o.gap || 0), rush: o => o.land + .3, near: o => o.warn + ((o.n || 1) - 1) * (o.gap || 0) + .04 };
 const cols = (x, step, n, o = {}) => Array.from({ length: n }, (_, i) => ({ x: x + i * step, ...o }));      // 一排一樣的線：從 x 開始，每隔 step 一條，共 n 條
 function route(o, ...phrases) {
-  const S1 = [], how = S1.how = [], talk = S1.talk = [], { beat, warn, rest = .3, speed, step = 125 } = o; let end = SOON.shade - rest, free = 0;
+  const S1 = [], how = S1.how = [], talk = S1.talk = [], { beat, warn, rest = .3, link, speed, step = 125 } = o; let end = SOON.shade - rest, free = 0, late = 0, tail1 = 0;
   for (const ph of phrases) {
     const items = [], lines = [], acts = []; let b = 0, last = null;
+    let hop = 0; while (hop < ph.length && ph[hop][0] === '跳') hop++; if (tail1 + hop > 2) late = Math.max(late, .38);
     for (const [name, ...rest1] of ph) {
       const len = typeof rest1[0] === 'number' ? rest1.shift() : 1; acts.push([b * beat, name, rest1]);
       rest1.forEach(([n, q = {}], i) => {
@@ -205,9 +207,10 @@ function route(o, ...phrases) {
     if (lines.length) {                                // 線：全部先畫好（第一拍之前），各自等自己那一拍才爆
       lines.sort((p, q) => p.t - q.t); const every = .07, ws = Math.min(-.35, lines[0].t - FUSE - .15) - lines.length * every; items.push({ n: 'cut', ws, o: { L: lines.map(l => ({ ...l, t: +(l.t - ws).toFixed(3) })), every, ...(lines.length > 4 ? { dark: 1 } : {}) }, done: lines[0].t - ws });
     }
-    items.sort((p, q) => p.ws - q.ws); const B = end + rest - items[0].ws;
+    items.sort((p, q) => p.ws - q.ws); const net = lines.length > 3 ? items.find(q => q.n === 'cut').ws : 0, B = link && how.length ? Math.max(end + link + late, end + .12 - net) : end + rest - items[0].ws;      // link：上一段的最後一拍過後幾秒就接下一段（很多線的時候，等上一段打完才開始畫；剛跳完兩段跳、或連跳超過兩下，會來不及落地，多等一下 late）
     for (const it of items) { const t = B + it.ws, mine = t - SOON.boss >= free - .001, lead = mine ? SOON.boss : SOON.shade; if (mine) free = t + (it.done || DONE[it.n](it.o)) + .06; S1.push([+Math.max(0, t - lead).toFixed(3), it.n, { ...it.o, lead, ...(mine ? {} : { shade: 1 }) }]); }
-    for (const [t, name, atk] of acts) how.push([B + t, name, atk]); talk.push([end + rest * .5, ph.map(e => e[0])]);
+    for (const [t, name, atk] of acts) how.push([B + t, name, atk]); talk.push([end + (link ? .06 : rest * .5), ph.map(e => e[0])]);
+    late = ph[ph.length - 1][0] === '兩段跳' ? .5 : 0; for (tail1 = 0; tail1 < ph.length && ph[ph.length - 1 - tail1][0] === '跳';) tail1++;
     end = B + Math.max(...acts.map(a => a[0]), ...lines.map(l => l.t));
   }
   return S1;
