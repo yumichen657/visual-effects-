@@ -6,9 +6,9 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js')
 const any = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k === 'width' || k === 'height' ? 300 : any, set: () => true, apply: () => any, construct: () => any });
 const ctx = Object.assign(globalThis, { document: { getElementById: () => any, createElement: () => any, documentElement: any }, Image: function () { return {}; }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1 });
 const go = s => vm.runInThisContext(s), load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
-for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/motion.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/moves.js', 'bosses/crimson/attacks.js', 'bosses/crimson/four.js', 'bosses/crimson/boards.js', 'bosses/crimson/boards-hard.js', 'bosses/crimson/boards-rage.js', 'game/board.js']) load(f);
+for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/motion.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/moves.js', 'bosses/crimson/body.js', 'bosses/crimson/attacks.js', 'bosses/crimson/boards.js', 'bosses/crimson/boards-hard.js', 'bosses/crimson/boards-rage.js', 'game/board.js']) load(f);
 go(`
-var G = { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0 };
+var G = { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0, seen: {} };
 vw = 844 / (390 / 330); vh = 330; gy = vh * .5 + 104; hx = vw / 2 - 98; ex = vw / 2 + 62;
 var playerDown = () => {}, seedN = 1; Math.random = () => { seedN = (seedN * 48271) % 2147483647; return seedN / 2147483647; };
 const DT = 1 / 60, keep = ['x', 'vx', 'h', 'vh', 'side', 'jumps', 'air', 'dive', 'ang', 'spin'], copy = p => ({ x: p.x, vx: p.vx, h: p.h, vh: p.vh, side: p.side, jumps: p.jumps, air: p.air, dive: p.dive, ang: p.ang, spin: p.spin });

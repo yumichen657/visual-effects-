@@ -25,7 +25,7 @@ function nextBoard() {                                 // 從這條血的 5 個�
   const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d.name !== G.last), d = G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; if (!G.rage) G.orb = 0; G.orbShow = 0;
   G.banner = { t: 0, a: G.prac ? raging() ? '練習　暴走' : `練習　第 ${barNo()} 條血` : G.rage ? '血條歸零' : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, paceNow()); go('fight');
 }
-const onAttack = name => { if (TIPS[name] && !G.seen[name] && (!raging() || name === 'claw')) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
+const onAttack = name => { if (TIPS[name] && !G.seen[name] && !raging()) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
 
 function fightTick(dt) {
   const done = boardTick(dt); boardHits(); if (G.st !== 'fight') return; const all = G.rage ? MODES[G.mode].rage : 1, part = (all - Math.max(G.left, 1) + clamp(run.t / run.total, 0, 1)) / all, k = Math.min(7, Math.floor((G.rage ? part : run.t / run.total) * 7.2)); if (raging()) G.burn = Math.max(0, 1 - (G.rage ? part : run.t / run.total));

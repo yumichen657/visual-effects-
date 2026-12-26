@@ -20,7 +20,7 @@ const TUNE = {
 // ===== 難度 =====
 // hp：玩家血量　bars：依序打哪幾條血（號碼對應 boards.js 的第幾條）　pace：板子的速度 [第一條, 最後一條]，1＝原速
 // rage：血條歸零、她暴走之後，要連續撐過幾個板子
-// deep：改用 boards-hard.js 的板子（每一條血都是多層疊加）
+// deep：改用 boards-hard.js 的板子（前搖更短、她和分身一起出）
 // finale：最後一次勾鎖是不是進入「雙方開大」的動畫
 const MODES = {
   easy:   { name: '簡單', hp: 8, bars: [1, 2, 3, 4, 5], pace: [.76, .84], rage: 1, note: '5 條血，出招慢，先學怎麼躲' },
