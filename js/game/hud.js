@@ -2,7 +2,7 @@
 const HPC = ['#ff5a4d', '#f0903c', '#d9568c'];          // 每一條血換一個顏色，看得出來換條了
 const tip = s => { $('tip').textContent = s; $('tip').hidden = !s; };
 const inFinale = () => move === FINALE || (G.st === 'end' || G.st === 'win') && !!MODES[G.mode].finale;       // 結局動畫時，畫面上什麼字都不要
-function buttons() { const up = player.side < 0; $('bF').classList.toggle('up', up); $('bF').setAttribute('aria-label', up ? '翻上' : '下翻'); $('pad').classList.toggle('dim', FLY.includes(G.st)); $('pad').hidden = ['menu', 'art'].includes(G.st) || inFinale(); $('pause').hidden = ['menu', 'art', 'win', 'dead'].includes(G.st); if ($('panel').hidden) $('top').hidden = inFinale(); }
+function buttons() { const up = player.side < 0; $('bF').classList.toggle('up', up); $('bF').setAttribute('aria-label', up ? '翻上' : '下翻'); $('pad').classList.toggle('dim', FLY.includes(G.st)); $('bA').classList.toggle('lit', BL.held > 0); $('bA').classList.toggle('now', !!BL.now); $('pad').hidden = ['menu', 'art'].includes(G.st) || inFinale(); $('pause').hidden = ['menu', 'art', 'win', 'dead'].includes(G.st); if ($('panel').hidden) $('top').hidden = inFinale(); }
 function drawUi() {
   const q = S * px, F = '"Noto Sans TC","PingFang TC",sans-serif'; u.setTransform(1, 0, 0, 1, 0, 0); u.clearRect(0, 0, uic.width, uic.height); u.setTransform(q, 0, 0, q, 0, 0);
   drawChunks();
@@ -18,9 +18,10 @@ function hudBoss(F) {                                  // 一條一條疊起來�
   u.textAlign = 'left'; u.font = `700 12px ${F}`; u.fillStyle = '#f4efe4'; u.fillText(BOSS_NAME, x, 21); const nw = u.measureText(BOSS_NAME).width; u.font = `900 14px ${F}`; u.fillStyle = col(k); u.fillText(`×${k}`, x + nw + 8, 21);
   u.fillStyle = 'rgba(4,12,18,.75)'; u.fillRect(x - 2, 26, w + 4, 9); if (k > 1) { u.fillStyle = col(k - 1); u.globalAlpha *= .45; u.fillRect(x, 28, w, 5); u.globalAlpha /= .45; }
   u.fillStyle = '#fff'; u.fillRect(x, 28, w * lf, 5); u.fillStyle = col(k); u.fillRect(x, 28, w * f, 5); u.fillStyle = 'rgba(255,255,255,.35)'; u.fillRect(x, 28, w * f, 1.4);
+  if (!G.rage) for (let i = 1; i <= PARRY.need; i++) { const X = x + w * (1 - PARRY.share / PARRY.need * i); u.fillStyle = f > 1 - PARRY.share / PARRY.need * i - .001 ? '#04090d' : 'rgba(255,255,255,.4)'; u.fillRect(X - 1, 27, 2, 7); }      // 刻度：每彈中一次掉一格，掉到一半就會自動放技能
 }
-function hudPlayer() {                                 // 玩家血量：一把小刀一格，沒了就變暗
-  const gap = Math.min(14, (vw / 2 - Math.min(230, vw * .46) / 2 - 24) / player.max); for (let i = 0; i < player.max; i++) { const x = 16 + i * gap, y = 21, o = i < player.hp; u.save(); u.translate(x, y); u.rotate(.5); u.fillStyle = o ? '#f2ede2' : 'rgba(242,237,226,.16)'; u.beginPath(); u.moveTo(0, -12); u.lineTo(3, -7); u.lineTo(2.4, 5); u.lineTo(-2, 5); u.lineTo(-2, -9); u.fill(); u.fillStyle = o ? '#ff8a4a' : 'rgba(255,138,74,.18)'; u.fillRect(-4.4, 5, 9, 2); u.fillRect(-1.6, 7, 3.4, 6); u.restore(); }
+function hudPlayer() {                                 // 玩家血量：一朵狐火一格，沒了就只剩一點灰
+  const gap = Math.min(15, (vw / 2 - Math.min(230, vw * .46) / 2 - 24) / player.max); for (let i = 0; i < player.max; i++) { const x = 17 + i * gap, y = 26, o = i < player.hp, s = Math.sin(clock * 7 + i * 1.9) * 1.1, fl = (k, col) => { u.fillStyle = col; u.beginPath(); u.moveTo(0, 6 * k); u.bezierCurveTo(-6.4 * k, 6 * k, -6 * k, -1.5 * k, -2.4 * k, -5 * k); u.bezierCurveTo(-2 * k, -2.5 * k, -.6 * k, -2.6 * k, (-.4 + s * .3) * k, -5 * k); u.bezierCurveTo((-.2 + s * .3) * k, -8 * k, (.6 + s * .5) * k, -10 * k, (2.6 + s) * k, -13 * k); u.bezierCurveTo((2.4 + s * .4) * k, -8.5 * k, 6.6 * k, -5 * k, 6 * k, .4 * k); u.bezierCurveTo(5.4 * k, 4.4 * k, 2.6 * k, 6 * k, 0, 6 * k); u.fill(); }; u.save(); u.translate(x, y); if (o) { fl(1, '#ff7a36'); u.translate(.2, 1.4); fl(.58, '#ffd58a'); } else fl(.8, 'rgba(242,237,226,.16)'); u.restore(); }
 }
 function hudBanner(F) { const b = G.banner; if (!b) return; const a = Math.min(1, b.t * 6) * Math.min(1, (2.4 - b.t) * 3); u.globalAlpha *= a; u.textAlign = 'center'; u.lineJoin = 'round'; u.strokeStyle = 'rgba(4,12,18,.8)'; u.lineWidth = 3; for (const [s, y, f, col] of [[b.a, 52, `500 11px ${F}`, '#c3d3d6'], [b.b, 68, `900 15px ${F}`, '#fff']]) { u.font = f; u.strokeText(s, vw / 2, y); u.fillStyle = col; u.fillText(s, vw / 2, y); } u.globalAlpha /= a || 1; }
 // ---------- 紀錄（存在這台裝置的瀏覽器裡；存不了也不影響遊戲）----------
@@ -33,7 +34,7 @@ function panel(k) {
   panelNow = k; $('panel').hidden = !k; $('top').hidden = !!k && k !== 'menu' || inFinale() && !k; for (const id of ['menu', 'talk', 'prac']) $(id).hidden = !(k && (id === 'menu' ? k === 'menu' : id === 'prac' ? k === 'prac' : ['pause', 'dead', 'win'].includes(k))); if (!k) return;
   if (k === 'menu') for (const m in MODES) { const b = best[m]; $('m-' + m).querySelector('small').textContent = b ? `已通關，重來 ${b.tries} 次、被打 ${b.hits} 次` : MODES[m].note; }
   if (k === 'prac') drawPrac();
-  const left = G.bars.length - G.no, T = { pause: ['暫停', G.prac ? raging() ? `練習暴走的「${G.last}」` : `練習第 ${G.prac.bar} 條血的「${G.last}」` : G.rage ? `${MODES[G.mode].name}　她暴走了，撐到那條火燒完` : `${MODES[G.mode].name}　打到第 ${G.no + 1} 條血，還有 ${left} 條`, '繼續'], dead: ['掉進湖裡了', G.rage ? `倒在她暴走時的「${G.last}」。` : G.bars.length ? `倒在第 ${G.no + 1} 條血的「${G.last}」，還剩 ${left} 條。` : '', G.rage ? '從暴走重來' : '從這條血重來'], win: [G.mode === 'hard' ? '緋月落下' : '打贏了', `${MODES[G.mode].name}　用了 ${mmss(G.time)}，被打中 ${G.hits} 次，重來 ${G.tries} 次。`, '再打一次'] }[k];
+  const left = G.bars.length - G.no, T = { pause: ['暫停', G.prac ? raging() ? `練習暴走的「${G.last}」` : `練習第 ${G.prac.bar} 條血的「${G.last}」` : G.rage ? `${MODES[G.mode].name}　她暴走了，撐到那條火燒完` : `${MODES[G.mode].name}　打到第 ${G.no + 1} 條血，還有 ${left} 條`, '繼續'], dead: ['掉進湖裡了', G.rage ? `倒在她暴走時的「${G.last}」。` : G.bars.length ? `倒在第 ${G.no + 1} 條血的「${G.last}」，還剩 ${left} 條。` : '', G.rage ? G.storm ? '從這一招重來' : '從暴走重來' : '從這條血重來'], win: [G.mode === 'hard' ? '緋月落下' : '打贏了', `${MODES[G.mode].name}　用了 ${mmss(G.time)}，被打中 ${G.hits} 次，重來 ${G.tries} 次。`, '再打一次'] }[k];
   if (T) { $('tT').textContent = T[0]; $('tB').textContent = T[1]; $('go').textContent = T[2]; $('sel').hidden = !(k === 'pause' && G.prac); }
   const first = k === 'menu' ? $('m-' + G.mode) : k === 'prac' ? $('pGo') : $('go'); setTimeout(() => first.focus({ preventScroll: true }), 0);
 }
@@ -41,6 +42,6 @@ const pick = { bar: 1, board: 1, mode: 'normal' };      // 練習：選了哪一
 function drawPrac() {
   const B = $('pBar'), L = $('pBoard'), M = $('pMode'), mk1 = (box, n, on1, text, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on1); b.addEventListener('click', () => { f(); drawPrac(); }); box.append(b); }; for (const x of [B, L, M]) x.textContent = '';
   const A = boardsOf(pick.mode); pick.bar = Math.min(pick.bar, A.length); A.forEach((d, i) => mk1(B, i, pick.bar === i + 1, i === A.length - 1 ? '暴走' : String(i + 1), () => { pick.bar = i + 1; })); $('pTheme').textContent = A[pick.bar - 1].theme;
-  A[pick.bar - 1].boards.forEach((d, i) => mk1(L, i, pick.board === i + 1, d.name, () => { pick.board = i + 1; })); for (const m in MODES) mk1(M, m, pick.mode === m, MODES[m].name, () => { pick.mode = m; });
+  pick.board = Math.min(pick.board, A[pick.bar - 1].boards.length); L.style.gridTemplateColumns = `repeat(${A[pick.bar - 1].boards.length}, 1fr)`; A[pick.bar - 1].boards.forEach((d, i) => mk1(L, i, pick.board === i + 1, d.name, () => { pick.board = i + 1; })); for (const m in MODES) mk1(M, m, pick.mode === m, MODES[m].name, () => { pick.mode = m; });
 }
 function setPause(v) { if (v && ($('pause').hidden || !$('panel').hidden)) return; G.paused = v; last = 0; if (v) { letGo(); panel('pause'); } else panel(null); }

@@ -1,17 +1,17 @@
 // 自動玩家：不開畫面，把每個板子真的玩過很多次，確認「躲得掉」，也估計有多難。
 // 用法：node tests/bots.mjs [次數=3] [只看第幾條，例如 7 或 7-9；rage＝暴走]
-//   照譜＝完全照板子上寫的動作玩（跳、下翻、翻上……），站在不同位置、按鍵時間有誤差，也不能被打中。被打中＝動作和攻擊沒對好
+//   照譜＝完全照板子上寫的動作玩（跳、下翻、往右、彈刀……），站在不同位置、按鍵時間有誤差，也不能被打中，劍要撿得到、刀要彈得回去
 //   高手＝0.2 秒才反應、只看得到已經出現的東西；一般人＝反應慢、只看近的、手會抖
 import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'js');
 const any = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : k === 'width' || k === 'height' ? 300 : any, set: () => true, apply: () => any, construct: () => any });
 const ctx = Object.assign(globalThis, { document: { getElementById: () => any, createElement: () => any, documentElement: any }, Image: function () { return {}; }, matchMedia: () => ({ matches: false }), devicePixelRatio: 1 });
 const go = s => vm.runInThisContext(s), load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
-for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/motion.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/moves.js', 'bosses/crimson/body.js', 'bosses/crimson/attacks.js', 'bosses/crimson/boards.js', 'bosses/crimson/boards-hard.js', 'bosses/crimson/boards-rage.js', 'game/board.js']) load(f);
+for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/motion.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/moves.js', 'bosses/crimson/body.js', 'bosses/crimson/attacks.js', 'bosses/crimson/storm.js', 'bosses/crimson/boards.js', 'bosses/crimson/boards-hard.js', 'bosses/crimson/boards-rage.js', 'game/board.js', 'game/blade.js', '../tests/score.js']) load(f);
 go(`
-var G = { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0, seen: {} };
+var G = { bars: [], bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0, seen: {} };
 vw = 844 / (390 / 330); vh = 330; gy = vh * .5 + 104; hx = vw / 2 - 98; ex = vw / 2 + 62;
-var playerDown = () => {}, seedN = 1; Math.random = () => { seedN = (seedN * 48271) % 2147483647; return seedN / 2147483647; };
+var playerDown = () => {}, buttons = () => {}, seedN = 1; Math.random = () => { seedN = (seedN * 48271) % 2147483647; return seedN / 2147483647; };
 const DT = 1 / 60, keep = ['x', 'vx', 'h', 'vh', 'side', 'jumps', 'air', 'dive', 'ang', 'spin'], copy = p => ({ x: p.x, vx: p.vx, h: p.h, vh: p.vh, side: p.side, jumps: p.jumps, air: p.air, dive: p.dive, ang: p.ang, spin: p.spin });
 // 人是一條直的線，所以可以算得很快：先用外框排除，真的靠近才細算
 function gapV(x, y0, y1, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay; if ((ax - x) * (bx - x) <= 0 && ax !== bx) { const y = ay + dy * (x - ax) / dx; if (y >= y0 && y <= y1) return 0; } const L = dx * dx + dy * dy || 1; let m = 1e9; for (let k = 0; k < 2; k++) { const y = k ? y1 : y0, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)), u1 = x - ax - dx * t, v = y - ay - dy * t, d = u1 * u1 + v * v; if (d < m) m = d; } for (let k = 0; k < 2; k++) { const px1 = k ? bx : ax, py = k ? by : ay, v = py < y0 ? y0 - py : py > y1 ? py - y1 : 0, u1 = px1 - x, d = u1 * u1 + v * v; if (d < m) m = d; } return Math.sqrt(m); }
@@ -33,7 +33,7 @@ function plan(o) {                                    // 往前想 o.look 秒，
       cost += Math.abs(p.x - AL() - ROOM / 2) * .00004 * K; if (p.side < 0) cost += .002;
       const key = ((((((((p.x - AL()) / 14 | 0) * 40 + (p.h / 18 | 0)) * 2 + (p.side > 0 ? 1 : 0)) * 3 + p.jumps) * 2 + p.dive) * 2 + (p.vh > 0 ? 1 : 0)) * 4 + (p.ang / 1.1 | 0)) * 2 + (inv > 0 ? 1 : 0), q = next.get(key); if (!q || q.cost > cost) next.set(key, { p, cost, inv, first: b.first || a });
     }
-    beam = [...next.values()].sort((a, b) => a.cost - b.cost).slice(0, o.width);
+    const seen = {}; beam = [...next.values()].sort((a, b) => a.cost - b.cost).filter(b => (seen[b.p.x / 70 | 0] = (seen[b.p.x / 70 | 0] || 0) + 1) <= o.width / 8);      // 每一小段都留幾條路，才想得到「要跑到另一邊」
   }
   return beam[0].first;
 }
@@ -52,25 +52,16 @@ function playBoard(def, pace, seed, o) {
   }
   return { t, hits, stuck: 1 };
 }
-// 照譜玩：不看畫面上有什麼，只在寫好的那一拍做寫好的動作
+// 照譜玩：不看畫面上有什麼，只在寫好的那一拍做寫好的動作（動作寫在 score.js）
 function playScore(def, pace, seed, x0, slip) {
   seedN = seed * 7919 + 13; for (let i = 0; i < 9; i++) Math.random();
-  Object.assign(player, { x: AL() + x0, vx: 0, h: 0, vh: 0, side: 1, jumps: 0, air: 0, dive: 0, ang: 0, spin: 0, inv: 0 }); Object.assign(G, { goal: null, bx: SPOT.R, by: -RH, bf: 1, bu: 1, busy: 0, blink: 0 }); SHOWN.body = null; quads = []; parts = []; bats = []; scars = [];
-  startBoard(def, pace); clock = 0; let t = 0; const hits = [], how = def.steps.how.map(([T, name, atk]) => ({ T, name, atk, off: rand(-1, 1) * slip, did: 0 }));
+  Object.assign(player, { x: AL() + x0, vx: 0, h: 0, vh: 0, side: 1, face: 1, jumps: 0, air: 0, dive: 0, ang: 0, spin: 0, inv: 0 }); Object.assign(G, { goal: null, bx: SPOT.R, by: -RH, bf: 1, bu: 1, busy: 0, blink: 0, bars: [1] }); SHOWN.body = null; quads = []; parts = []; bats = []; scars = []; bladeReset();
+  startBoard(def, pace); clock = 0; const hits = [], how = newScore(def, slip), gifts = def.steps.filter(s => s[1] === 'sword').length; let got = 0, was = 0; hurtPlayer = () => { hits.push('彈刀太晚@' + run.t.toFixed(2)); };
   for (let n = 0; n < 4200; n++) {
-    t += DT; clock += DT; let dir = 0, j = false, f = false, now = run.t;
-    for (const q of how) {
-      if (q.did > 8) continue; const mine = q.atk, left = (q.T - now) / pace + q.off;
-      if (q.name === '跳' && !q.did && left < .36) { j = true; q.did = 9; }
-      if (q.name === '兩段跳' && (!q.did && left < .52 || q.did === 1 && left < .24)) { j = true; q.did = q.did ? 9 : 1; }
-      if (q.name === '下翻' && !q.did && left < .3) { if (player.side > 0) f = true; q.did = 9; }
-      if (q.name === '翻上' && !q.did && left < .25) { if (player.side < 0) j = true; q.did = 9; }
-      if (q.name === '閃開') { const far = mine.some(a => (a[1] || {}).sky) ? 140 : 125, see = mine.some(a => (a[1] || {}).sky) ? .6 : mine.some(a => (a[1] || {}).dive) ? .55 : .36; if (q.did === 0 && left < see) { q.did = 1; q.x = player.x; q.d = player.x > AL() + ROOM / 2 ? -1 : 1; } if (q.did === 1) { if (Math.abs(player.x - q.x) < far && left > -.05) dir = q.d; else q.did = 9; } }
-      if (q.name === '站中間' && left < 1.1) { const X = run.hz.filter(h => h.line && Math.abs(Math.sin(h.line.a)) > .5 && h.age < h.life - .36).map(h => h.line.x - (Math.abs(Math.cos(h.line.a)) > .1 ? 45 / Math.tan(h.line.a) + 8 / Math.tan(h.line.a) : 0)).sort((a, b) => a - b); if (left < -2.2) q.did = 9; if (X.length && player.side > 0 && !player.air && (left > .15 || X.some(x => Math.abs(x - player.x) < 66))) { let best = 1e9, to1 = player.x; for (let i = -1; i < X.length; i++) { const m = i < 0 ? X[0] - 108 : i === X.length - 1 ? X[i] + 108 : (X[i] + X[i + 1]) / 2; if (m > AL() && m < AR() && Math.abs(m - player.x) < best) { best = Math.abs(m - player.x); to1 = m; } } if (Math.abs(to1 - player.x) > 9) dir = Math.sign(to1 - player.x); } }
-    }
-    step(player, DT, [dir, j ? 1 : f ? 2 : 0], j || f); player.inv -= DT; const done = boardTick(DT);
-    if (player.inv <= 0) for (const h of run.hz) { const s = h.shape && h.shape(h.age); if (s && hitBy(player, s, 0)) { let w = how[0]; for (const q of how) if (q.T - .3 <= run.t) w = q; hits.push(w.name + '@' + run.t.toFixed(2) + h.kind); player.inv = .5; break; } }
-    if (n % 60 === 0) { quads = []; parts = []; bats = []; scars = []; } if (done) return hits;
+    clock += DT; const [dir, j, f, a] = scoreKeys(how); if (a) pressA(); step(player, DT, [dir, j ? 1 : f ? 2 : 0], j || f); player.inv -= DT; was = BL.held; const done = boardTick(DT);
+    if (player.inv <= 0) for (const h of run.hz) { const s = h.shape && h.shape(h.age); if (s && hitBy(player, s, 0)) { if (h.kind === 'spear' && spearMeets(h, s)) break; let w = how[0]; for (const q of how) if (q.T - .3 <= run.t) w = q; hits.push(w.name + '@' + run.t.toFixed(2) + h.kind + ' x' + Math.round(player.x - AL())); player.inv = .5; break; } }
+    bladeTick(DT); if (BL.held > was) got++; stop = 0;
+    if (n % 60 === 0) { quads = []; parts = []; bats = []; scars = []; } if (done) { if (got < gifts) hits.push('劍只撿到 ' + got + '/' + gifts); if (BL.par < how.filter(q => q.name === '彈刀').length) hits.push('只彈回去 ' + BL.par + ' 次'); return hits; }
   }
   return [...hits, '卡住'];
 }

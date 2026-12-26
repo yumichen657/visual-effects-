@@ -9,6 +9,10 @@ Object.assign(P, {
   aloft:   { hip: [0, -61],   lean: -.08, ff: [17, 0], bf: [-17, -3], fh: [2, -39], bh: [-6, -37], b: -1.6 },        // 刀直直舉過頭
   still:   { hip: [0, -57],   lean: .06, ff: [6, -1],  bf: [-6, 0],  fh: [5, 20],   bh: [-8, 23],  b: 2.55 },        // 刀在鞘裡，站直不動
 });
+Object.assign(P, {
+  lance:   { hip: [-12, -46], lean: -.12, ff: [34, 0], bf: [-28, 0], fh: [-26, -24], bh: [36, -16], b: -.04 },      // 丟巨刀：刀平舉在肩膀後面，另一隻手指著你
+  reel:    { hip: [-14, -46], lean: -.62, ff: [30, -4], bf: [-24, 0], fh: [-30, -20], bh: [30, -24], b: -2.5 },       // 被自己的刀打中，整個人往後仰
+});
 const CLIPS = {
   // 四招：…Set 是前搖（擺好就停住），…Cut／…Go 是出手
   moonSet: [[0, 'hover', 0], [.13, 'moonup', -10, 3], [9, 'moonup', -20, 5]],
@@ -19,6 +23,11 @@ const CLIPS = {
   nearCut: [[0, 'aloft', -8, 12], [.05, 'aloft', -10, 14], [.1, 'strike', 14, 0], [.17, 'follow', 20], [.34, 'follow', 18], [.55, 'hover', 0]],
   cutSet:  [[0, 'bidle', 0], [.14, 'still', 0], [9, 'still', 0]],
   cutGo:   [[0, 'still', 0], [.05, 'still', 0], [.1, 'noto', 5], [.42, 'noto', 5], [.7, 'bidle', 0]],
+  chaseRun:[[0, 'rushlow', 0], [9, 'rushlow', 0]],
+  chaseCut:[[0, 'rushlow', 0], [.05, 'low', 0], [.12, 'rise', 6], [.2, 'riseF', 6], [.34, 'rushlow', 0], [9, 'rushlow', 0]],
+  spearSet:[[0, 'hover', 0], [.16, 'lance', -10], [9, 'lance', -22]],
+  spearGo: [[0, 'lance', -20], [.05, 'lance', -24], [.1, 'thrust', 26], [.2, 'thrust', 30], [.5, 'thrust', 26], [.75, 'bidle', 0]],
+  reel:    [[0, 'reel', -8], [.08, 'reel', -26, 6], [.34, 'reel', -34], [.5, 'kneel', -30], [.95, 'kneel', -26], [1.15, 'bidle', 0]],      // 被彈回來的刀打中
   // 到位：先站好或飄著，還沒舉刀
   ready:   [[0, 'bidle', 0], [9, 'bidle', 0]],
   readyUp: [[0, 'hover', 0], [9, 'hover', 0]],

@@ -38,7 +38,7 @@ const standY = () => RY() + TH * player.ang / Math.PI;    // 腳踩的高度
 const centre = () => player.abs ? [player.abs[0], player.abs[1] - 48] : [player.x, standY() - (player.side * player.h + 48 * Math.cos(player.ang))];
 function playerTick(dt) {
   const p = player, dir = key.r - key.l; p.inv = Math.max(0, p.inv - dt); p.hurt = Math.max(0, p.hurt - dt); p.wantJ -= dt; p.wantF -= dt;
-  if (dir && p.hurt <= 0 && dir !== p.face) { p.face = dir; FOX.at = {}; turnBody(PB); } if (!dir && G.st !== 'menu' && !p.air && p.face < 0 && Math.abs(p.vx) < 20) { p.face = 1; FOX.at = {}; turnBody(PB); }
+  if (dir && p.hurt <= 0 && dir !== p.face) { p.face = dir; FOX.at = {}; turnBody(PB); } if (!dir && BL.swing > .45 && G.st !== 'menu' && !p.air && p.face < 0 && Math.abs(p.vx) < 20) { p.face = 1; FOX.at = {}; turnBody(PB); }
   const ok = p.hurt < .2, did = stepBody(p, dt, dir, ok && p.wantJ > 0, ok && p.wantF > 0, p.hurt > 0 ? p.vx * .9 : 0);
   if (did === 'up' || did === 'jump' || did === 'jump2') p.wantJ = 0; if (did === 'flip' || did === 'plunge' || did === 'through') p.wantF = 0;      // 快落地時按下翻：同一格就穿過去了，也要算按過，不然會馬上翻回來
   if (did === 'up') { p.spin = 0; puff(p.x, 10, -1); puff(p.x, 12, 1); } if (did === 'jump') { puff(p.x, 10, 1); PB.qs -= 5; } if (did === 'flip') { puff(p.x, 10, -p.side); puff(p.x, 12, p.side); }
@@ -47,7 +47,7 @@ function playerTick(dt) {
   if (did === 'land' || did === 'through') { p.spin = 0; const f = Math.min(1, p.fell / 1100); PB.qs += 5 * f; jolt(PB, { 1: 300 * f, 2: 5 * f, 7: -4, 9: 8 }); puff(p.x, 6 + Math.min(1, p.fell / 1100) * 12, 1); if (did === 'through') puff(p.x, 14, -1); }
   if (p.spin) p.spin = Math.min(TAU, p.spin + dt * 17);
   p.run += Math.abs(p.vx) * dt / 88 * TAU; if (!p.air && Math.abs(p.vx) > 160 && Math.random() < dt * 7) puff(p.x - p.face * 8, 1, p.side);
-  const turning = p.ang !== (p.side > 0 ? 0 : Math.PI), T = p.hurt > 0 ? P.hurt : turning || p.spin && p.spin < TAU ? P.tuck : p.air ? airPose(p) : Math.abs(p.vx) > 40 ? runPose(p.run) : P.idle;
+  const turning = p.ang !== (p.side > 0 ? 0 : Math.PI), T = p.hurt > 0 ? P.hurt : BL.swing < .3 ? BL.swing < .05 ? P.twist : BL.swing < .13 ? P.rise : P.riseF : turning || p.spin && p.spin < TAU ? P.tuck : p.air ? airPose(p) : Math.abs(p.vx) > 40 ? runPose(p.run) : P.idle;
   poseTo(T, dt, T === P.hurt ? .8 : Math.abs(p.vx) > 40 && !p.air ? 1.5 : 1.1);
 }
 function hurtPlayer(dir) {
@@ -59,7 +59,7 @@ function hurtPlayer(dir) {
 const puff = (x, n, s) => { const y = s > 0 ? RY() : RY() + TH; for (let i = 0; i < n; i++) add({ k: 'stone', x: x + rand(-8, 8), y, vx: rand(-130, 130), vy: -s * rand(20, 130), g: 260, drag: 2.4, size: rand(.8, 2.4), life: rand(.25, .6), rot: rand(0, 6), vr: rand(-9, 9) }); };      // 石屑：s＝1 往上噴、-1 往下掉
 function playerSoft(dt) { const p = player, [x, y] = p.abs || [p.x, RY() - p.h], under = p.side < 0 && !p.abs; softG = under ? -620 : 0; foxUpdate(dt, joints(p.pose || P.idle, x * p.face, under ? 0 : y)); softG = 0; }
 function drawPlayer(tone) {
-  const p = player; if (G.st === 'dead' && G.t > 1.2) return; if (p.inv > 0 && p.hurt <= 0 && G.st === 'fight' && Math.floor(p.inv * 15) % 2 && !tone) return;
+  const p = player; if (G.st === 'dead' && G.t > 1.2) return; if (p.inv > 0 && p.hurt <= 0 && G.st === 'fight' && Math.floor(p.inv * 15) % 2 && !tone && BL.ok <= 0) return;
   const [x, y] = centre(), foot = p.abs ? p.abs[1] : standY() - p.h, q = p.ang / Math.PI, j = joints(p.pose || P.idle, 0, 0);
   // 下翻：身體鑽過石板，從底下頭朝下站好
   const draw = () => { c.save(); c.translate(x, foot); c.rotate(p.ang * p.face); c.scale(p.face * (1 - 2 * q * q * (3 - 2 * q)) || .01, 1); if (p.spin || G.st === 'dead') { c.translate(0, -48); c.rotate(p.spin); c.translate(0, 48); } hero(j); c.restore(); };

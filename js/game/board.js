@@ -8,7 +8,7 @@ function startBoard(def, pace = 1) { run = { def, pace, t: 0, i: 0, hz: [], tail
 const hazard = h => { h.age = 0; run.hz.push(h); return h; };
 function boardTick(dt) {                                // 回傳 true＝整個板子結束了
   const d = dt * run.pace; run.t += d;
-  while (run.i < run.steps.length && run.t >= run.steps[run.i][0]) { const [, name, o = {}] = run.steps[run.i++]; ATTACKS[name](o); if (typeof onAttack === 'function') onAttack(name); }
+  while (run.i < run.steps.length && run.t >= run.steps[run.i][0]) { const [, name, o = {}] = run.steps[run.i++]; ATTACKS[name](o); if (typeof onAttack === 'function') onAttack(name === 'rush' && o.zone ? 'zone' : name); }
   for (const h of run.hz.slice()) { h.age += d; if (h.tick) h.tick(d, h.age); }
   run.hz = run.hz.filter(h => h.age < h.life);
   if (run.i >= run.steps.length && !run.hz.some(h => h.shape || h.wait)) { run.tail += d; if (run.tail > .35) return true; }
@@ -22,7 +22,7 @@ function segGap(ax, ay, bx, by, cx, cy, dx, dy) {
   return Math.min(pt(cx, cy, ax, ay, bx, by), pt(dx, dy, ax, ay, bx, by), pt(ax, ay, cx, cy, dx, dy), pt(bx, by, cx, cy, dx, dy));
 }
 function touching(p, list) { if (!list) return null; const k = bodyLine(p); for (const s of list) { if (Math.min(s[0], s[2]) - s[4] - 9 > p.x || Math.max(s[0], s[2]) + s[4] + 9 < p.x) continue; if (segGap(s[0], s[1], s[2], s[3], ...k) < s[4] + BODY_R) return s; } return null; }
-function boardHits() { for (const h of run.hz) { const s = h.shape && touching(player, h.shape(h.age)); if (s) { hurtPlayer(player.x < (s[0] + s[2]) / 2 ? -1 : 1); return; } } }
+function boardHits() { for (const h of run.hz) { const s = h.shape && touching(player, h.shape(h.age)); if (s && h.kind === 'spear' && spearMeets(h, s)) continue; if (s) { hurtPlayer(player.x < (s[0] + s[2]) / 2 ? -1 : 1); return; } } }
 const drawBoardBack = () => { if (run) for (const h of run.hz) if (h.back) h.back(h.age); };      // 畫在人物後面的東西（衝刺的紅帶），才不會把人蓋住
 const drawBoard = () => { if (run) for (const h of run.hz) if (h.draw) h.draw(h.age); };
 function boardFx() {

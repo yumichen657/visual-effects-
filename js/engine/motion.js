@@ -77,4 +77,4 @@ function trailFx(k, E, amt = 1, inner = 0) {         // inner：離手多遠以�
   }
 }
 const slashing = (B, keys, t) => !!B.v && Math.abs(B.s[11]) + Math.abs(B.s[7]) * .6 > 24 && Math.abs(B.s[12]) < 7 && cutting(keys, t);
-const strain = (keys, t) => { const T = track(keys), [a, b] = segAt(T, t); return a.name === b.name && t - a.since > .06 && /moonup|rushlow|aloft|iaiset|coil|raise|press|curl|high|gather/.test(a.name) ? Math.min(1, (t - a.since) * 2.5) : 0; };      // 蓄力時會越抖越厲害
+const strain = (keys, t) => { const T = track(keys), [a, b] = segAt(T, t); return a.name === b.name && t - a.since > .06 && /lance|moonup|rushlow|aloft|iaiset|coil|raise|press|curl|high|gather/.test(a.name) ? Math.min(1, (t - a.since) * 2.5) : 0; };      // 蓄力時會越抖越厲害

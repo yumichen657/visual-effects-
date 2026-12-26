@@ -1,5 +1,5 @@
-// ==================== 操作：左邊滑動走路，右邊上面是跳、下面是翻；鍵盤也能玩 ====================
-const CAN = ['intro', 'fight', 'stun', 'again', 'rage'];
+// ==================== 操作：左邊滑動走路，右邊上面是跳、下面是翻、旁邊是彈刀；鍵盤也能玩 ====================
+const CAN = ['intro', 'fight', 'stun', 'again', 'rage', 'last'];
 const pressJ = () => { if (CAN.includes(G.st)) player.wantJ = .17; };
 const pressF = () => { if (CAN.includes(G.st)) player.wantF = .17; };
 const touch = new Map(), held = { l: 0, r: 0 };         // touch：哪根手指按著哪個鍵；held：鍵盤
@@ -13,14 +13,14 @@ function slideTo(x) {
   slide.dir = Math.abs(v) < DEAD ? slide.dir : v < 0 ? -1 : 1; $('knob').style.transform = `translateX(${clamp(v, -REACH, REACH) * 1.25}px)`; syncKeys();
 }
 function slideEnd() { slide.id = null; slide.dir = 0; $('knob').style.transform = ''; syncKeys(); }
-const syncKeys = () => { const s = new Set(touch.values()); key.l = held.l || slide.dir < 0 ? 1 : 0; key.r = held.r || slide.dir > 0 ? 1 : 0; for (const id of ['bF', 'bJ']) $(id).classList.toggle('on', s.has(id)); $('move').classList.toggle('on', slide.id !== null); $('move').classList.toggle('l', !!key.l && !key.r); $('move').classList.toggle('r', !!key.r && !key.l); };
+const syncKeys = () => { const s = new Set(touch.values()); key.l = held.l || slide.dir < 0 ? 1 : 0; key.r = held.r || slide.dir > 0 ? 1 : 0; for (const id of ['bF', 'bJ', 'bA']) $(id).classList.toggle('on', s.has(id)); $('move').classList.toggle('on', slide.id !== null); $('move').classList.toggle('l', !!key.l && !key.r); $('move').classList.toggle('r', !!key.r && !key.l); };
 $('move').addEventListener('pointerdown', e => { e.preventDefault(); if (slide.id !== null) return; const b = $('move').getBoundingClientRect(); if ($('move').hasPointerCapture(e.pointerId)) $('move').releasePointerCapture(e.pointerId); slide.id = e.pointerId; slide.mid = sideways.matches ? b.top + b.height / 2 : b.left + b.width / 2; slide.dir = alongX(e) < slide.mid ? -1 : 1; slideTo(alongX(e)); });
-$('pad').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId); touch.set(e.pointerId, b.id); if (b.id === 'bJ') pressJ(); if (b.id === 'bF') pressF(); syncKeys(); });
+$('pad').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); if (b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId); touch.set(e.pointerId, b.id); if (b.id === 'bJ') pressJ(); if (b.id === 'bF') pressF(); if (b.id === 'bA') pressA(); syncKeys(); });
 addEventListener('pointermove', e => { if (e.pointerId !== slide.id) return; const L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of L.length ? L : [e]) slideTo(alongX(q)); });      // 滑很快時瀏覽器會把好幾次移動合併，這裡拆開來算，回頭才不會漏掉
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === slide.id) slideEnd(); if (touch.delete(e.pointerId)) syncKeys(); });
 const letGo = () => { touch.clear(); held.l = held.r = 0; slideEnd(); }; addEventListener('blur', letGo); $('app').addEventListener('contextmenu', e => e.preventDefault());
-const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'j', KeyW: 'j', Space: 'j', ArrowDown: 'f', KeyS: 'f' };
-addEventListener('keydown', e => { if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (G.paused) setPause(false); else setPause(true); return; } const k = KEYS[e.code]; if (!k || !$('panel').hidden) return; e.preventDefault(); if (e.repeat) return; if (k === 'j') pressJ(); else if (k === 'f') pressF(); else { held[k] = 1; syncKeys(); } });
+const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'j', KeyW: 'j', Space: 'j', ArrowDown: 'f', KeyS: 'f', KeyJ: 'a', KeyX: 'a', Enter: 'a' };
+addEventListener('keydown', e => { if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (G.paused) setPause(false); else setPause(true); return; } const k = KEYS[e.code]; if (!k || !$('panel').hidden) return; e.preventDefault(); if (e.repeat) return; if (k === 'j') pressJ(); else if (k === 'f') pressF(); else if (k === 'a') pressA(); else { held[k] = 1; syncKeys(); } });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k === 'l' || k === 'r') { held[k] = 0; syncKeys(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });                       // 切到別的 App 就自動暫停
 

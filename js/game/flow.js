@@ -10,31 +10,37 @@ const go = st => { G.st = st; G.t = 0; G.ev = {}; buttons(); }, at = (id, t, f) 
 const barNo = () => G.prac ? G.prac.bar : G.rage ? boardsOf(G.mode).length : G.bars[G.no], isLast = () => !G.prac && G.no === G.bars.length - 1, skillOf = k => G.rage ? MODES[G.mode].finale ? FINALE : RIFT : isLast() ? '瞬斬' : SKILL_ORDER[k % SKILL_ORDER.length];      // 招式照順序放；打光最後一條血用瞬斬（切開後她就暴走），暴走後的最後一擊才是大招
 const paceNow = () => { const M = MODES[G.mode], n = M.bars.length; return lerp(M.pace[0], M.pace[1], n > 1 ? clamp((G.prac ? M.bars.indexOf(G.prac.bar) < 0 ? n - 1 : M.bars.indexOf(G.prac.bar) : G.no) / (n - 1), 0, 1) : 0) * boardsOf(G.mode)[barNo() - 1].haste; };
 
-function clean() { run = null; swords = []; bats = []; quads = []; scars = []; move = null; }
+function clean() { run = null; bladeReset(); swords = []; bats = []; quads = []; scars = []; move = null; }
 function placeAll() {                                  // 兩個人回到橋上的起始位置
   Object.assign(player, { x: MX() - 120, vx: 0, h: 0, vh: 0, side: 1, jumps: 0, face: 1, ang: 0, spin: 0, inv: 0, hurt: 0, pose: null, abs: null, dive: 0, air: 0, wantJ: 0, wantF: 0 });
   Object.assign(G, { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, clip: null, rot: 0, hop: 0, busy: 0, blink: 0, dark: 0, moon: 0, noFloor: 0, goal: null, wing: 0, perchT: 0, roar: 0, idle: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {}; BB.v = null; Object.assign(BM, { x: 0, y: 0, vx: 0, vy: 0 });
 }
 function startGame(mode, from = 0) {
-  Object.assign(G, { mode, bars: MODES[mode].bars, no: from, tries: 0, hits: 0, time: 0, prac: null, show: 0, seen: {}, last: '', rage: 0 }); player.max = player.hp = MODES[mode].hp; foe.hp = foe.lag = 1 - from / G.bars.length; startBar();
+  Object.assign(G, { mode, bars: MODES[mode].bars, no: from, tries: 0, hits: 0, time: 0, prac: null, show: 0, seen: {}, last: '', rage: 0, storm: 0 }); player.max = player.hp = MODES[mode].hp; foe.hp = foe.lag = 1 - from / G.bars.length; startBar();
 }
-function startBar() { if (G.rage) { startRage(1); return; } clean(); placeAll(); player.hp = player.max; panel(null); tip(''); go('intro'); }                 // 從這條血的開頭開始（死掉重來也是這裡）
-function practice(bar, board) { Object.assign(G, { prac: { bar, board, n: 0 }, bars: [], no: 0, hits: 0, seen: { moon: 1, rush: 1, near: 1, cut: 1, shade: 1 }, rage: 0, burn: 1 }); player.max = player.hp = MODES[G.mode].hp; foe.hp = foe.lag = 1; startBar(); }
+function startBar() { if (G.rage) { startRage(1); return; } clean(); placeAll(); player.hp = player.max; if (G.bars.length) foe.hp = foe.lag = 1 - G.no / G.bars.length; panel(null); tip(''); go('intro'); }                 // 從這條血的開頭開始（死掉重來也是這裡）
+function practice(bar, board) { Object.assign(G, { prac: { bar, board, n: 0 }, bars: [], no: 0, hits: 0, seen: { moon: 1, rush: 1, near: 1, cut: 1, shade: 1, zone: 1, chase: 1, sword: 1, spear: 1 }, rage: 0, burn: 1 }); player.max = player.hp = MODES[G.mode].hp; foe.hp = foe.lag = 1; startBar(); }
 function watchFinale() { Object.assign(G, { prac: null, mode: 'hard', bars: MODES.hard.bars, no: MODES.hard.bars.length - 1, rage: 1, burn: 0, hits: 0, tries: 0, time: 0, show: 1 }); player.max = player.hp = MODES.hard.hp; foe.hp = foe.lag = 1 / G.bars.length; clean(); placeAll(); panel(null); player.abs = null; G.bx = G.by = 0; G.hpK = 0; G.hpMin = 0; foe.hp = 0; startMove(FINALE); go('cine'); }
 function nextBoard() {                                 // 從這條血的 5 個板子抽 1 個，不會連續兩次一樣
-  const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d.name !== G.last), d = G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name;
-  G.banner = { t: 0, a: G.prac ? raging() ? '練習　暴走' : `練習　第 ${barNo()} 條血` : G.rage ? '血條歸零' : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, paceNow()); go('fight');
+  const B = boardsOf(G.mode)[barNo() - 1], L = B.boards, pool = L.filter(d => d !== STORM && d.name !== G.last), d = G.rage && G.storm ? STORM : G.prac ? L[G.prac.board - 1] : pool[Math.floor(Math.random() * pool.length)]; G.last = d.name; bladeReset();
+  G.banner = { t: 0, a: G.prac ? raging() ? '練習　暴走' : `練習　第 ${barNo()} 條血` : G.rage ? '血條歸零' : `第 ${G.no + 1} 條血`, b: `${B.theme}・${d.name}` }; startBoard(d, d === STORM ? STORM.pace[G.mode] : paceNow()); G.last1 = 0; G.fallen = null; go('fight');
 }
 const onAttack = name => { if (TIPS[name] && !G.seen[name] && !raging()) { G.seen[name] = 1; tip(TIPS[name]); G.tipT = 2.8; } };
 
 function coach() {                                     // 練習的時候，畫面下方直接寫這一段要怎麼躲
   const L = run && run.def.steps.talk; if (!G.prac || !L) return; let k = -1; while (k + 1 < L.length && L[k + 1][0] <= run.t) k++; if (k !== run.said) { run.said = k; tip(k < 0 ? '' : `躲法：${L[k][1].join(' → ')}`); G.tipT = 0; }
 }
+function encore() {                                     // 補一段：沒劍就先給一把（換邊就撿得到），她再丟一次刀
+  const was = run, L = [[['彈刀', ['spear']]]]; if (!BL.held) L.unshift([['換邊', ['rush', { zone: 1 }], ['rush', { zone: 2 }], ['sword', { at: 'safe' }]]]);
+  startBoard({ name: was.def.name, steps: route({ ...was.def.steps.o, rest: .35 }, ...L) }, was.pace); run.turn = was.turn; tip(`還差 ${PARRY.need - BL.par} 次：手上有劍，刀飛過來就按攻擊`); G.tipT = 3;
+}
 function fightTick(dt) {
   coach();
-  const done = boardTick(dt); boardHits(); if (G.st !== 'fight') return; const all = G.rage ? MODES[G.mode].rage : 1, part = (all - Math.max(G.left, 1) + clamp(run.t / run.total, 0, 1)) / all; if (raging()) G.burn = Math.max(0, 1 - (G.rage ? part : run.t / run.total));
+  const done = boardTick(dt); boardHits(); if (G.st !== 'fight') return; const won = BL.par >= PARRY.need && !BL.back.length && BL.rest <= 0; const all = G.rage ? MODES[G.mode].rage + 1 : 1, part = ((G.rage ? all - 1 - G.left : 0) + clamp(run.def === STORM ? Math.max(0, player.x - AL()) / ROOM * (run.t > 5 ? 1 : 0) : run.t / run.total, 0, 1)) / all; if (raging()) G.burn = Math.min(G.burn, Math.max(0, 1 - (G.rage ? part : run.t / run.total)));
   if (done && G.rage && --G.left > 0) { run = null; nextBoard(); run.t = -.7; rageRoar(); return; }                                         // 暴走：打完一個板子馬上接下一個
-  if (done) { bossHome(); run = null;
+  if (done && G.rage && !G.storm) { G.storm = 1; run = null; nextBoard(); return; }                                                         // 全部打完：她使出最後一招（storm.js）
+  if (done && !won && (BL.back.length || BL.rest > 0 || !G.rage && !G.prac && BL.par < PARRY.need)) { if (!BL.back.length && BL.rest <= 0) encore(); return; }                         // 還沒彈中兩次：補一段，再給一次機會
+  if (done || won) { bossHome(); run = null; BL.field = [];
     if (G.prac) { const n = G.hits - G.prac.n; G.prac.n = G.hits; G.banner = { t: 0, a: '練習', b: n ? `這次被打中 ${n} 次，再來一次` : '全部躲過！再來一次' }; go('again'); } else { G.burn = 0; startQte(); } }
 }
 const QTE = .46;                                        // 躲完之後：蹲一下、拔刀、整個人彈出去，幾秒後撞到她
@@ -42,7 +48,7 @@ function startQte() {                                  // 不管人在哪裡（�
   const p = player, foot = standY() - p.h; p.abs = [p.x, p.side < 0 ? foot + 96 : foot]; G.q0 = p.abs.slice(); G.q1 = null; p.ang = 0; p.side = 1; p.h = p.air = p.spin = p.dive = p.vx = 0; p.wantJ = p.wantF = 0; p.face = 1; FOX.at = {}; tip(''); go('qte');
 }
 function qteTick(dt) {
-  const p = player, [x0, y0] = G.q0, tx = ex + G.bx - 150, ty = RY() - 175, w = .15; act(G.rage ? 'kneel' : 'bidle');
+  const p = player, [x0, y0] = G.q0, tx = ex + G.bx - 150, ty = RY() - 175, w = .15; act('kneel');
   if (G.t < w) {                                        // 落到橋上、壓低身體，刀上起火
     const q = clamp(G.t / w, 0, 1); p.abs = [x0, lerp(y0, RY(), q * q)]; poseTo(P.crouch, dt, 1.3); const [x, y] = centre(); if (Math.random() < dt * 90) add({ k: 'sp', x: x + rand(-26, 10), y: y + rand(-10, 40), vx: rand(-40, 40), vy: -rand(60, 200), g: -60, drag: .8, size: rand(.8, 1.8), life: rand(.25, .5) }); glow(x, y, .5 * q); G.q1 = [x0, RY()]; return; }
   at('go', w, () => { puff(p.abs[0], 22, 1); punch(-8, 3); flameArc({ x: p.abs[0] + 20, y: RY() - 40, w: 96, h: 60, life: .4, ax: [2.6, .3, .6, .4] }); sparks(p.abs[0], RY() - 30, 40, 520, Math.PI, .7); PB.qs -= 6; });
@@ -58,11 +64,11 @@ function gameTick(dt) {
   if (['menu', 'intro'].includes(st) && !G.clip && (G.nb = (G.nb == null ? 2.5 : G.nb) - dt) < 0) { G.nb = rand(4, 8); act('bored'); }
   if (st === 'intro' && G.t > .9) nextBoard();
   if (st === 'again' && G.t > 1.1) nextBoard();
-  if (st === 'fight') fightTick(dt);
+  if (st === 'fight') fightTick(dt); if (['fight', 'last', 'again', 'stun'].includes(st)) bladeTick(dt);
   if (st === 'qte') qteTick(dt);
   if (st === 'dive') {                                 // 從她頭上劈下去，把她從橋上打進湖裡
     const [x, y] = G.q1, bx = ex + G.bx - 34, q = clamp(G.t / .1, 0, 1); p.abs = [lerp(x, bx, q), lerp(y, RY(), q * q)]; poseTo(q < .6 ? P.over : P.strike, dt); act('guard'); G.goal = null; G.by += (-RH - G.by) * Math.min(1, dt * 20);
-    if (q >= 1) { const k = skillOf(G.no); G.hpK = 1 / G.bars.length / (k === FINALE ? .66 : HITS[k]); G.hpMin = isLast() ? 0 : 1 - (G.no + 1) / G.bars.length; go('fall'); flameArc({ x: bx + 20, y: RY() - 60, w: 112, h: 104, life: .55, ax: [-2.6, .95, .72, .55] }); steel(bx + 34, RY() - 60, 100, .7, 3); sparks(bx + 34, RY() - 60, 70, 640, .8, .8); chop(120, .1, 8, 14, 0); foe.hurt = 1; punch(9, 14); G.f0 = [G.bx, p.abs[0], p.abs[1]]; } }
+    if (q >= 1) { const k = skillOf(G.no); G.hpK = (G.rage ? 1 : 1 - PARRY.share) / G.bars.length / (k === FINALE ? .66 : HITS[k]); G.hpMin = isLast() ? 0 : 1 - (G.no + 1) / G.bars.length; go('fall'); flameArc({ x: bx + 20, y: RY() - 60, w: 112, h: 104, life: .55, ax: [-2.6, .95, .72, .55] }); steel(bx + 34, RY() - 60, 100, .7, 3); sparks(bx + 34, RY() - 60, 70, 640, .8, .8); chop(120, .1, 8, 14, 0); foe.hurt = 1; punch(9, 14); G.f0 = [G.bx, p.abs[0], p.abs[1]]; } }
   if (st === 'fall') {
     const q = clamp(G.t / .3, 0, 1); act('fly'); G.bx = lerp(G.f0[0], 0, q); G.by = -RH * (1 - q * q); p.abs = [lerp(G.f0[1], hx, q), lerp(G.f0[2], gy, q * q) - Math.sin(q * Math.PI) * 26]; G.rot = -1.9 * ss(0, 1, q); poseTo({ ...P[q < .8 ? 'ball' : 'crouch'], rot: q < .8 ? TAU * ss(0, .8, q) : TAU }, dt, 1.2, 'fall');
     if (q >= 1) { splash(ex, 60, 560, .4); splash(ex, 40, 460, -.8); water(ex, 130, 104, 1, 1); water(ex, 70, 120, .85, 0, { beh: 1 }); splash(hx, 20, 300, -.6); punch(0, 15); wave(ex, gy - 40, .012, 1.2); G.by = G.bx = G.rot = 0; p.abs = null; tip(''); startMove(skillOf(G.no)); go('cine'); } }

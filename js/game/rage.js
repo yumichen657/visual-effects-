@@ -5,9 +5,10 @@ const raging = () => !['end', 'win', 'menu', 'art'].includes(G.st) && (!!G.rage 
 const RG = { shots: [], eye: [], next: 0, pi: 0, pool: Array.from({ length: 5 }, mk) };             // 殘影（每張只畫一次，之後重複貼）、眼睛拖出的紅光
 const RAGE_IN = 2.75;                                   // 變身幾秒後開打
 
-function startRage(again) {                             // again：死掉後直接從這裡重來
+function startRage(again) {
+  if (!again) G.storm = 0;                             // again：死掉後直接從這裡重來
   clean(); if (again) { placeAll(); player.hp = player.max; panel(null); } else { player.hp = Math.min(player.max, player.hp + TUNE.heal + 1); player.pose = toPose(PB); splash(hx + meX, 30, 420, 0); }
-  Object.assign(G, { rage: 1, left: MODES[G.mode].rage, burn: 0, bx: MX() + 150 - ex, by: -RH - 150, bf: 1, bu: 1, goal: null, busy: 0, rot: 0, clip: null, blink: 0, back: again ? null : [hx + meX, gy] }); foe.hp = 0; foe.gone = 1; foe.vis = 0; tip(''); go('rage');
+  Object.assign(G, { rage: 1, left: G.storm ? 0 : MODES[G.mode].rage, burn: 0, bx: MX() + 150 - ex, by: -RH - 150, bf: 1, bu: 1, goal: null, busy: 0, rot: 0, clip: null, blink: 0, back: again ? null : [hx + meX, gy] }); foe.hp = 0; foe.gone = 1; foe.vis = 0; tip(''); go('rage');
 }
 function rageTick(dt) {
   const p = player, t = G.t, [x, y] = [MX() + 150, RY() - 150];
@@ -39,7 +40,7 @@ function roarTick(dt) {
 }
 // ---------- 暴走時身上一直有的東西 ----------
 function rageFx(dt) {
-  roarTick(dt);
+  roarTick(dt); fallenTick(dt);
   const on1 = raging() && G.st !== 'menu', [bx, by] = bossPos(), seen1 = on1 && foe.vis > .5 && !foe.gone && !move;
   for (const s of RG.shots) s.age += dt; RG.shots = RG.shots.filter(s => s.age < .26);
   if (!on1) { RG.eye.length = RG.shots.length = 0; return; }

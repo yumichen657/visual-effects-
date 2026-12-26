@@ -24,6 +24,6 @@ const TUNE = {
 // finale：最後一擊是不是進入「雙方開大」的動畫
 const MODES = {
   easy:   { name: '簡單', hp: 8, bars: [1, 2, 3, 4, 5], pace: [.76, .84], rage: 1, note: '5 條血，出招慢，先學怎麼躲' },
-  normal: { name: '普通', hp: 6, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], pace: [.92, 1], rage: 2, note: '10 條血，會繞背、丟分身' },
+  normal: { name: '普通', hp: 6, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], pace: [.92, 1], rage: 2, note: '10 條血，會用分身從兩邊夾擊' },
   hard:   { name: '困難', hp: 5, bars: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], pace: [1.1, 1.24], rage: 3, finale: true, deep: true, note: '15 條血，暴走後雙方開大' },
 };

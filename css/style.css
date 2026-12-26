@@ -42,6 +42,10 @@ symbol .floor{opacity:.5}
 #bF.up svg{transform:scaleY(-1)}/* 在地板底下：箭頭往上 */
 #pad button.on{background:#28495a;border-color:var(--ink);transform:scale(.95)}
 #bF{bottom:16px}#bJ{bottom:104px}
+#pad #bA{right:calc(var(--inR) + 88px);bottom:44px;opacity:.42}/* 手上沒劍的時候是暗的 */
+#pad #bA.lit{opacity:1;background:var(--el);border-color:var(--ink);color:#0b1a22}
+#pad #bA.lit.on{background:var(--ink)}
+#pad #bA.now{transform:scale(1.2);box-shadow:0 0 0 7px rgba(255,212,150,.4)}/* 現在按就會彈開 */
 #tip{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);margin:0;padding:4px 14px;border-radius:4px 14px;background:var(--deep);font-size:14px;white-space:nowrap;pointer-events:none}
 #tip.up{bottom:auto;top:14px}
 
