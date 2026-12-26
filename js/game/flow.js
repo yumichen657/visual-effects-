@@ -2,7 +2,7 @@
 // G.st 是現在在哪一步：menu 選單、intro 準備、fight 躲板子、orb 球亮了、pull 勾鎖、dive 撞下去、fall 掉到湖面、cine 演出、back 回到橋上、stun 她暈眩、end 結尾、win 贏了、dead 輸了
 const G = {
   st: 'menu', t: 0, ev: {}, paused: false, mode: 'normal', bars: [], no: 0, tries: 0, hits: 0, time: 0, prac: null, last: '', banner: null,
-  bx: 228, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, busy: 0, blink: 0, hpK: 1, hpMin: 0,      // 她的位置、面向、姿勢
+  bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, busy: 0, blink: 0, hpK: 1, hpMin: 0,      // 她的位置、面向、姿勢
   orb: 0, orbShow: 0, flecks: [], hook: null, seen: {}, tipT: 0, dark: 0, blood: 0, moon: 0, noFloor: 0,             // 小球、提示、天色
 };
 const FLY = ['pull', 'dive', 'fall', 'cine', 'back', 'dead', 'end', 'win'];                                        // 這些時候不能操作
@@ -13,7 +13,7 @@ const paceNow = () => { const M = MODES[G.mode], n = M.bars.length; return lerp(
 function clean() { run = null; swords = []; cels = []; bats = []; quads = []; scars = []; G.flecks = []; move = null; G.hook = null; }
 function placeAll() {                                  // 兩個人回到橋上的起始位置
   Object.assign(player, { x: MX() - 120, vx: 0, h: 0, vh: 0, side: 1, jumps: 0, face: 1, ang: 0, spin: 0, inv: 0, hurt: 0, pose: null, abs: null, dive: 0, air: 0, wantJ: 0, wantF: 0 });
-  Object.assign(G, { bx: 228, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, busy: 0, blink: 0, orb: 0, orbShow: 0, dark: 0, moon: 0, noFloor: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {};
+  Object.assign(G, { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', bsmear: 0, busy: 0, blink: 0, orb: 0, orbShow: 0, dark: 0, moon: 0, noFloor: 0, goal: null, wing: 0, perchT: 0 }); foe.gone = 0; foe.vis = 1; foe.ink = 0; FOX.at = {}; BOSS.at = {};
 }
 function startGame(mode, from = 0) {
   Object.assign(G, { mode, bars: MODES[mode].bars, no: from, tries: 0, hits: 0, time: 0, prac: null, show: 0, seen: {}, last: '' }); player.max = player.hp = MODES[mode].hp; foe.hp = foe.lag = 1 - from / G.bars.length; startBar();
@@ -47,7 +47,7 @@ function gameTick(dt) {
     const [x, y] = orbPos(); if (G.t < .07) G.hook.q = G.t / .07; else { G.hook.q = 1; const q = clamp((G.t - .07) / .15, 0, 1), e = q * q; p.abs = [lerp(G.hook.s[0], x, e), lerp(G.hook.s[1], y + 48, e)]; G.hook.from = [p.abs[0] + 12, p.abs[1] - 60]; p.pose = mixPose(p.pose, P.dash, Math.min(1, dt * 30)); sparks(p.abs[0], p.abs[1] - 48, 2, 200, Math.PI, .6);
       if (q >= 1) { go('dive'); G.hook = null; stop = .06 * HITSTOP; sparks(x, y, 80, 640, 0, 1.4); flameArc({ x, y, w: 70, h: 66, life: .45, ax: [-2.6, .9, .7, .45] }); for (let i = 0; i < 8; i++) add({ k: 'rock', x, y, vx: rand(-200, 260), vy: rand(-260, 60), g: 700, size: rand(1.5, 4), life: .8, rot: rand(0, 6), vr: rand(-9, 9) }); glow(x, y, 1.5); punch(10, 4); } } }
   if (st === 'dive') {                                 // 從球衝向她，把她從橋上打下去
-    const [x, y] = orbPos(), bx = ex + G.bx - 34, q = clamp(G.t / .1, 0, 1); p.abs = [lerp(x, bx, q), lerp(y + 48, RY(), q * q)]; p.pose = mixPose(p.pose, q < .6 ? P.over : P.strike, Math.min(1, dt * 40)); G.bpose = 'guard';
+    const [x, y] = orbPos(), bx = ex + G.bx - 34, q = clamp(G.t / .1, 0, 1); p.abs = [lerp(x, bx, q), lerp(y + 48, RY(), q * q)]; p.pose = mixPose(p.pose, q < .6 ? P.over : P.strike, Math.min(1, dt * 40)); G.bpose = 'guard'; G.goal = null; G.by += (-RH - G.by) * Math.min(1, dt * 20);
     if (q >= 1) { const k = skillOf(G.no); G.hpK = 1 / G.bars.length / (k === FINALE ? .66 : HITS[k]); G.hpMin = isLast() ? 0 : 1 - (G.no + 1) / G.bars.length; go('fall'); flameArc({ x: bx + 20, y: RY() - 60, w: 112, h: 104, life: .55, ax: [-2.6, .95, .72, .55] }); steel(bx + 34, RY() - 60, 100, .7, 3); sparks(bx + 34, RY() - 60, 70, 640, .8, .8); chop(120, .1, 8, 14, 0); foe.hurt = 1; punch(9, 14); G.f0 = [G.bx, p.abs[0], p.abs[1]]; } }
   if (st === 'fall') {
     const q = clamp(G.t / .3, 0, 1); G.bpose = 'fly'; G.bx = lerp(G.f0[0], 0, q); G.by = -RH * (1 - q * q); p.abs = [lerp(G.f0[1], hx, q), lerp(G.f0[2], gy, q * q) - Math.sin(q * Math.PI) * 26]; p.pose = mixPose(p.pose, q < .7 ? P.tuck : P.crouch, Math.min(1, dt * 24));
@@ -56,7 +56,7 @@ function gameTick(dt) {
     if (isLast() && isM(RIFT) && mt > 5.6) move = null;                                                           // 最後一下：她沒有再站起來
     if (!move) { foe.hp = Math.max(0, 1 - (G.no + 1) / G.bars.length); p.side = 1; p.ang = 0; p.face = 1; p.air = 0; p.h = 0; p.spin = 0; FOX.at = {}; p.pose = P.idle;
       if (isLast()) { p.abs = [hx + meX, gy]; p.pose = P.sheath; G.bx = bX; G.by = 0; G.bpose = 'kneel'; go('end'); } else { go('back'); splash(hx, 30, 420, 0); water(hx, 60, 60, .7, 0); } } }
-  if (st === 'back') { const q = clamp(G.t / .42, 0, 1), s = Math.sin(q * Math.PI) * 60; p.abs = [lerp(hx, MX() - 90, q), lerp(gy, RY(), q) - s]; p.pose = mixPose(p.pose, q < .6 ? P.leap : P.drop, Math.min(1, dt * 20)); G.bx = lerp(0, 228, q); G.by = -RH * q - s * .7; G.bpose = q < .8 ? 'fly' : 'kneel'; if (q >= 1) { p.x = p.abs[0]; p.abs = null; p.hp = Math.min(p.max, p.hp + TUNE.heal); G.orb = 0; go('stun'); tip(`她暈了 ${TUNE.stun} 秒，喘口氣`); } }
+  if (st === 'back') { const q = clamp(G.t / .42, 0, 1), s = Math.sin(q * Math.PI) * 60; p.abs = [lerp(hx, MX() - 90, q), lerp(gy, RY(), q) - s]; p.pose = mixPose(p.pose, q < .6 ? P.leap : P.drop, Math.min(1, dt * 20)); G.bx = lerp(0, SPOT.R, q); G.by = -RH * q - s * .7; G.bpose = q < .8 ? 'fly' : 'kneel'; if (q >= 1) { p.x = p.abs[0]; p.abs = null; p.hp = Math.min(p.max, p.hp + TUNE.heal); G.orb = 0; go('stun'); tip(`她暈了 ${TUNE.stun} 秒，喘口氣`); } }
   if (st === 'stun') { G.bpose = 'kneel'; if (G.t > TUNE.stun) { tip(''); G.no++; G.bpose = 'bidle'; nextBoard(); } }
   if (st === 'end') {                                  // 她化成蝙蝠飛走
     at('s', MODES[G.mode].finale ? 0 : .7, () => { if (!foe.gone) { scatter(60, 40, -200); sparks(ex + G.bx, gy - 60, 40, 420, -1.57, 1.2); } }); at('w', MODES[G.mode].finale ? .9 : 2, () => { if (!G.show) saveBest(); go('win'); panel(G.show ? 'menu' : 'win'); if (G.show) { G.show = 0; toMenu(); } }); }
@@ -70,9 +70,9 @@ const gameCam = () => { const m = MX(), z = TUNE.zoom; if (G.st === 'pull' || G.
 // ---------- 能量小球：一開始是燒黑的石頭，躲得越久裂得越亮 ----------
 const orbPos = () => [MX() + 135, RY() - 240 + 92 * G.orbShow + Math.sin(clock * 1.6) * 3], CR = Array.from({ length: 7 }, (_, i) => { const a = i * 2.39; return [[Math.cos(a) * 2, Math.sin(a) * 2], [Math.cos(a + .35) * 7, Math.sin(a + .35) * 7], [Math.cos(a + .1) * 13, Math.sin(a + .1) * 13]]; });
 const orbOn = () => ['intro', 'fight', 'orb', 'pull', 'dead', 'again'].includes(G.st) && !G.prac;
-function drawOrb() { if (!orbOn()) return; const [x, y] = orbPos(); c.save(); c.translate(x, y); c.scale(1.7, 1.7); c.rotate(Math.sin(clock * .7) * .2); const p = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * TAU, r = 13 + Math.sin(i * 5.1) * 1.4; return [Math.cos(a) * r, Math.sin(a) * r]; }); shape(p, '#2a1d1c'); shape(p.slice(5, 10), '#6d5650'); shape(p.slice(0, 4), '#160e10'); c.restore(); }
+function drawOrb() { if (!orbOn()) return; const [x, y] = orbPos(); c.save(); c.translate(x, y); c.scale(2.2, 2.2); c.rotate(Math.sin(clock * .7) * .2); const p = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * TAU, r = 13 + Math.sin(i * 5.1) * 1.4; return [Math.cos(a) * r, Math.sin(a) * r]; }); shape(p, '#2a1d1c'); shape(p.slice(5, 10), '#6d5650'); shape(p.slice(0, 4), '#160e10'); c.restore(); }
 function orbFx() {
-  if (!orbOn()) return; const [x, y] = orbPos(), k = G.orb / 7; c.save(); c.translate(x, y); c.scale(1.7, 1.7); c.rotate(Math.sin(clock * .7) * .2); CR.forEach((l, i) => { if (i < G.orb) { line(l, 2.2, css(el.main, .8)); line(l, .9, css(el.core, .9)); } }); c.restore();
+  if (!orbOn()) return; const [x, y] = orbPos(), k = G.orb / 7; c.save(); c.translate(x, y); c.scale(2.2, 2.2); c.rotate(Math.sin(clock * .7) * .2); CR.forEach((l, i) => { if (i < G.orb) { line(l, 2.2, css(el.main, .8)); line(l, .9, css(el.core, .9)); } }); c.restore();
   if (k > 0) { const g = c.createRadialGradient(x, y, 0, x, y, 33 + k * 37); g.addColorStop(0, css(el.main, .12 + k * k * .5)); g.addColorStop(1, css(el.main, 0)); c.fillStyle = g; c.fillRect(x - 72, y - 72, 144, 144); }
   for (const f of G.flecks) { const q = clamp(f.t / f.life, 0, 1), e = q * q, X = lerp(f.x, x, e) + Math.sin(q * Math.PI) * f.o, Y = lerp(f.y, y, e) - Math.sin(q * Math.PI) * 40, q2 = Math.max(0, q - .08), e2 = q2 * q2; line([[lerp(f.x, x, e2) + Math.sin(q2 * Math.PI) * f.o, lerp(f.y, y, e2) - Math.sin(q2 * Math.PI) * 40], [X, Y]], 1.5, css(el.core, .9)); }
   if (G.hook) { const [x0, y0] = G.hook.from, q = G.hook.q, X = lerp(x0, x, q), Y = lerp(y0, y, q), pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([lerp(x0, X, t), lerp(y0, Y, t) + Math.sin(t * 9 + clock * 50) * 5 * (1 - q) * t]); } line(pts, 3, css(el.main, .6)); line(pts, 1.1, css(el.core, 1)); }

@@ -1,11 +1,11 @@
 // ==================== 場景：夜空、湖、石板橋 ====================
-const RH = 150, TH = 26;                              // 地板離湖面多高；地板多厚
-const MX = () => vw / 2, AL = () => MX() - 360, AR = () => MX() + 230, RY = () => gy - RH;               // AL、AR：玩家能走到的左右邊界；RY：地板的高度
+const RH = 185, TH = 26, EL = 470, ER = 330, ROOM = EL + ER;                              // 地板離湖面多高；地板多厚；場地多寬
+const MX = () => vw / 2, AL = () => MX() - EL, AR = () => MX() + ER, RY = () => gy - RH;               // AL、AR：玩家能走到的左右邊界；RY：地板的高度
 // ---------- 地板：湖上的石板橋，完全不會動。上面和底下都可以走 ----------
-const STONES = (() => { let k = 11; const R = (a, b) => { k = (k * 16807) % 2147483647; return a + k / 2147483647 * (b - a); }, o = []; for (let x = -1150; x < 1150;) { const w = R(38, 92); o.push({ x, w, d: R(6, 10), b: R(-3, 3), v: Math.floor(R(0, 3)), n: [R(.1, .3), R(.35, .6), R(.7, .9)], ch: R(0, 1) < .45 ? R(4, 9) : 0, cr: R(0, 1) < .5 ? [R(.25, .75), R(-7, 7), R(-6, 6)] : null }); x += w; } return o; })();
+const STONES = (() => { let k = 11; const R = (a, b) => { k = (k * 16807) % 2147483647; return a + k / 2147483647 * (b - a); }, o = []; for (let x = -1450; x < 1450;) { const w = R(38, 92); o.push({ x, w, d: R(6, 10), b: R(-3, 3), v: Math.floor(R(0, 3)), n: [R(.1, .3), R(.35, .6), R(.7, .9)], ch: R(0, 1) < .45 ? R(4, 9) : 0, cr: R(0, 1) < .5 ? [R(.25, .75), R(-7, 7), R(-6, 6)] : null }); x += w; } return o; })();
 const TOPC = ['#8fa3ac', '#849aa4', '#9aacb2'], FRONTC = ['#40555f', '#3a4e59', '#465b64'];
 let scars = [];                                        // 紅線斬過地板留下的燙痕
-function drawPillars() { const y = RY() + TH - 4; for (let x = -1008; x <= 1008; x += 288) { const X = MX() - 40 + x; shape([[X - 24, y], [X + 24, y], [X + 17, y + 13], [X - 17, y + 13]], '#2b414c'); shape([[X - 13, y + 12], [X + 13, y + 12], [X + 15, gy + 3], [X - 15, gy + 3]], '#223742'); shape([[X - 13, y + 12], [X - 6, y + 12], [X - 7, gy + 3], [X - 15, gy + 3]], '#34505c'); } }
+function drawPillars() { const y = RY() + TH - 4; for (let x = -1440; x <= 1440; x += 288) { const X = MX() - 40 + x; shape([[X - 24, y], [X + 24, y], [X + 17, y + 13], [X - 17, y + 13]], '#2b414c'); shape([[X - 13, y + 12], [X + 13, y + 12], [X + 15, gy + 3], [X - 15, gy + 3]], '#223742'); shape([[X - 13, y + 12], [X - 6, y + 12], [X - 7, gy + 3], [X - 15, gy + 3]], '#34505c'); } }
 function drawFloor() {
   const Y = RY(), M = MX(); for (const q of STONES) { const x = M + q.x, x1 = x + q.w + .4, bt = Y + TH + q.b;
     shape([[x, Y + 3], [x1, Y + 3], [x1, bt - 2], [x + q.w * .7, bt], [x + q.w * .3, bt - 1], [x, bt - 2]], FRONTC[q.v]); shape([[x, bt - 8], [x1, bt - 7], [x1, bt - 2], [x + q.w * .7, bt], [x + q.w * .3, bt - 1], [x, bt - 2]], '#293d48');
@@ -13,6 +13,9 @@ function drawFloor() {
     if (q.ch) shape([[x1 - q.ch, Y - .4], [x1 + .4, Y - .4], [x1 + .4, Y + q.ch * .6]], '#4d626c'); line([[x1, Y + 1], [x1, bt - 2]], 1.1, '#1f313b');
     if (q.cr) { const X = x + q.w * q.cr[0]; line([[X, Y + 1], [X + q.cr[1], Y + 9], [X + q.cr[1] * .4 + q.cr[2], Y + 18]], .8, '#33474f'); } }
 }
+// 兩座石燈：標出能走到哪裡，走到燈前就過不去了
+function drawLamps() { for (const x of [AL() - 34, AR() + 34]) { const y = RY(); shape([[x - 13, y], [x + 13, y], [x + 9, y - 7], [x - 9, y - 7]], '#5f757f'); shape([[x - 5, y - 6], [x + 5, y - 6], [x + 5, y - 30], [x - 5, y - 30]], '#74898f'); shape([[x - 12, y - 29], [x + 12, y - 29], [x + 9, y - 34], [x - 9, y - 34]], '#8da1a8'); shape([[x - 8, y - 34], [x + 8, y - 34], [x + 8, y - 48], [x - 8, y - 48]], '#ffcf87'); shape([[x - 9, y - 34], [x - 6, y - 34], [x - 6, y - 48], [x - 9, y - 48]], '#5f757f'); shape([[x + 6, y - 34], [x + 9, y - 34], [x + 9, y - 48], [x + 6, y - 48]], '#5f757f'); shape([[x - 18, y - 47], [x + 18, y - 47], [x + 7, y - 58], [x - 7, y - 58]], '#8da1a8'); shape([[x - 3, y - 57], [x + 3, y - 57], [x, y - 65]], '#74898f'); } }
+function lampFx() { for (const x of [AL() - 34, AR() + 34]) { const y = RY() - 41, r = 58 + Math.sin(clock * 7 + x) * 3, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,190,110,.55)'); g.addColorStop(.3, 'rgba(255,150,70,.16)'); g.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); } }
 function scarTick(dt) { for (const q of scars) q.t += dt; scars = scars.filter(q => q.t < .9); }
 function scarFx() { for (const q of scars) { const f = 1 - q.t / .9, X = Math.cos(q.a) / Math.sin(q.a) * TH; line([[q.x, RY()], [q.x + X, RY() + TH]], 3.4 * f + .4, css((q.pal || BLOOD).main, .7 * f)); line([[q.x, RY()], [q.x + X, RY() + TH]], 1.2 * f + .2, css((q.pal || BLOOD).core, f)); } }
 function drawBg() {

@@ -11,7 +11,7 @@ function boardTick(dt) {                                // 回傳 true＝整個�
   while (run.i < run.steps.length && run.t >= run.steps[run.i][0]) { const [, name, o = {}] = run.steps[run.i++]; ATTACKS[name](o); if (typeof onAttack === 'function') onAttack(name); }
   for (const h of run.hz.slice()) { h.age += d; if (h.tick) h.tick(d, h.age); }
   run.hz = run.hz.filter(h => h.age < h.life);
-  if (run.i >= run.steps.length && !run.hz.some(h => h.shape)) { run.tail += d; if (run.tail > .35) return true; }
+  if (run.i >= run.steps.length && !run.hz.some(h => h.shape || h.wait)) { run.tail += d; if (run.tail > .35) return true; }
   return false;
 }
 // 兩條線段最近的距離

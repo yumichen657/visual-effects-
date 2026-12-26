@@ -8,11 +8,14 @@ const ctx = Object.assign(globalThis, { document: { getElementById: () => any, c
 const go = s => vm.runInThisContext(s), load = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 for (const f of ['config.js', 'engine/core.js', 'engine/rig.js', 'engine/effects.js', 'engine/scene.js', 'characters/fox/model.js', 'characters/fox/skills.js', 'characters/fox/control.js', 'bosses/common.js', 'bosses/crimson/model.js', 'bosses/crimson/attacks.js', 'bosses/crimson/boards.js', 'bosses/crimson/boards-hard.js', 'game/board.js']) load(f);
 go(`
-var G = { bx: 228, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0 };
+var G = { bx: SPOT.R, by: -RH, bf: 1, bu: 1, bpose: 'bidle', brate: 26, bsmear: 0, hpK: 1, st: 'fight', hits: 0 };
 vw = 844 / (390 / 330); vh = 330; gy = vh * .5 + 104; hx = vw / 2 - 98; ex = vw / 2 + 62;
 var playerDown = () => {}, seedN = 1; Math.random = () => { seedN = (seedN * 48271) % 2147483647; return seedN / 2147483647; };
-const DT = 1 / 60, keep = ['x', 'vx', 'h', 'vh', 'side', 'jumps', 'air', 'dive', 'ang', 'spin'], copy = p => { const o = {}; for (const k of keep) o[k] = p[k]; return o; };
-function hitBy(p, list, pad) { const k = bodyLine(p); for (const s of list) { const m = s[4] + BODY_R + pad; if (Math.min(s[0], s[2]) - m > p.x || Math.max(s[0], s[2]) + m < p.x) continue; if (segGap(s[0], s[1], s[2], s[3], k[0], k[1], k[2], k[3]) < m) return true; } return false; }
+const DT = 1 / 60, keep = ['x', 'vx', 'h', 'vh', 'side', 'jumps', 'air', 'dive', 'ang', 'spin'], copy = p => ({ x: p.x, vx: p.vx, h: p.h, vh: p.vh, side: p.side, jumps: p.jumps, air: p.air, dive: p.dive, ang: p.ang, spin: p.spin });
+// 人是一條直的線，所以可以算得很快：先用外框排除，真的靠近才細算
+function gapV(x, y0, y1, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay; if ((ax - x) * (bx - x) <= 0 && ax !== bx) { const y = ay + dy * (x - ax) / dx; if (y >= y0 && y <= y1) return 0; } const L = dx * dx + dy * dy || 1; let m = 1e9; for (let k = 0; k < 2; k++) { const y = k ? y1 : y0, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)), u1 = x - ax - dx * t, v = y - ay - dy * t, d = u1 * u1 + v * v; if (d < m) m = d; } for (let k = 0; k < 2; k++) { const px1 = k ? bx : ax, py = k ? by : ay, v = py < y0 ? y0 - py : py > y1 ? py - y1 : 0, u1 = px1 - x, d = u1 * u1 + v * v; if (d < m) m = d; } return Math.sqrt(m); }
+function reach(p, list) { const ry = p.side > 0 ? RYC : RYC + TH, sm = p.ang > .01 && p.ang < 3.13 || p.spin > 0 && p.spin < TAU, a = ry - p.side * (p.h + (sm ? 38 : 16)), b = ry - p.side * (p.h + (sm ? 58 : 74)), y0 = a < b ? a : b, y1 = a < b ? b : a; let best = 1e9; for (let i = 0; i < list.length; i++) { const s = list[i], m = s[4] + BODY_R + 9; if ((s[0] < s[2] ? s[0] : s[2]) - m > p.x || (s[0] > s[2] ? s[0] : s[2]) + m < p.x || (s[1] < s[3] ? s[1] : s[3]) - m > y1 || (s[1] > s[3] ? s[1] : s[3]) + m < y0) continue; const d = gapV(p.x, y0, y1, s[0], s[1], s[2], s[3]) - s[4] - BODY_R; if (d < best) best = d; } return best; }
+let RYC = RY(); const hitBy = (p, list, pad) => reach(p, list) < pad;
 function step(p, dt, a, first) { const d = stepBody(p, dt, a[0], first && a[1] === 1, first && a[1] === 2); if (d === 'jump2') p.spin = .001; if (d === 'land' || d === 'through' || d === 'up') p.spin = 0; if (p.spin) p.spin = Math.min(TAU, p.spin + dt * 17); return d; }
 const ACTS = []; for (const d of [0, -1, 1]) for (const b of [0, 1, 2]) ACTS.push([d, b]);
 function plan(o) {                                    // 往前想 o.look 秒，挑一條最安全的路
@@ -25,18 +28,18 @@ function plan(o) {                                    // 往前想 o.look 秒，
     for (const b of beam) for (const a of ACTS) {
       if (a[1] === 1 && b.p.jumps >= 2 || a[1] === 2 && b.p.dive) continue;
       const p = copy(b.p); let cost = b.cost + (a[1] ? .02 : 0) + (a[0] ? .004 : 0), inv = b.inv;
-      for (let k = 0; k < K && i + k < N; k++) { step(p, DT, a, k === 0); inv -= DT; const l = T[i + k]; if (l.length && inv <= 0) { if (hitBy(p, l, 0)) { cost += 100 - i * .1; inv = TUNE.safe; } else if (hitBy(p, l, o.pad)) cost += 1.5; } }
-      cost += Math.abs(p.x - AL() - 295) * .00004 * K; if (p.side < 0) cost += .002;
-      const key = (p.x / 13 | 0) + '|' + (p.h / 17 | 0) + '|' + p.side + p.jumps + p.dive + (p.vh > 0 ? 1 : 0) + (p.ang / 1.1 | 0) + (inv > 0 ? 1 : 0), q = next.get(key); if (!q || q.cost > cost) next.set(key, { p, cost, inv, first: b.first || a });
+      for (let k = 0; k < K && i + k < N; k++) { step(p, DT, a, k === 0); inv -= DT; const l = T[i + k]; if (l.length && inv <= 0) { const d = reach(p, l); if (d < 0) { cost += 100 - i * .1; inv = TUNE.safe; } else if (d < o.pad) cost += 1.5; } }
+      cost += Math.abs(p.x - AL() - ROOM / 2) * .00004 * K; if (p.side < 0) cost += .002;
+      const key = ((((((((p.x - AL()) / 14 | 0) * 40 + (p.h / 18 | 0)) * 2 + (p.side > 0 ? 1 : 0)) * 3 + p.jumps) * 2 + p.dive) * 2 + (p.vh > 0 ? 1 : 0)) * 4 + (p.ang / 1.1 | 0)) * 2 + (inv > 0 ? 1 : 0), q = next.get(key); if (!q || q.cost > cost) next.set(key, { p, cost, inv, first: b.first || a });
     }
     beam = [...next.values()].sort((a, b) => a.cost - b.cost).slice(0, o.width);
   }
   return beam[0].first;
 }
-const home = p => [Math.abs(p.x - AL() - 295) < 30 ? 0 : p.x < AL() + 295 ? 1 : -1, 0];
+const home = p => [Math.abs(p.x - AL() - ROOM / 2) < 30 ? 0 : p.x < AL() + ROOM / 2 ? 1 : -1, 0];
 function playBoard(def, pace, seed, o) {
   seedN = seed * 7919 + 13; for (let i = 0; i < 9; i++) Math.random();
-  Object.assign(player, { x: AL() + rand(40, 550), vx: 0, h: 0, vh: 0, side: Math.random() < .25 ? -1 : 1, jumps: 0, air: 0, dive: 0, ang: 0, spin: 0, inv: 0 }); if (player.side < 0) player.ang = Math.PI; Object.assign(G, { bx: 228, by: -RH, bf: 1, bu: 1, busy: 0, blink: 0 }); quads = []; parts = []; bats = []; scars = [];
+  Object.assign(player, { x: AL() + rand(40, ROOM - 40), vx: 0, h: 0, vh: 0, side: Math.random() < .25 ? -1 : 1, jumps: 0, air: 0, dive: 0, ang: 0, spin: 0, inv: 0 }); if (player.side < 0) player.ang = Math.PI; Object.assign(G, { goal: null, perchT: 0, bx: SPOT.R, by: -RH, bf: 1, bu: 1, busy: 0, blink: 0 }); quads = []; parts = []; bats = []; scars = [];
   startBoard(def, pace); let t = 0, act1 = [0, 0], press = 0, hits = [], q = []; clock = 0;
   for (let n = 0; n < 4200; n++) {
     t += DT; clock += DT;

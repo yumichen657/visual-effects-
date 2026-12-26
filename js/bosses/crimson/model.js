@@ -49,3 +49,8 @@ function drawBat(x, y, size, ph, tilt = 0) {        // 一隻蝙蝠：ph 是翅�
 }
 function drawBossFx() { for (const b of bats) drawBat(b.x, b.y, b.s * Math.min(1, b.age * 14) * Math.min(1, (b.life - b.age) * 9), b.age * 38 + b.ph, clamp((b.vx || 0) / 900, -.5, .5)); }
 const resetBossFx = () => { bats = []; };
+function drawWings(X, Y, k, z) {                       // 背後的血翼：蝠翼的骨頭和膜。k：張開多少；z：多大。飛在空中和結局都用這個
+  if (k < .03) return; const flap = Math.sin(clock * (z < 1 ? 7 : 3.4)) * (z < 1 ? .2 : .07), K1 = k * z;
+  for (const s of [1, -1]) { const tip1 = [[-1.36, 150], [-.86, 214], [-.36, 220], [.06, 176], [.42, 118]].map(([a, r], i) => { const q = a - flap * (3 - i) * .6 - (1 - k) * .7; return [X + s * Math.cos(q) * r * K1, Y + Math.sin(q) * r * K1]; }), elb = [X + s * 58 * K1, Y - (74 * k + flap * 60) * z], p = [[X, Y - 8 * z], elb, tip1[0]]; for (let i = 0; i < 4; i++) { const a = tip1[i], b = tip1[i + 1], mx = lerp((a[0] + b[0]) / 2, X, .3), my = lerp((a[1] + b[1]) / 2, Y, .3); for (let j = 1; j <= 5; j++) { const t = j / 5, u1 = 1 - t; p.push([u1 * u1 * a[0] + 2 * u1 * t * mx + t * t * b[0], u1 * u1 * a[1] + 2 * u1 * t * my + t * t * b[1]]); } } p.push([X, Y + 34 * z]);
+    c.globalAlpha = Math.min(1, k * 1.4) * .95; shape(p, '#1b0610'); c.globalAlpha = 1; const g = c.createRadialGradient(X, Y, 10 * z, X, Y, 210 * z); g.addColorStop(0, 'rgba(150,20,48,.65)'); g.addColorStop(1, 'rgba(60,4,20,.1)'); c.fillStyle = g; c.fill(); for (const t of tip1) line([elb, [lerp(elb[0], t[0], .5), lerp(elb[1], t[1], .5) - 5 * z], t], 2.2, '#4d1022'); line([[X, Y - 8 * z], elb, tip1[0]], 4, '#4d1022'); line(p.slice(1, -1), 1.6, 'rgba(255,92,128,.9)'); }
+}

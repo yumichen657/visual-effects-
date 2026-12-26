@@ -43,11 +43,7 @@ const FINALE = {
     once('by', 8.0, () => { foe.gone = 1; for (let i = 0; i < 34; i++) { const [x, y] = bodyPt(); bats.push({ x0: x, y0: y, x, y, s: rand(3, 9), ph: rand(0, 9), age: 0, life: rand(.8, 1.5), home: () => moonAt }); } splash(bx, 12, 180, 0); });
     once('cl', 8.35, () => { const [x, y] = J.fh; steel(x, y, 26, -.3, 2.4); sparks(x, y, 7, 150, -1.2, .8); });
   },
-  back() {                                             // 她背後的血翼：蝠翼的骨頭和膜
-    if (FIN.wing < .03) return; const [x, y] = bossPos(), k = FIN.wing, X = x + 4, Y = y - 92, flap = Math.sin(clock * 3.4) * .07;
-    for (const s of [1, -1]) { const tip1 = [[-1.36, 150], [-.86, 214], [-.36, 220], [.06, 176], [.42, 118]].map(([a, r], i) => { const q = a - flap * (3 - i) * .6 - (1 - k) * .7; return [X + s * Math.cos(q) * r * k, Y + Math.sin(q) * r * k]; }), elb = [X + s * 58 * k, Y - 74 * k - flap * 60], p = [[X, Y - 8], elb, tip1[0]]; for (let i = 0; i < 4; i++) { const a = tip1[i], b = tip1[i + 1], mx = lerp((a[0] + b[0]) / 2, X, .3), my = lerp((a[1] + b[1]) / 2, Y, .3); for (let j = 1; j <= 5; j++) { const t = j / 5, u1 = 1 - t; p.push([u1 * u1 * a[0] + 2 * u1 * t * mx + t * t * b[0], u1 * u1 * a[1] + 2 * u1 * t * my + t * t * b[1]]); } } p.push([X, Y + 34]);
-      c.globalAlpha = Math.min(1, k * 1.4) * .95; shape(p, '#1b0610'); c.globalAlpha = 1; const g = c.createRadialGradient(X, Y, 10, X, Y, 210); g.addColorStop(0, 'rgba(150,20,48,.65)'); g.addColorStop(1, 'rgba(60,4,20,.1)'); c.fillStyle = g; c.fill(); for (const t of tip1) line([elb, [lerp(elb[0], t[0], .5), lerp(elb[1], t[1], .5) - 5], t], 2.2, '#4d1022'); line([[X, Y - 8], elb, tip1[0]], 4, '#4d1022'); line(p.slice(1, -1), 1.4, 'rgba(255,92,128,.9)'); }
-  },
+  back() { const [x, y] = bossPos(); drawWings(x + 4, y - 92, FIN.wing, 1); },
   fx() {
     if (FIN.wing > .03) { const [x, y] = bossPos(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + clock * .5, r = (120 + 60 * Math.sin(i * 2.4)) * FIN.wing; dot(x + Math.cos(a) * r, y - 100 + Math.sin(a) * r * .7, 1.6, css(BLOOD.main, .7)); } }
     if (mt > 1.6 && mt < 4.7) hotBlade(ss(1.6, 1.9, mt));
