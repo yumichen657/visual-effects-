@@ -1,6 +1,6 @@
 // ==================== 傘舞者（紙傘）：開傘是盾，收傘是劍。每個動作都踩在拍子上 ====================
 HEROES.umbrella = {
-  id: 'umbrella', name: '傘舞者', wp: '紙傘', pal: PAL.petal, arc: 'petal', hp: 88, idle: 'umbrella_idle', guard: 'umbrella_guard', dodge: 'umbrella_dodge', hurt: 'umbrella_hurt', parry: 'umbrella_open1',
+  id: 'umbrella', name: '傘舞者', wp: '紙傘', pal: PAL.petal, arc: 'petal', hp: 94, idle: 'umbrella_idle', guard: 'umbrella_guard', dodge: 'umbrella_dodge', hurt: 'umbrella_hurt', parry: 'umbrella_open1',
   look: { sz: 1.03, th: .84, len: 62, scarf: [{ n: 11, seg: 8.5, w: 4.4, at: 'neck', wind: -110, g: 160 }, { n: 9, seg: 8.5, w: 4, at: 'hand', wind: -60, g: 260, col: '#ffd3e4' }],
     head(A, e) { edgePoly([[-13, 4], [-14, -6], [-6, -14], [6, -13], [11, -5], [4, -7], [-5, -5], [-8, 5]], '#4a2036', 1.2); edgePoly([[-17, -9], [-11, -15], [-6, -10], [-12, -5]], '#4a2036', 1); dot(-5, -13, 3.4, A.ch.pal.css); dot(-5, -13, 1.2, '#fff6c8'); },
     robe(A, j, LF, LB) { const h = j.hip, a = Math.sin(clock * 3) * 2, f = lerp(h[0], j.ff[0], .5), b = lerp(h[0], j.bf[0], .55); edgePoly([[h[0] - 7, h[1] - 5], [h[0] + 7, h[1] - 5], [f + 8, lerp(h[1], j.ff[1], .46) + a], [h[0] + 1, lerp(h[1], 0 + j.o[1], .4)], [b - 9, lerp(h[1], j.bf[1], .5) - a]], '#b5476f', 1.5); line([[h[0] - 7, h[1] - 6], [h[0] + 7, h[1] - 6]], 4, '#4a2036'); },
@@ -46,9 +46,9 @@ HEROES.umbrella.skills = {
       fx: '0 cam 1; .1 open 1; .16 aux spin 12; .3 petal h 0 -40 14 160; .5 petal h 0 -40 12 120; .6 aux spin 30; .74 petal h 20 0 16 200; .8 hit 1; .94 hit 1; .96 petal h 30 0 16 220; 1.08 hit 1; 1.1 petal h 0 0 16 220; 1.22 hit 1; 1.24 petal f 0 -120 20 200; 1.36 hit 1; 1.48 hit 1; 1.54 open 0; 1.6 slow .5 .1; 1.78 cut f 20 -110 380 1.35 6; 1.8 hit 3 0 -60; 1.8 petal f 0 -40 70 420; 1.8 ring f 0 0 240 .3 .8; 1.8 arc f 0 -20 150 50 0 -6 .8; 1.8 arc f 0 -60 120 40 -3 -9 .8; 1.8 wave f 0 0 .03; 1.8 pun 0 14; 2.46 open 1; 2.5 aux spin 4; 2.6 petal h 0 -160 30 60' },
   ],
   def: [
-    { n: '撐傘', c: 1, d: '一名隊友 13 護盾，解除不良狀態。', op: 'sh low 13; clean low',
+    { n: '撐傘', c: 1, d: '血最少的人 13 護盾，解除不良狀態。', op: 'sh low 13; clean low',
       keys: '0 idle; .16 coil 0; .3 kneelO 0; .5 kneelO 0; 1.1 kneelO 0', fx: '.28 open 1; .3 aux spin 14; .3 ring g 30 0 70 1; .3 petal g 40 0 20 220; .3 dust h 10 8; .44 dome h 82 .8' },
-    { n: '傘舞', c: 2, d: '邊轉邊擋：自己 14 護盾，閃過下一次攻擊。', op: 'sh self 14; dodge self',
+    { n: '傘舞', c: 2, d: '邊轉邊擋：自己 14 護盾，閃過敵人這次攻擊。', op: 'sh self 14; dodge self',
       keys: '0 idle; .14 curtsy 0; .28 twirl1 0 6 s=3.14; .44 twirl2 .04 10 s=6.28; .6 twirl1 0 6 s=9.42; .76 twirl2 -.04 10 s=12.56; .92 behind 0 0 s=12.56; 1.4 curtsy 0 0 s=12.56',
       fx: '.12 open 1; .14 aux spin 26; .28 arc h 0 -110 70 22 0 -6 .5; .44 arc h 0 -70 80 24 -3 -9 .5; .6 arc h 0 -30 90 26 0 -6 .5; .6 petal h 0 -60 26 220; .76 dome h 88 .8; .92 aux spin 4; .92 ring h 0 0 90' },
     { n: '花障', c: 3, d: '花瓣圍成牆：全隊 13 護盾，敵人虛弱 1 回合。', op: 'sh all 13; weak 1',
@@ -56,7 +56,7 @@ HEROES.umbrella.skills = {
       fx: '.1 cam 1.2; .14 open 1; .3 aux spin 30; .4 petal h -80 -40 20 200; .5 petal h 80 -40 20 200; .6 arc h 0 -40 150 40 0 -6 .8; .75 arc h 0 -80 150 40 -3 -9 .8; .9 arc h 0 -120 140 38 0 -6 .8; 1.04 ring h 0 0 220 .3 .7; 1.04 petal h 0 -40 50 340; 1.06 dome h 144 1; 1.04 squ 3; 1.3 aux spin 5' },
   ],
   sup: [
-    { n: '借傘', c: 1, d: '一名隊友回復 14，下一招 +20%。', op: 'heal low 14; atk ally 20',
+    { n: '借傘', c: 1, d: '血最少的人回復 14，下一個出招的隊友 +20%。', op: 'heal low 14; atk ally 20',
       keys: '0 idle; .16 twirl1 0 0; .36 offer 0; .7 offer .02; 1.2 offer .02; 1.5 idle 0', fx: '.1 cam 1.4 h -20 -80; .2 open 1; .24 aux spin 10; .36 petal h -50 -140 18 80; .46 heal 34; .7 petal h -50 -140 18 70; .8 heal 30; .6 ring h -40 0 80' },
     { n: '花雨', c: 2, d: '全隊回復 10、護盾 6。', op: 'heal all 10; sh all 6',
       keys: '0 idle; .14 curtsy 0; .28 twirl2 0 8 s=6.28; .44 float 0 30 s=6.28; .7 floatB 0 40 s=9.42; .96 float 0 30 s=12.56; 1.14 curtsy 0 0 s=12.56; 1.7 curtsy 0 0 s=12.56', dur: 2,

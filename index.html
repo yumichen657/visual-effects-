@@ -5,67 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>月湖決鬥</title>
-<meta name="description" content="在月湖的石橋上躲開緋翼劍姬的攻擊，撿起劍，把她的刀彈回去。簡單、普通、困難三種模式。">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Yuji+Boku&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<title>月湖決鬥：應對牌</title>
+<meta name="description" content="三個角色對一個敵人的卡牌戰鬥。看懂敵人的前搖，出對的應對牌；出錯會受到兩倍傷害。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@900&display=swap">
+<link rel="stylesheet" href="css/card.css">
 </head>
 <body>
-<!-- 按鍵的圖示 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="i-jump" viewBox="0 0 48 48"><path d="M24 33V9M13 20 24 9l11 11"/><path class="floor" d="M10 41h28"/></symbol>
-  <symbol id="i-flip" viewBox="0 0 48 48"><path class="floor" d="M4 22h15M37 22h7"/><path d="M28 42V13a9 9 0 0 0-9-7 9 9 0 0 0-9 7M18 32l10 10 10-10"/></symbol>
-  <symbol id="i-blade" viewBox="0 0 48 48"><path d="M40 7 18 29M12 25l11 11M17 31 8 40"/><path class="floor" d="M31 40a16 16 0 0 0 10-15"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 48 48"><path d="M17 12v24M31 12v24"/></symbol>
-  <symbol id="i-full" viewBox="0 0 48 48"><path d="M10 19v-9h9M29 10h9v9M38 29v9h-9M19 38h-9v-9"/></symbol>
-  <symbol id="i-exit" viewBox="0 0 48 48"><path d="M19 10v9h-9M38 19h-9v-9M29 38v-9h9M10 29h9v9"/></symbol>
+  <symbol id="atk" viewBox="0 0 24 24"><path d="M20 3 9 14l1.5 1.5L21.5 5zM7 13l4 4-1.5 1.5-4-4zM6.5 16.5 3 20l1 1 3.5-3.5z"/></symbol>
+  <symbol id="def" viewBox="0 0 24 24"><path d="M12 2.5 20 5v7c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12V5z"/></symbol>
+  <symbol id="sup" viewBox="0 0 24 24"><path d="M12 3a1.5 1.5 0 0 1 1.5 1.7C16.5 5.5 18 8 18 11v4l2 3H4l2-3v-4c0-3 1.5-5.5 4.5-6.3A1.5 1.5 0 0 1 12 3zM9.5 19.5h5a2.5 2.5 0 0 1-5 0z"/></symbol>
 </defs></svg>
 <div id="app">
-  <div id="stage"><canvas id="gl" role="img" aria-label="狐耳劍士在湖上的石橋和緋翼劍姬對戰"></canvas><canvas id="ui" aria-hidden="true"></canvas><p id="msg" hidden>這個瀏覽器不支援 WebGL2，無法顯示特效。請更新瀏覽器再試一次。</p></div>
-  <p id="tip" hidden></p>
-  <div id="pad" hidden>
-    <div id="move" role="group" aria-label="左右移動：按住左右滑"><i class="al"></i><i class="ar"></i><b id="knob"></b></div>
-    <button type="button" id="bJ" aria-label="跳"><svg><use href="#i-jump"/></svg></button><button type="button" id="bA" aria-label="攻擊"><svg><use href="#i-blade"/></svg></button><button type="button" id="bF" aria-label="下翻"><svg><use href="#i-flip"/></svg></button>
-  </div>
-  <div id="top"><button type="button" id="pause" aria-label="暫停" hidden><svg><use href="#i-pause"/></svg></button><button type="button" id="full" aria-label="全螢幕" hidden><svg><use href="#i-full"/></svg></button></div>
+  <div id="stage"><canvas id="gl" role="img" aria-label="三名角色在湖上的石板和敵人對戰"></canvas><canvas id="ui" aria-hidden="true"></canvas><p id="msg" hidden>這個瀏覽器不支援 WebGL2，無法顯示畫面。請更新瀏覽器再試一次。</p></div>
 
-  <!-- 立繪鑒賞 -->
-  <div id="art" hidden>
-    <button type="button" id="aBack">返回</button>
-    <div id="aTitle"><h1 id="aName"></h1><p id="aRole"></p></div>
-    <div id="aWho"></div>
-    <div id="aView"><button type="button" id="v-full">全身</button><button type="button" id="v-half">半身</button><button type="button" id="v-face">特寫</button><button type="button" id="aStill">靜止</button></div>
+  <!-- 戰鬥中的介面 -->
+  <div id="hud" hidden>
+    <div id="foeBox"><div class="ln"><b id="foeN"></b><span id="foeS"></span></div><div class="bar"><i class="lag"></i><i class="now"></i></div><div class="ln sub"><span id="foePoise"></span><span id="foeHp"></span></div></div>
+    <div id="intent" hidden></div>
+    <div id="team"></div>
+    <div id="dock"><div id="hint" aria-live="polite"></div><div id="tray"></div></div>
+    <div id="act"><div id="qi"></div><button type="button" id="resp"></button><button type="button" id="go"></button></div>
+    <button type="button" id="pauseB" aria-label="暫停">暫停</button>
   </div>
+  <div id="cap" hidden></div><div id="out" hidden></div><div id="ban" hidden role="status"></div><p id="skipT" hidden>點一下快轉</p>
+  <div id="ghost" hidden></div>
 
-  <div id="panel" hidden>
-    <div id="menu" hidden>
-      <div class="cols">
-        <h1>月湖決鬥</h1>
-        <div id="modes">
-          <button type="button" id="m-easy"><b>簡單</b><small></small></button>
-          <button type="button" id="m-normal"><b>普通</b><small></small></button>
-          <button type="button" id="m-hard"><b>困難</b><small></small></button>
-        </div>
-        <div>
-          <dl id="how"><dt>左右</dt><dd>按住左下角左右滑，地板底下也能走</dd><dt><svg><use href="#i-jump"/></svg>跳</dt><dd>按兩次是兩段跳；在底下按只會翻上來</dd><dt><svg><use href="#i-flip"/></svg>下翻</dt><dd>翻到地板底下，可以一直待著</dd><dt><svg><use href="#i-blade"/></svg>攻擊</dt><dd>撿到劍才能用：她丟刀過來時按下去彈開。彈中兩次就會自動放技能</dd></dl>
-          <div class="two"><button type="button" class="plain" id="toPrac">練習單一板子</button><button type="button" class="plain" id="toArt">立繪鑒賞</button></div>
-        </div>
-      </div>
-    </div>
-    <div id="talk" hidden>
-      <h1 id="tT"></h1><p id="tB"></p><button type="button" class="main" id="go"></button>
-      <div class="row"><button type="button" class="plain" id="sel">選別的板子</button><button type="button" class="plain" id="home">回選單</button></div>
-    </div>
-    <div id="prac" hidden>
-      <h2>第幾條血：<span id="pTheme"></span></h2><div class="pick" id="pBar"></div>
-      <h2>哪一個板子</h2><div class="pick" id="pBoard"></div>
-      <h2>速度</h2><div class="pick" id="pMode"></div>
-      <div class="row"><button type="button" class="main" id="pGo">開始練習</button><button type="button" class="plain" id="pEnd">看結局動畫</button><button type="button" class="plain" id="pBack">返回</button></div>
-    </div>
-  </div>
+  <!-- 選單 -->
+  <div id="panel" hidden></div>
 </div>
 
-<!-- 載入順序：設定 → 引擎 → 主角 → Boss → 遊戲流程 → 主迴圈 -->
+<!-- 載入順序：設定 → 引擎（和《月湖決鬥》共用） → 兩個有立繪的角色 → 卡牌版 -->
 <script src="js/config.js"></script>
 <script src="js/engine/shaders.js"></script>
 <script src="js/engine/core.js"></script>
@@ -76,24 +46,31 @@
 <script src="js/engine/render.js"></script>
 <script src="js/characters/fox/model.js"></script>
 <script src="js/characters/fox/skills.js"></script>
-<script src="js/characters/fox/control.js"></script>
 <script src="js/bosses/common.js"></script>
 <script src="js/bosses/crimson/model.js"></script>
 <script src="js/bosses/crimson/moves.js"></script>
-<script src="js/bosses/crimson/body.js"></script>
-<script src="js/bosses/crimson/attacks.js"></script>
-<script src="js/bosses/crimson/storm.js"></script>
-<script src="js/bosses/crimson/boards.js"></script>
-<script src="js/bosses/crimson/boards-hard.js"></script>
-<script src="js/bosses/crimson/boards-rage.js"></script>
-<script src="js/game/board.js"></script>
-<script src="js/game/blade.js"></script>
-<script src="js/game/flow.js"></script>
-<script src="js/game/rage.js"></script>
-<script src="js/game/hud.js"></script>
-<script src="js/game/finale.js"></script>
-<script src="js/game/input.js"></script>
-<script src="js/game/gallery.js"></script>
-<script src="js/main.js"></script>
+<script src="js/card/setup.js"></script>
+<script src="js/card/stick.js"></script>
+<script src="js/card/verbs.js"></script>
+<script src="js/card/stage.js"></script>
+<script src="js/card/foeact.js"></script>
+<script src="js/card/heroes/fox.js"></script>
+<script src="js/card/heroes/spear.js"></script>
+<script src="js/card/heroes/dual.js"></script>
+<script src="js/card/heroes/fist.js"></script>
+<script src="js/card/heroes/hammer.js"></script>
+<script src="js/card/heroes/bow.js"></script>
+<script src="js/card/heroes/mage.js"></script>
+<script src="js/card/heroes/chain.js"></script>
+<script src="js/card/heroes/umbrella.js"></script>
+<script src="js/card/foes/crimson.js"></script>
+<script src="js/card/foes/brute.js"></script>
+<script src="js/card/foes/puppet.js"></script>
+<script src="js/card/rules.js"></script>
+<script src="js/card/board.js"></script>
+<script src="js/card/sound.js"></script>
+<script src="js/card/view.js"></script>
+<script src="js/card/ui.js"></script>
+<script src="js/card/main.js"></script>
 </body>
 </html>

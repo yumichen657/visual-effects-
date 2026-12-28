@@ -1,9 +1,9 @@
 // ==================== 絲偶（火柴人）：身體像被線吊著，動作不照重力走 ====================
 FOES.puppet = {
-  id: 'puppet', foe: 1, name: '絲偶', pal: PAL.silk, arc: 'cut', hp: 380, idle: 'puppet_idle', reel: 'puppet_reel', guard: 'puppet_guard', hurt: 'puppet_hurt', dodge: 'puppet_guard',
+  id: 'puppet', foe: 1, name: '絲偶', pal: PAL.silk, arc: 'cut', hp: 570, idle: 'puppet_idle', reel: 'puppet_reel', guard: 'puppet_guard', hurt: 'puppet_hurt', dodge: 'puppet_guard',
   hint: '前搖看起來都不像要攻擊。越安靜的動作越危險。',
   look: { sz: 1.34, th: .74, len: 34, hr: .94, scarf: [{ n: 10, seg: 9, w: 3, at: 'neck', wind: -40, g: 120, col: '#6b4a8c' }, { n: 8, seg: 9, w: 2.6, at: 'hip', wind: -30, g: 160, col: '#4a2f66' }],
-    back(A, j) { c.save(); c.globalAlpha = .55; for (const p of [j.fh, j.bh, j.head]) line([p, [p[0] * .6 + j.o[0] * .4, p[1] - 260]], .8, '#d9c6f2'); c.restore(); if (A.arms) A.ch.armsBack(A, j, A.arms, clock); },
+    back(A, j) { c.save(); c.globalAlpha = .55; const ux = -Math.sin(j.rot || 0) * 260, uy = -Math.cos(j.rot || 0) * 260; for (const p of Math.abs(j.rot || 0) > 1 ? [j.ff, j.bf, j.hip] : [j.fh, j.bh, j.head]) line([p, [lerp(p[0], j.o[0], .3) + ux, p[1] + uy]], .8, '#d9c6f2'); c.restore(); if (A.arms) A.ch.armsBack(A, j, A.arms, clock); },
     head(A) { edgePoly([[-9, -8], [9, -9], [11, 2], [4, 12], [-6, 10], [-10, 2]], '#efe6f6', 1.2); dot(4, -1, 3.4, '#1a0f26'); dot(4.6, -1.4, 1.3, A.ch.pal.css); line([[-4, 5], [6, 4.5]], 1.1, '#1a0f26'); for (let i = 0; i < 4; i++) line([[-3 + i * 2.6, 3.4], [-3 + i * 2.6, 6]], .7, '#1a0f26'); line([[-8, -5], [-2, -2]], 1, '#8a6aa8'); },
     weapon(A) { for (const a of [-.24, 0, .24]) { c.save(); c.rotate(a); shape([[2, -1.7], [33, 0], [2, 1.7]], '#0b1c26'); shape([[3, -1], [31, 0], [3, 1]], '#e8def4'); c.restore(); } },
     weaponB(A, j) { const s = j.sh, a = Math.atan2(j.bh[1] - s[1], j.bh[0] - s[0]); c.save(); c.translate(...j.bh); c.rotate(a); c.scale(.85, .85); this.weapon(A); c.restore(); } },

@@ -1,6 +1,6 @@
 // ==================== 斧鬼（火柴人）：巨大、沉重。每一招都先把重量藏起來 ====================
 FOES.brute = {
-  id: 'brute', foe: 1, name: '斧鬼', pal: PAL.rust, arc: 'wind', hp: 420, idle: 'brute_idle', reel: 'brute_reel', guard: 'brute_guard', hurt: 'brute_hurt', dodge: 'brute_guard',
+  id: 'brute', foe: 1, name: '斧鬼', pal: PAL.rust, arc: 'wind', hp: 620, idle: 'brute_idle', reel: 'brute_reel', guard: 'brute_guard', hurt: 'brute_hurt', dodge: 'brute_guard',
   hint: '動作大，看得很清楚。難的是斧頭常常藏在身後。',
   look: { sz: 1.42, th: 1.5, len: 74, grip: 24, hr: 1.08, scarf: [{ n: 7, seg: 9, w: 8, at: 'hip', wind: -40, g: 480, col: '#5a2a14' }],
     head(A, e) { edgePoly([[-9, -7], [-16, -15], [-15, -25], [-8, -16], [-2, -11]], '#d8c8b0', 1.2); edgePoly([[4, -10], [11, -16], [18, -25], [19, -14], [10, -5]], '#d8c8b0', 1.2); edgePoly([[-3, -6], [12, -5], [11, 7], [3, 11], [-3, 7]], '#a83018', 1.2); shape([[2, -2], [6, -.5], [2, 1]], '#ffe9a8'); shape([[8, -1.5], [11, -2.5], [11, 0]], '#ffe9a8'); shape([[2, 5], [4, 9], [6, 5.5], [8, 9], [10, 5]], '#f4ead0'); },

@@ -51,7 +51,7 @@ HEROES.bow.skills = {
     { n: '光籬', c: 2, d: '箭射在腳前長成籬笆：全隊 11 護盾。', op: 'sh all 11',
       keys: '0 idle; .12 nock 0; .24 down 0; .34 down 0; .38 downL 0; .5 down 0; .54 downL 0; .66 down 0; .7 downL 0; .9 raise 0; 1.4 raise 0; 1.7 idle 0',
       fx: '.22 draw 1; .37 draw 0; .37 cut h 60 -30 90 1.1 3; .38 ice h 70 70; .48 draw 1; .53 draw 0; .53 cut h 90 -34 100 1 3; .54 ice h 100 86; .64 draw 1; .69 draw 0; .69 cut h 44 -24 80 1.2 3; .7 ice h 44 60; .92 ring h 60 0 200 .3 .6; .94 dome h 140 1; 1 spk h 70 -40 30 300 -1.5' },
-    { n: '盯梢', c: 3, d: '架好弓等著：敵人虛弱 2 回合，自己反擊 18 並嘲諷。', op: 'weak 2; thorn 18; taunt',
+    { n: '盯梢', c: 3, d: '先射一箭 6 傷害，再架弓等著：虛弱 2 回合，嘲諷，反擊 18。', op: 'dmg 6; weak 2; thorn 18; taunt',
       keys: '0 idle -.3; .2 low -.36; .4 drawL -.4; .7 drawL -.41; .74 looseL -.42; .84 nock -.4; 1 drawL -.4; 1.7 drawL -.4', dur: 2,
       fx: '0 cam 1.1; .2 dust h 0 8; .36 draw 1; .5 cut f 0 -70 40 0 2; .52 cut f 0 -70 40 1.57 2; .73 draw 0; .73 shot arrow .1 1 0 40; .84 rock f 10 30; .9 draw .5; 1 draw 1; 1.06 ring f 0 -70 60 1 .6; 1.2 ring f 0 -70 44 1 .6; 1.34 ring f 0 -70 30 1 .6; 1.2 spk w 0 0 12 100 3.14' },
   ],

@@ -40,7 +40,7 @@ HEROES.mage.skills = {
       fx: '0 cam 1; .4 rune h 0 90 2.2; .5 arc h 0 -60 90 40 0 -6 .7; .6 dark .24; .7 rune f 0 130 1.6; .9 petal f 0 -120 26 160; 1.1 ice f -60 90 -.25; 1.16 ice f 60 90 .25; 1.2 hit 1; 1.24 ice f -30 130 -.12; 1.3 ice f 30 134 .12; 1.34 hit 1; 1.36 ice f 0 170; 1.4 dark .4; 1.9 spk b 0 0 14 160 -1; 2 dark 0; 2 hit 3; 2.01 petal f 0 -80 60 460; 2.01 petal f 0 -40 50 380; 2.01 ring f 0 -70 200 1 .6; 2.01 ring f 0 0 260 .3 .8; 2.01 wave f 0 -70 .045; 2.01 cut f 0 -80 360 .5 6; 2.01 cut f 0 -80 300 -.8 5; 2.01 quake 9' },
   ],
   def: [
-    { n: '霜甲', c: 1, d: '一名隊友獲得 15 護盾。', op: 'sh low 15',
+    { n: '霜甲', c: 1, d: '血最少的人獲得 15 護盾。', op: 'sh low 15',
       keys: '0 idle 0 6; .2 hug 0 4; .5 hug 0 4; .62 burst 0 16; .9 raise 0 12; 1.3 idle 0 6',
       fx: '.1 cam 1.5; .2 arc h 0 -60 50 24 0 -6 .5; .4 arc h 0 -60 46 22 -3 -9 .5; .62 ring h 0 -60 90 1; .62 petal h 0 -60 20 240; .66 dome h 80 .8; .7 ice h -50 30 -.3; .7 ice h 50 30 .3' },
     { n: '冰牆', c: 2, d: '全隊 12 護盾，敵人虛弱 1 回合。', op: 'sh all 12; weak 1',
@@ -57,7 +57,7 @@ HEROES.mage.skills = {
     { n: '融雪', c: 2, d: '全隊回復 14，解除不良狀態。', op: 'heal all 14; clean all',
       keys: '0 idle 0 6; .2 coil 0 4; .4 raise 0 24; .6 star 0 34; 1 star 0 38; 1.2 cast 0 20; 1.4 castF 0 12; 1.8 idle 0 6', dur: 2.1,
       fx: '.3 spk w 0 0 16 160 1.5; .56 ring h 0 -110 130 .4 .7; .6 petal h -60 -170 20 80; .6 petal h 60 -170 20 80; .8 heal 50; 1 petal h 0 -180 24 90; 1 heal 50; 1.2 heal 40; 1.2 wat h 0 220 40 .9' },
-    { n: '星圖', c: 3, d: '在空中畫星座：抽 3 張牌，全隊下一招 +20%。', op: 'draw 3; atk all 20',
+    { n: '星圖', c: 3, d: '在空中畫星座：抽 3 張牌，每個人下一招 +20%。', op: 'draw 3; atk all 20',
       keys: '0 idle 0 6; .16 point 0 14; .34 raise 0 24; .5 cast 0 26 s=3.14; .66 star 0 34 s=6.28; .84 point 0 30 s=6.28; 1 raise 0 36 s=6.28; 1.2 star 0 42 s=6.28; 1.8 star 0 44 s=6.28; 2.1 idle 0 6 s=6.28', dur: 2.4,
       fx: '.1 cam 1.2 h 0 -110; .2 dark .3; .2 ring b 0 0 26 1; .36 ring w 0 0 26 1; .5 ring w 0 0 26 1; .66 ring b 0 0 26 1; .84 ring b 0 0 26 1; 1 ring w 0 0 30 1; .4 cut h 20 -150 130 .3 2; .7 cut h -20 -170 120 -.6 2; .9 cut h 0 -140 150 .1 2; 1.2 rune h 0 120 1; 1.2 arc h 0 -120 120 50 0 -6 .8; 1.24 petal h 0 -140 34 200; 1.3 buff 40; 1.6 dark 0' },
   ],

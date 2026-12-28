@@ -34,7 +34,7 @@ poses('fist_', {
 });
 HEROES.fist.skills = {
   atk: [
-    { n: '寸勁', c: 1, d: '貼住，停一下，然後發力。14 傷害，架勢 +1。', op: 'dmg 14; poise 1',
+    { n: '寸勁', c: 1, d: '貼住，停一下，然後發力。10 傷害，架勢 +1。', op: 'dmg 10; poise 1',
       keys: '0 idle .2; .14 taiA .3; .3 palm .5; .46 palm .54; .74 palm .55; .8 strike .6; .98 strikeF .62; 1.4 strikeF .6',
       fx: '0 cam 1.4; .46 ring w 0 0 22 1; .6 spk w 0 0 6 80 -1.5; .78 snap 1.24 f -20 -80; .79 dust h -20 20; .79 rock h -36 26 -.4; .8 hit 3; .8 ring w 0 0 120 1 .5; .8 ring w 0 0 70 1 .35; .8 wave w 0 0 .03; .8 pun 16 0' },
     { n: '連環腿', c: 2, d: '低、中、高三腿，再一記迴旋。共 26 傷害。', op: 'dmg 5*3 11',
@@ -51,7 +51,7 @@ HEROES.fist.skills = {
     { n: '鐵山靠', c: 2, d: '用背撞進去：12 傷害，自己 14 護盾。', op: 'dmg 12; sh self 14',
       keys: '0 idle .1; .14 coil .04; .3 horse .08 0 s=3.14; .44 lean .2 0 s=3.14; .52 lean .62 0 s=3.14; .64 horse .64 0 s=3.14; .9 horse .62 0 s=3.14; 1.2 idle .56 0 s=6.28',
       fx: '0 cam 1.3; .3 dust h 0 10; .46 dust h -10 20; .52 hit 3 -4 -66; .52 ring h 30 -56 100 1; .52 pun 14 2; .53 rock h -30 40 -.5; .6 dome h 80 .8' },
-    { n: '不動', c: 3, d: '坐下。全隊 14 護盾，自己受傷減半 1 回合。', op: 'sh all 14; tough self',
+    { n: '不動', c: 3, d: '坐下。全隊 14 護盾，自己這回合受傷減半。', op: 'sh all 14; tough self',
       keys: '0 idle; .16 horseU 0; .3 horse 0; .46 slam 0; .6 sit 0; .8 sit 0; 1.4 sit 0 0; 2 sit 0 0', dur: 2.3,
       fx: '.46 dust h 0 16; .6 squ 3; .62 ring h 0 0 90; .74 rune h 0 110 1.4; .8 rock h -90 60 -.16; .86 rock h 90 60 .16; .92 rock h -120 84 -.2; .98 rock h 120 84 .2; 1 dome h 140 1.1; 1 wave h 0 -30 .018; 1.1 heal 20' },
   ],
@@ -59,10 +59,10 @@ HEROES.fist.skills = {
     { n: '運氣', c: 1, d: '氣 +2。', op: 'qi 2',
       keys: '0 idle; .24 taiA 0; .5 taiB .04; .76 taiC 0; 1.02 taiA -.02; 1.26 palm .04; 1.6 palm .05',
       fx: '.1 cam 1.6; .2 arc h 6 -60 52 44 -2 2 .6; .5 arc h 0 -56 58 50 1 -3.4 .7; .8 arc h 0 -60 62 50 -3 1.6 .7; .3 heal 14; .7 heal 18; 1.26 ring w 0 0 60 1; 1.26 spk w 0 0 24 220 0 .5; 1.26 dust h 0 8' },
-    { n: '點穴', c: 2, d: '一名隊友回復 26，並解除不良狀態。', op: 'heal low 26; clean low',
+    { n: '點穴', c: 2, d: '血最少的人回復 26，並解除不良狀態。', op: 'heal low 26; clean low',
       keys: '0 idle; .12 taiA 0; .22 strike .04; .3 taiB .02; .38 jab2 .04; .46 taiA .02; .54 strike .06; .62 jab2 .06; .72 upper .06; .9 taiC 0; 1.2 palm 0; 1.5 palm 0',
       fx: '.1 cam 1.5; .22 ring w 0 0 24 1; .22 spk w 0 0 8 160 0; .38 ring b 0 0 24 1; .38 spk b 0 0 8 160 0; .54 ring w 0 0 28 1; .54 spk w 0 0 8 160 0; .62 ring b 0 0 28 1; .72 ring w 0 0 34 1; .72 spk w 0 0 16 220 -1.5; 1 heal 50; 1.2 heal 40; 1.2 rune h 0 60 .7' },
-    { n: '擂鼓', c: 3, d: '捶地成鼓：全隊下一招傷害 +50%。', op: 'atk all 50',
+    { n: '擂鼓', c: 3, d: '捶地成鼓：每個人下一招傷害 +50%。', op: 'atk all 50',
       keys: '0 idle; .14 high 0 10; .26 slam 0; .36 horseU 0; .46 slam 0; .56 high 0 14; .68 slam 0; .76 horseU 0; .84 slam 0; .92 horseU 0; 1 slam 0; 1.2 high 0 60; 1.38 slam 0; 1.6 horseU 0; 2.1 horseU 0', dur: 2.4,
       fx: '.26 ring h 20 0 90; .26 pun 0 5; .26 dust h 20 8; .46 ring h 20 0 90; .46 pun 0 5; .46 dust h 20 8; .68 ring h 20 0 130; .68 pun 0 7; .68 dust h 20 12; .84 ring h 20 0 90; .84 pun 0 4; 1 ring h 20 0 90; 1 pun 0 4; 1.38 ring h 0 0 280 .3 .8; 1.38 wave h 0 0 .03; 1.38 rock h -60 60 -.3; 1.38 rock h 70 60 .3; 1.38 pun 0 14; 1.38 dust h 0 40; 1.5 buff 50; 1.6 arc h 0 -60 100 90 .6 3.8 .6' },
   ],

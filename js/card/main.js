@@ -1,0 +1,73 @@
+// ==================== 選單、流程、存檔 ====================
+const SAVE = { diff: 'normal', team: ['fox', 'hammer', 'umbrella'], foe: 'crimson', seen: {}, win: {}, sound: true, fast: false, taught: 0 }; const KEY = 'moonlake-cards-1';
+try { Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 不能存檔也能玩 */ } SAVE.team = SAVE.team.filter(t => HEROES[t]).slice(0, 3);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* 同上 */ } };
+const panel = $('panel'), show = (html, cls = '') => { panel.className = cls; panel.innerHTML = html; panel.hidden = false; panel.scrollTop = 0; putFaces(panel); }, hide = () => { panel.hidden = true; panel.innerHTML = ''; };
+const ORDER = ['brute', 'puppet', 'crimson'], JOB3 = ['atk', 'def', 'sup']; let RUNQ = null, SEE = 'fox', GAL = null;      // RUNQ：連戰打到第幾個
+
+// ---------- 背景：選單後面放著敵人和三個角色 ----------
+function idleBoard(foeId) { BTL = null; MODE = 'board'; move = null; G.st = 'art'; G.blood = 0; clearFx(); setFoe(FOES[foeId] || FOES[SAVE.foe] || FOES.crimson); BV.show = 1; BV.foeDown = 0; BV.sel = -1; BV.aim = []; BV.tiles = []; BV.can = []; BV.give = []; windTo(null); const T = SAVE.team.length === 3 ? SAVE.team : ['fox', 'hammer', 'umbrella']; setUnits(T.map((id, i) => ({ id, tile: [i, 2 - i] }))); $('hud').hidden = true; UI.cine(false); FADE.to = 0; SPEED = 1; }
+
+function showHome() { GAL = null; RUNQ = null; idleBoard(); show(`<div class="home"><h1>月湖決鬥</h1><p>三個角色對一個敵人。先看懂它的前搖，再決定出哪張應對牌：出對有獎勵，出錯受兩倍傷害。</p><div class="row"><button type="button" class="main" data-go="team">選角色</button><button type="button" class="btn" data-go="rules">規則</button></div><div class="row"><button type="button" class="btn" data-go="gal">招式一覽</button><button type="button" class="btn" data-go="opt">設定</button></div><a href="classic.html">玩原本的橫版動作《月湖決鬥》</a></div>`, 'left'); }
+
+function showTeam() {
+  const h = HEROES[SEE], n = SAVE.team.length; show(`<div class="row" style="margin-bottom:8px"><h2 style="margin:0">選三個角色</h2><span class="sp"></span><button type="button" class="btn" data-see="${SEE}">看${h.name}的動作</button><button type="button" class="btn" data-go="home">返回</button><button type="button" class="main" data-go="foe" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `還差 ${3 - n} 個` : '選敵人'}</button></div>
+<div class="picks">${Object.values(HEROES).map(q => { const k = SAVE.team.indexOf(q.id); return `<button type="button" class="pk${k >= 0 ? ' on' : ''}${SEE === q.id ? ' see' : ''}" data-pick="${q.id}" aria-pressed="${k >= 0}"><canvas data-face="${q.id}"></canvas><b>${q.name}</b><small>${q.wp}　血 ${q.hp}</small>${k >= 0 ? `<i>${k + 1}</i>` : ''}</button>`; }).join('')}</div>
+<div class="info">${JOB3.map(j => `<div><h3>${ic(j)}${h.name}・${JOBS[j].n}<small>${JOBS[j].d.split('，')[0]}</small></h3>${h.skills[j].map(s => `<p><b>${s.n}</b><span>${s.c} 氣</span><br>${s.d}</p>`).join('')}</div>`).join('')}</div><p style="color:var(--soft)">戰鬥中隨時可以換職業，每個職業的三招都不一樣。</p>`);
+}
+function showFoe() {
+  show(`<div class="row" style="margin-bottom:8px"><h2 style="margin:0">選敵人</h2><span class="sp"></span><button type="button" class="btn" data-go="team">返回</button><button type="button" class="main" data-go="fight">開始</button></div>
+<div class="foes">${ORDER.map(k => { const f = FOES[k], w = SAVE.win[k + SAVE.diff]; return `<button type="button" class="fo${SAVE.foe === k ? ' on' : ''}" data-foe="${k}" aria-pressed="${SAVE.foe === k}"><canvas data-face="${k}"></canvas><b>${f.name}</b><small>${f.hint}</small><small>血 ${Math.round(f.hp * DIFF[SAVE.diff].hp)}${w ? `　最快 ${w} 回合` : ''}</small></button>`; }).join('')}<button type="button" class="fo${SAVE.foe === 'run' ? ' on' : ''}" data-foe="run" aria-pressed="${SAVE.foe === 'run'}"><canvas data-face="crimson"></canvas><b>三連戰</b><small>斧鬼、絲偶、緋翼劍姬連著打。每贏一場回復一些血，再挑一張牌加進牌組。</small></button></div>
+<h2>難度</h2><div class="row">${Object.entries(DIFF).map(([k, d]) => `<button type="button" class="btn${SAVE.diff === k ? ' on' : ''}" data-diff="${k}" aria-pressed="${SAVE.diff === k}">${d.n}</button>`).join('')}<span style="color:var(--soft)">${DIFF[SAVE.diff].d}</span></div>`);
+}
+function showRules() {
+  show(`<div class="row"><h2 style="margin:0">規則</h2><span class="sp"></span><button type="button" class="btn" data-go="${BTL ? 'resume' : 'home'}">返回</button></div>
+<div class="rules"><p><b>一回合</b>　敵人擺出前搖並停住。你出招、出牌、換職業、移動，按「迎擊」後它才出手。</p><p><b>氣</b>　每回合 +${QI_TURN}，最多存 ${QI_MAX}。技能花 1～3 氣，三氣的大招用過要等兩回合。每個角色一回合出一招。</p><p><b>應對牌</b>　一次攻擊只能用一張。屬性對了就化解，還有獎勵；錯了，被打到的人受兩倍傷害；不出就照原本的傷害。</p><p><b>站位</b>　前排打人和被打都 +10%，後排都 −10%。守職會替同一排後面的人擋單體攻擊。一回合可以移動一次。</p><p><b>職業</b>　隨時免費換。攻：傷害 +20%。守：少受 35%，但容易被盯上。援：補血和護盾 +25%。</p><p><b>架勢</b>　彈反、斷招和部分技能會累積架勢，滿三格就破防：它停一回合，受到的傷害 +50%。</p></div>
+<h2 style="margin-top:12px">六種攻擊和應對牌</h2><table class="tb"><tr><th>屬性</th><th>樣子</th><th>應對牌</th><th>效果</th></tr>${Object.entries(NAT).map(([k, n]) => `<tr><td>${natTag(k)}</td><td>${n.d}</td><td><b>${CARDS[n.card].n}</b></td><td>${CARDS[n.card].d}</td></tr>`).join('')}</table>
+<h2 style="margin-top:12px">強化牌</h2><table class="tb">${Object.values(CARDS).filter(q => q.k === 'up').map(q => `<tr><td><b>${q.n}</b></td><td>${q.c} 氣</td><td>${q.d}</td></tr>`).join('')}</table><p style="margin-top:10px;color:var(--soft)">敵人的六招會輪完一圈才重複，記得它這一圈出過什麼，就能猜到下一招。牌堆共 ${Object.values(CARDS).reduce((s, q) => s + q.x, 0)} 張，手牌最多 ${HAND_MAX} 張，每回合抽 3 張，還能換掉一張。</p>`);
+}
+function showOpt() { show(`<div class="box"><h2>設定</h2><div class="row"><button type="button" class="btn${SAVE.sound ? ' on' : ''}" data-opt="sound" aria-pressed="${SAVE.sound}">音效：${SAVE.sound ? '開' : '關'}</button><button type="button" class="btn${SAVE.fast ? ' on' : ''}" data-opt="fast" aria-pressed="${SAVE.fast}">演出：${SAVE.fast ? '快' : '完整'}</button></div><p style="color:var(--soft)">演出時點一下畫面可以快轉。</p><div class="row"><button type="button" class="btn" data-go="${BTL ? 'pause' : 'home'}">返回</button></div></div>`); }
+function showPause() { const seen = BTL ? FOE.moves.filter((m, i) => BTL.bag.includes(i)).length : 0; show(`<div class="box"><h2>暫停</h2><p>${FOE.name}這一圈還有 ${seen} 招沒出。</p><div class="row"><button type="button" class="main" data-go="resume">繼續</button><button type="button" class="btn" data-go="rules">規則</button><button type="button" class="btn" data-go="opt">設定</button><button type="button" class="btn" data-go="home">離開戰鬥</button></div></div>`); }
+
+// ---------- 開打 ----------
+function fight(o = {}) {
+  const run1 = SAVE.foe === 'run'; if (run1 && !RUNQ) RUNQ = { n: 0, add: [], hp: null }; const id = run1 ? ORDER[RUNQ.n] : SAVE.foe, tiles = [[1, 2], [2, 1], [0, 0]], team = SAVE.team.map((t, i) => ({ id: t, job: JOB3[[1, 0, 2][i]], tile: tiles[i] }));
+  hide(); clearFx(); MODE = 'board'; move = null; G.st = 'art'; G.blood = 0; el = PAL.light; setFoe(FOES[id]); BV.show = 1; BUSY = false; clearSel(); FADE.k = 1; FADE.to = 0; FADE.sp = 4; POPS = []; WAITS.length = 0; SPEED = baseSpeed();
+  BTL = new Battle({ team, foe: id, diff: SAVE.diff, seed: o.seed || Math.floor(Math.random() * 1e9) + 1, add: run1 ? RUNQ.add : [], hp: run1 ? RUNQ.hp : null, seen: Object.assign({}, SAVE.seen) }); setUnits(team); windTo(null); V1.foe = V1.foeLag = BTL.foe.hp; syncV(); if (run1) UI.banner(`第 ${RUNQ.n + 1} 場：${FOE.name}`);
+}
+function showResult() {
+  const b = BTL, w = b.phase === 'win', s = b.stat; Object.assign(SAVE.seen, b.seen); if (w) { const k = b.foe.id + b.diff; SAVE.win[k] = Math.min(SAVE.win[k] || 99, b.turn); } save(); SND.play(w ? 'win' : 'lose'); const more = w && RUNQ && RUNQ.n < 2; if (w) BV.foeDown = 1;
+  const stat = `<p>${b.turn} 回合　應對成功 ${s.right} 次　出錯牌 ${s.wrong} 次　沒出牌 ${s.none} 次</p>`; if (more) { const ups = Object.keys(CARDS); const pick = []; while (pick.length < 3) { const k = ups[Math.floor(Math.random() * ups.length)]; if (!pick.includes(k)) pick.push(k); } show(`<div class="box"><h1>打倒${FOE.name}</h1>${stat}<h2 style="margin-top:10px">挑一張牌加進牌組</h2><div class="foes" style="grid-template-columns:repeat(3,1fr)">${pick.map(k => `<button type="button" class="fo" data-add="${k}"><b>${CARDS[k].n}</b><small>${CARDS[k].d}</small></button>`).join('')}</div></div>`); return; }
+  show(`<div class="box"><h1>${w ? RUNQ ? '三連勝' : '贏了' : '全隊倒下'}</h1>${stat}${w ? '' : `<p style="color:var(--soft)">${s.wrong > 1 ? '出錯牌的代價是兩倍傷害。沒把握的時候先不出，靠守職和護盾撐過去。' : s.none > s.right ? '留 1 氣給應對牌。手上沒有對的牌，就換掉一張或移動位置。' : '血少的時候換成守職，可以少受 35% 傷害。'}</p>`}<div class="row"><button type="button" class="main" data-go="again">再打一次</button><button type="button" class="btn" data-go="team">換角色</button><button type="button" class="btn" data-go="foe">換敵人</button><button type="button" class="btn" data-go="home">回選單</button></div></div>`); if (!w || RUNQ && RUNQ.n >= 2) RUNQ = null;
+}
+
+// ---------- 招式一覽：81 招技能、敵人每一招的前搖和四種結果 ----------
+function openGal(who, job = 'atk', k = 0) { BTL = null; $('hud').hidden = true; if (!GAL) idleBoard(FOES[who] ? who : 'crimson'); GAL = { who, job, k, out: 'wind' }; BUSY = false; camLift = 66; playGal(); }
+function playGal() {
+  const g = GAL; if (!g) return; const tok = g.tok = {}; const f = FOES[g.who]; onHit = onHurt = null; TOT = null; POPS = []; SPEED = 1; FADE.to = 0; const again = () => { if (GAL && GAL.tok === tok) { move = null; const m1 = MODE; FADE.k = .85; playGal(); } };
+  if (f) { if (FOE !== f) setFoe(f); const mv = f.moves[g.k], ch = HEROES[SAVE.team[0] || 'fox']; clearFx(); if (g.out === 'wind') { const m = { name: '前搖', raw: 1, dur: 3.4, keys: [[0, ch.idle, -.2], [9, ch.idle, -.2]], foe: setKeysOf(f, mv), arms: mv.arms, ev: [], events() { if (mv.loop) { const t = loopTime(mv, mt); m.lt = t; } }, back() { foeAura(mv, ...bossPos()); }, fx() { windProps(f, mv, ...bossPos(), Math.min(1, mt), clock, FA); }, dim: () => 0, camera: () => { const [x, y] = bossPos(), h = gy - y; return [x - 40, gy - 86 - h * .5, 1.24 - h * .0012]; } }; if (mv.loop) { const [a, z] = mv.loop, K0 = m.foe, seg = K0.filter(q => q[0] >= a), K1 = K0.slice(); for (let t = z; t < 3.4; t += z - a) for (const q of seg.slice(1)) K1.push([q[0] + t - a, ...q.slice(1)]); m.foe = K1; } ACTOUT = 'wind'; playMove(ch, m, again, {}); el = f.pal; wingK = 0; } else playFoe(f, mv, ch, g.out === 'right' ? CARDS[NAT[mv.nat].card] && { dash: 'parry', wave: 'dome', heavy: 'dodge', zone: 'spread', combo: 'block', charge: 'break' }[mv.nat] : g.out, again, { tried: mv.nat === 'dash' ? 'dome' : 'parry', with: mv.nat === 'wave' || mv.nat === 'zone' ? SAVE.team.slice(1).map(q => HEROES[q]) : [] }); }
+  else { if (FOE.id !== 'crimson') setFoe(FOES.crimson); clearFx(); const h = HEROES[g.who]; playMove(h, buildSkill(h, h.skills[g.job][g.k], g.k), again); el = h.pal; let n = 0; onHit = (k, x, y, p) => SND.play('hit', p); }
+  if (g.out !== 'wind') onHurt = (k, x, y, p) => SND.play('hurt', p); drawGal();
+}
+function drawGal() {
+  const g = GAL, f = FOES[g.who], x = panel.querySelector('.who'), sc = x ? x.scrollLeft : 0, list = [...Object.values(HEROES), ...ORDER.map(k => FOES[k])]; let mv, txt;
+  if (f) { const m = f.moves[g.k]; mv = f.moves.map((q, i) => `<button type="button" data-fm="${i}" class="${i === g.k ? 'on' : ''}">${q.n}<small>${NAT[q.nat].n}・${CARDS[NAT[q.nat].card].n}</small></button>`).join('') + [['wind', '前搖'], ['hit', '不出牌'], ['right', '出對牌'], ['wrong', '出錯牌']].map(([k, n]) => `<button type="button" data-out="${k}" class="${g.out === k ? 'on' : ''}">${n}</button>`).join(''); txt = `<b>${f.name}・${m.n}</b>　前搖：${m.tell}。${NAT[m.nat].d}，用「${CARDS[NAT[m.nat].card].n}」應對。`; }
+  else { const h = HEROES[g.who]; mv = JOB3.map(j => h.skills[j].map((s, i) => `<button type="button" data-gs="${j},${i}" class="${j === g.job && i === g.k ? 'on' : ''}">${s.n}<small>${ic(j)}${s.c} 氣</small></button>`).join('')).join(''); const s = h.skills[g.job][g.k]; txt = `<b>${h.name}・${JOBS[g.job].n}・${s.n}</b>　${s.d}`; }
+  show(`<div class="galT"><button type="button" class="btn" data-go="galx">返回</button></div><div class="gal"><p class="txt">${txt}</p><div class="mv"${f ? ' style="grid-template-columns:repeat(10,1fr)"' : ''}>${mv}</div><div class="who">${list.map(q => `<button type="button" class="btn${q.id === g.who ? ' on' : ''}" data-gw="${q.id}">${q.name}</button>`).join('')}</div></div>`, 'clear'); const y = panel.querySelector('.who'); y.scrollLeft = sc; UI.cine(false);
+}
+
+// ---------- 按鈕 ----------
+const GO = { home: showHome, team: showTeam, foe: showFoe, rules: showRules, opt: showOpt, pause: showPause, resume() { hide(); UI.draw(); }, fight() { RUNQ = null; fight(); }, again() { if (SAVE.foe === 'run') RUNQ = null; fight(); }, gal() { openGal(SAVE.team[0] || 'fox'); }, galx() { const back = GAL && GAL.back; GAL = null; camLift = 0; onHit = onHurt = null; move = null; idleBoard(); (back || showHome)(); } };
+panel.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return; const d = t.dataset; SND.boot(); SND.play('tap'); if (d.go) { if (d.go !== 'resume' && d.go !== 'pause' && d.go !== 'rules' && d.go !== 'opt' && BTL && ['home', 'team', 'foe'].includes(d.go)) idleBoard(); GO[d.go](); }
+  if (d.pick) { const i = SAVE.team.indexOf(d.pick); if (i >= 0) SAVE.team.splice(i, 1); else { if (SAVE.team.length >= 3) SAVE.team.shift(); SAVE.team.push(d.pick); } SEE = d.pick; save(); showTeam(); } if (d.see) { openGal(d.see); GAL.back = showTeam; } if (d.foe) { SAVE.foe = d.foe; save(); if (d.foe !== 'run') setFoe(FOES[d.foe]); showFoe(); } if (d.diff) { SAVE.diff = d.diff; save(); showFoe(); }
+  if (d.opt) { SAVE[d.opt] = !SAVE[d.opt]; SND.set(SAVE.sound); OPT.fast = SAVE.fast; save(); showOpt(); } if (d.add) { const b = BTL; RUNQ.add.push(d.add); RUNQ.hp = b.team.map(h => Math.min(h.max, Math.max(0, h.hp) + Math.round(h.max * .4))); RUNQ.n++; fight(); }
+  if (d.gw) { const back = GAL.back; openGal(d.gw); GAL.back = back; } if (d.gs) { const [j, k] = d.gs.split(','); GAL.job = j; GAL.k = +k; playGal(); } if (d.fm) { GAL.k = +d.fm; playGal(); } if (d.out) { GAL.out = d.out; playGal(); }
+});
+
+// ---------- 啟動 ----------
+function sized() { resize(); document.documentElement.style.setProperty('--u', Math.min(S, 1.9) + 'px'); boardKey = ''; if (BTL) UI.draw(); }
+(function boot() {
+  try { initGl(); } catch (e) { $('msg').hidden = false; return; } glc.addEventListener('webglcontextlost', e => e.preventDefault()); glc.addEventListener('webglcontextrestored', () => { tgt = []; initGl(); sized(); });
+  SND.set(SAVE.sound); OPT.fast = SAVE.fast; setHero(HEROES.fox); paintFaces(); sized(); showHome(); let n = 0; const iv = setInterval(() => { if (FOX.ready && BOSS.ready || ++n > 60) { clearInterval(iv); paintFaces(); putFaces(document); if (BTL) UI.draw(); } }, 150); new ResizeObserver(sized).observe(stage); requestAnimationFrame(frame); window.ready = 1;
+})();

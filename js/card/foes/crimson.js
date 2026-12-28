@@ -2,7 +2,7 @@
 // 每一招：set 前搖（擺好就停住、會呼吸和發抖），go 出手，hit 第幾秒打中，nat 屬性（決定哪張應對牌有效）
 // keys 的「前進量」對敵人來說是實際距離：負的是往玩家靠近
 FOES.crimson = {
-  id: 'crimson', foe: 1, name: '緋翼劍姬', pal: BLOOD, arc: 'flame', hp: 330, idle: 'bidle', blood: .8,
+  id: 'crimson', foe: 1, name: '緋翼劍姬', pal: BLOOD, arc: 'flame', hp: 520, idle: 'bidle', blood: .8,
   hint: '每一招都從乾淨的姿勢開始。先記住刀在哪裡。',
   moves: [
     { id: 'moon', n: '月牙', nat: 'wave', dmg: [17], tell: '刀往後舉，上身後仰', set: '0 bidle; .3 moonup 6; 9 moonup 14',

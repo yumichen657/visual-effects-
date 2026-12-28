@@ -65,13 +65,15 @@ const ST = ['#dfe8ee', '#8fa1ad', '#5b6a76'], WD = ['#8a5a38', '#5a3822'];
 const pole = (x0, x1, w, col = WD) => { shape([[x0, -w - 1], [x1, -w - 1], [x1, w + 1], [x0, w + 1]], '#0b1c26'); shape([[x0, -w], [x1, -w], [x1, w], [x0, w]], col[0]); shape([[x0, 0], [x1, 0], [x1, w], [x0, w]], col[1]); };
 const edgePoly = (p, col, w = 1.4) => { c.strokeStyle = '#0b1c26'; c.lineWidth = w * 2; c.lineJoin = 'round'; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.closePath(); c.stroke(); shape(p, col); };
 
-// 小畫布放大：長武器才不會被切掉。引擎原本的 sprite 是 280×250
-const SPW = 560, SPH = 420, SPX = 270, SPY = 320;
+// 畫人用的小畫布：引擎原本是 280×250。火柴人的武器比較長，要用大一點的才不會被切掉，所以準備三種大小
+const BUF = [[280, 250, 150, 200], [430, 350, 205, 270], [560, 420, 270, 320]].map(([w, h, x, y]) => { const a = mk(), b = mk(); return { w, h, x, y, a, b, ac: a.getContext('2d'), bc: b.getContext('2d') }; });
+let SPK = 1, SPB = null;                                // SPK：在格子上人比較小，解析度可以低一點　SPB：用哪一種大小，null 就看現在是誰在演
 sprite = function (draw, x, y, glow, white, only, tone) {
-  const s = Math.min(S * px * Math.max(1, cam.z * .9), 2600 / SPW), W = Math.ceil(SPW * s), H = Math.ceil(SPH * s); if (hC.width !== W || hC.height !== H) { hC.width = mC.width = W; hC.height = mC.height = H; }
-  hc.setTransform(1, 0, 0, 1, 0, 0); hc.clearRect(0, 0, W, H); hc.setTransform(s, 0, 0, s, (SPX - x) * s, (SPY - y) * s); const keep = c; c = hc; draw(); c = keep;
-  mc.setTransform(1, 0, 0, 1, 0, 0); mc.globalCompositeOperation = 'source-over'; mc.clearRect(0, 0, W, H); mc.drawImage(hC, 0, 0); mc.globalCompositeOperation = 'source-in'; mc.fillStyle = tone ? tone : only ? css(el.main) : white ? css(el.core) : css(el.main.map(v => .35 + v * .65)); mc.fillRect(0, 0, W, H);
-  if (!only && !white) { mc.globalCompositeOperation = 'destination-out'; mc.drawImage(hC, (x < lp[0] ? -1.8 : 1.8) * s, 1.1 * s); }
-  if (!only) c.drawImage(hC, x - SPX, y - SPY, SPW, SPH);
-  const ga = c.globalAlpha; c.globalAlpha = only || (white ? .5 : Math.min(1, .28 + glow)); if (!only) c.globalCompositeOperation = 'lighter'; c.drawImage(mC, x - SPX, y - SPY, SPW, SPH); c.globalAlpha = ga; c.globalCompositeOperation = 'source-over';
+  const B = BUF[SPB == null ? CUR && isStick(CUR) ? 1 : 0 : SPB], s = Math.min(S * px * Math.max(1, cam.z * .9) * SPK, 2600 / B.w), W = Math.ceil(B.w * s), H = Math.ceil(B.h * s), hc = B.ac, mc = B.bc; if (B.a.width !== W || B.a.height !== H) { B.a.width = B.b.width = W; B.a.height = B.b.height = H; }
+  hc.setTransform(1, 0, 0, 1, 0, 0); hc.clearRect(0, 0, W, H); hc.setTransform(s, 0, 0, s, (B.x - x) * s, (B.y - y) * s); const keep = c; c = hc; draw(); c = keep;
+  mc.setTransform(1, 0, 0, 1, 0, 0); mc.globalCompositeOperation = 'source-over'; mc.clearRect(0, 0, W, H); mc.drawImage(B.a, 0, 0); mc.globalCompositeOperation = 'source-in'; mc.fillStyle = tone ? tone : only ? css(el.main) : white ? css(el.core) : css(el.main.map(v => .35 + v * .65)); mc.fillRect(0, 0, W, H);
+  if (!only && !white) { mc.globalCompositeOperation = 'destination-out'; mc.drawImage(B.a, (x < lp[0] ? -1.8 : 1.8) * s, 1.1 * s); }
+  if (!only) c.drawImage(B.a, x - B.x, y - B.y, B.w, B.h);
+  const ga = c.globalAlpha; c.globalAlpha = only || (white ? .5 : Math.min(1, .28 + glow)); if (!only) c.globalCompositeOperation = 'lighter'; c.drawImage(B.b, x - B.x, y - B.y, B.w, B.h); c.globalAlpha = ga; c.globalCompositeOperation = 'source-over';
 };
+const spr = (ch, ...a) => { const k = SPB; SPB = isStick(ch) ? ch.foe ? 2 : 1 : 0; sprite(...a); SPB = k; };

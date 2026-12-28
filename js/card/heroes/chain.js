@@ -1,6 +1,6 @@
 // ==================== 鎖鐮（鐮刀＋鐵鏈）：先套住，再決定。動作像在甩一條活的東西 ====================
 HEROES.chain = {
-  id: 'chain', name: '鎖鐮', wp: '鎖鏈鐮刀', pal: PAL.venom, arc: 'silk', hp: 95, idle: 'chain_idle', guard: 'chain_guard', dodge: 'chain_dodge', hurt: 'chain_hurt', parry: 'chain_rise',
+  id: 'chain', name: '鎖鐮', wp: '鏈鐮', pal: PAL.venom, arc: 'silk', hp: 95, idle: 'chain_idle', guard: 'chain_guard', dodge: 'chain_dodge', hurt: 'chain_hurt', parry: 'chain_rise',
   look: { sz: 1.02, th: .92, len: 34, scarf: [{ n: 6, seg: 8, w: 6, at: 'hip', wind: -50, g: 380 }],
     head(A) { edgePoly([[-11, -2], [-12, -9], [-3, -14], [10, -10], [11, -3]], '#3b4a24', 1.2); shape([[-1, 0], [11, 0], [10, 7.5], [2, 8.5]], '#24301a'); dot(6, -.5, 1.5, '#0b1c26'); },
     weapon(A) { if (A.aux.lost) return; pole(-10, 20, 1.7); c.strokeStyle = '#0b1c26'; edgePoly([[17, -2], [22, 3], [30, 4], [40, -4], [44, -17], [36, -9], [28, -5], [20, -6]], ST[0], 1.4); shape([[30, 4], [40, -4], [44, -17], [38, -6], [29, -.5]], ST[1]); },
@@ -25,7 +25,6 @@ poses('chain_', {
   sweep:  '0 -22 .3 50 0 -30 0 -20 24 32 18 2.4',
   hold:   '0 -56 .02 10 0 -12 0 28 -6 26 6 -1.57',
   lick:   '0 -54 -.1 12 0 -14 0 16 -14 -14 24 -1.9',
-  bleed:  '-2 -48 .34 16 0 -20 0 18 14 30 2 1.9',
   air:    '0 -50 .2 18 -22 -8 -16 28 -14 -20 -22 -.6',
   guard:  '-8 -44 .06 22 0 -26 0 30 -10 -26 -6 -1.3',
   dodge:  '-12 -36 -.6 28 -8 -18 0 8 20 -30 -10 .8',
@@ -47,7 +46,7 @@ HEROES.chain.skills = {
     { n: '鎖陣', c: 1, d: '鐵鏈繞身：自己 11 護盾，反擊 8。', op: 'sh self 11; thorn 8',
       keys: '0 idle; .16 whirl 0; .32 hold 0; .5 whirl2 0; .7 guard 0; 1.2 guard 0',
       fx: '.1 aux long 1; .14 aux reach orbit; .16 arc h 0 -60 60 20 0 -6 .4; .34 arc h 0 -50 66 22 0 -6 .4; .52 arc h 0 -70 60 20 0 -6 .4; .7 aux reach 0; .7 aux long 0; .7 dome h 78 .7; .7 spk g 0 0 12 200 -1.5' },
-    { n: '纏足', c: 2, d: '貼地掃腿：12 傷害，虛弱 2 回合。', op: 'dmg 12; weak 2',
+    { n: '纏足', c: 2, d: '貼地掃腿：12 傷害，虛弱 2 回合。', op: 'dmg 5 7; weak 2',
       keys: '0 idle -.2; .14 coil -.24; .3 sweep -.2 0; .42 sweep -.16 0 s=6.28; .58 low -.1 0 s=6.28; .74 pull -.2 0 s=6.28; 1.1 idle -.2 0 s=6.28',
       fx: '0 cam 1.16; .28 aux long 1; .3 aux reach sweep; .3 arc h 0 -8 170 26 3 -.6 .4; .44 hit 2 0 -14; .44 dust f 0 16; .46 arc h 0 -10 180 28 0 -6 .4; .72 cut f 0 -16 120 0 3; .72 hit 1 0 -20; .74 aux reach 0; .74 aux long 0; .74 pun -8 4' },
     { n: '反絞', c: 3, d: '嘲諷，自己 20 護盾，被打時反擊 20。', op: 'taunt; sh self 20; thorn 20',
@@ -55,14 +54,14 @@ HEROES.chain.skills = {
       fx: '.18 cut h 24 -80 60 1.57 2; .34 spk g 0 0 14 240 0; .34 pun -4 0; .6 aux long 1; .62 aux reach orbit; .64 arc h 0 -60 90 30 0 -6 .4; .8 arc h 0 -60 110 36 0 -6 .4; .94 aux reach 0; .94 aux long 0; .96 ring h 0 -60 110 1 .6; .96 dome h 92 .8; .96 squ 3; .96 dust h 0 14' },
   ],
   sup: [
-    { n: '毒刃', c: 1, d: '抹毒：敵人中毒，每回合 6，持續 3 回合。', op: 'burn 6 3',
+    { n: '毒刃', c: 1, d: '抹毒丟出去：4 傷害，中毒 3 回合，每回合 6。', op: 'dmg 4; burn 6 3',
       keys: '0 idle -.2; .2 lick -.2; .46 lick -.2; .56 throwC -.24; .64 throwF -.14; .76 throwF -.14; 1 hold -.2; 1.3 idle -.2',
       fx: '0 cam 1.16; .24 spk g 10 -10 14 90 -1.5; .4 petal g 10 -10 8 60; .62 cut h 90 -80 160 0 3; .62 shot scythe .14 1; .8 petal f 0 -70 22 140; .84 ring f 0 0 80; .9 petal f 0 -40 16 100' },
     { n: '鉤回', c: 2, d: '把隊友拉到身邊：血最少的人回復 20、護盾 12。', op: 'heal low 20; sh low 12',
       keys: '0 idle; .16 throwC 0 0 s=3.14; .28 throwF .04 0 s=3.14; .44 reach .04 0 s=3.14; .58 pull -.02 0 s=3.14; .76 hold 0 0 s=6.28; 1.3 guard 0 0 s=6.28',
       fx: '.1 cam 1.2 h -30 -80; .26 aux long 1; .27 aux reach ally; .3 cut h -80 -70 140 0 2; .58 cut h -60 -70 140 0 3; .58 dust h -40 14; .6 ghost guard -110 0 1 .5; .7 aux reach 0; .7 aux long 0; .74 ghost guard -50 0 1 .6; .8 heal 50; .86 dome h 86 .7' },
-    { n: '放血', c: 3, d: '自己扣 12 血：全隊下一招 +45%，氣 +2。', op: 'self 12; atk all 45; qi 2',
-      keys: '0 idle; .2 hold 0; .44 lick 0; .6 bleed 0; .7 bleed 0; .84 low 0; 1.1 low 0; 1.3 rise 0 6; 1.8 rise 0', dur: 2.1,
-      fx: '.1 cam 1.5; .6 cut b 0 0 60 .9 3; .62 spk b 0 0 34 260 1; .62 pun 0 4; .8 petal h 20 -30 18 120; .84 rune h 0 110 1.1; 1.3 arc h 10 -70 90 110 1 -1.9 .5; 1.3 ring h 0 0 220 .3 .8; 1.34 buff 50; 1.34 spk w 0 0 24 260 -1.5' },
+    { n: '蛇息', c: 3, d: '鐮刀插地，毒霧繞著全隊：每個人下一招 +40%，氣 +1，敵人中毒 2 回合。', op: 'atk all 40; qi 1; burn 5 2',
+      keys: '0 idle; .2 hold 0; .4 whirl 0; .54 whirl2 0; .7 low 0; 1.1 low 0; 1.3 rise 0 6; 1.8 rise 0', dur: 2.1,
+      fx: '.1 cam 1.5; .2 aux long 1; .22 aux reach orbit; .3 arc h 0 -110 70 22 0 -6 .4; .5 arc h 0 -110 80 24 0 -6 .4; .66 aux reach 0; .66 aux long 0; .7 dust h 24 14; .7 pun 0 6; .72 rune h 0 110 1.2; .8 petal h 0 -20 30 150; 1 petal h 0 -40 24 180; 1.3 arc h 10 -70 90 110 1 -1.9 .5; 1.3 ring h 0 0 220 .3 .8; 1.34 buff 50' },
   ],
 };

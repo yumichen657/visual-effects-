@@ -25,7 +25,7 @@ foeDraw = function () {                                 // 被切開時：變黑
 // ---------- 演一招 ----------
 function playMove(ch, m, cb, o = {}) {                 // o.solo 敵人不在畫面上　o.extra 旁邊的隊友
   setHero(ch); MODE = 'cut'; startMove(m); if (m.foe && !m.raw) move = Object.assign(Object.create(m), m, { foe: mapIdle(m.foe) }); PB.v = null; G.st = 'cine'; G.clip = null; hitN = 0; camTo = null; camZ = 0; dimTo = 0; wideOn = 0; heroGone = 0; slowT = 0; ACT.aux = {}; ACT.rope = null; if (isStick(ch) && ch.look.reset) ch.look.reset(ACT); quietFoe = !!(o.solo || m.solo); foe.gone = quietFoe ? 1 : 0; foe.vis = quietFoe ? 0 : 1; foe.x = foe.vx = foe.hurt = 0; bX = bY = 0; BB.v = null; endCb = cb; EXTRA = o.extra || []; afterT = 0;
-  for (const e of EXTRA) { e.A.B.v = null; for (const q of e.A.ch1) q.p = null; } sample(.0001); heroJoints(); const t = skillCam(); snapCam(t[0], t[1], t[2] * 1.05);
+  for (const e of EXTRA) { e.A.B.v = null; for (const q of e.A.ch1) q.p = null; } sample(.0001); heroJoints(); const t = camGoal(); snapCam(t[0], t[1], t[2] * 1.05);
 }
 function heroJoints() { const x = hx + meX, y = gy + meY; if (isStick(CUR)) { const nm = move ? segAt(track(move.keys), mt)[1].name : '', fr = /_o/.test(nm) ? 0 : 1; ACT.gk += (fr - ACT.gk) * .2; ACT.f = 1; J = ACT.J = stickJoints(ACT, me, x, y); } else { J = joints(me, x, y); J.o = [x, y]; } }
 function foeTick2(dt) {
@@ -56,12 +56,12 @@ function drawRedMoon(x, y, z) {                        // 對上緋翼劍姬時�
 function drawCutBase() {
   c = base; const q = S * px, hz = (gy - cam.y) * cam.z + vh / 2 + sy, z = 1 + (cam.z - 1) * .45, W = vw * 1.7 * z, H = vh * 1.5 * z, bx0 = vw / 2 - W / 2 - (cam.x - vw / 2) * .25 + sx * .5; c.setTransform(q, 0, 0, q, 0, 0); c.globalAlpha = 1; c.drawImage(bgC, bx0, hz - H, W, H); drawRedMoon(bx0 + W * .53, hz - 185 * z, z);
   c.fillStyle = G.blood > .02 ? css([lerp(.04, .1, G.blood), lerp(.11, .05, G.blood), lerp(.15, .08, G.blood)]) : '#0a1c26'; c.fillRect(0, hz, vw, vh); view(); if (move && move.back) move.back(); drawShades(); drawProps('back');
-  if (!quietFoe) foeSprite(); for (const e of EXTRA) if (e.A.J && (e.y || 0) <= 0) sprite(() => drawActor(e.A), ...e.A.J.o, Math.min(.42, light * .28), 0);
-  if (move && !heroGone) drawSkillHero(); for (const e of EXTRA) if (e.A.J && e.y > 0) sprite(() => drawActor(e.A), ...e.A.J.o, Math.min(.42, light * .28), 0);
+  if (!quietFoe) foeSprite(); for (const e of EXTRA) if (e.A.J && (e.y || 0) <= 0) spr(e.A.ch, () => drawActor(e.A), ...e.A.J.o, Math.min(.42, light * .28), 0);
+  if (move && !heroGone) drawSkillHero(); for (const e of EXTRA) if (e.A.J && e.y > 0) spr(e.A.ch, () => drawActor(e.A), ...e.A.J.o, Math.min(.42, light * .28), 0);
   for (const s of swords) drawSword(s); drawProps('base'); drawBossFx(); if (move && move.front) move.front(); parts2(true); drawBits();
 }
 function foeSprite(tone) {
-  if (!FA) return bossSprite(tone); if (foe.vis < .04 || !FA.J) return; const [x, y] = bossPos(); if (tone) sprite(foeDraw, x, y, 0, 0, foe.vis, tone); else if (foe.vis > .5) sprite(foeDraw, x, y, Math.min(.42, light * .22), 0); else sprite(foeDraw, x, y, 0, 0, foe.vis * 1.6, '#0c1116');
+  if (!FA) { SPB = 0; bossSprite(tone); SPB = null; return; } if (foe.vis < .04 || !FA.J) return; const [x, y] = bossPos(); if (tone) spr(FOE, foeDraw, x, y, 0, 0, foe.vis, tone); else if (foe.vis > .5) spr(FOE, foeDraw, x, y, Math.min(.42, light * .22), 0); else spr(FOE, foeDraw, x, y, 0, 0, foe.vis * 1.6, '#0c1116');
 }
 function drawCutFx() { c = fx; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, fxC.width, fxC.height); view(); c.globalCompositeOperation = 'lighter'; swordFx(); shadeFx(); trailFx('fox', el, .75, CUR && isStick(CUR) ? .3 : .9); if (!quietFoe) trailFx('boss', FOE.pal, .9); if (move && move.fx) move.fx(); drawProps('fx'); parts2(false); c.globalCompositeOperation = 'source-over'; }
 const maskC = mk(), mcx = maskC.getContext('2d');
@@ -69,18 +69,21 @@ function drawCutMask() {
   const w = baseC.width >> 1, h = baseC.height >> 1; if (maskC.width !== w || maskC.height !== h) { maskC.width = w; maskC.height = h; } mcx.setTransform(1, 0, 0, 1, 0, 0); mcx.fillStyle = '#000'; mcx.fillRect(0, 0, w, h); if (MODE !== 'cut') return;
   const q = S * px * cam.z * .5; c = mcx; c.setTransform(q, 0, 0, q, (vw / 2 - cam.x * cam.z + sx) * S * px * .5, (vh / 2 - cam.y * cam.z + sy) * S * px * .5); if (!quietFoe) foeSprite('#00ff00'); if (move && !heroGone && (!move.hide || !move.hide())) sprite(() => hero(J), hx + meX, gy + meY, 0, 0, 1, '#ff0000');
 }
-function drawTop() { const q = S * px; u.setTransform(1, 0, 0, 1, 0, 0); u.clearRect(0, 0, uic.width, uic.height); u.setTransform(q, 0, 0, q, 0, 0); drawChunks(); const bh = bars * 22; if (bh > .3) { u.fillStyle = '#04090d'; u.fillRect(0, -1, vw, bh + 1); u.fillRect(0, vh - bh, vw, bh + 1); } }
+function drawTop() { const q = S * px; u.setTransform(1, 0, 0, 1, 0, 0); u.clearRect(0, 0, uic.width, uic.height); u.setTransform(q, 0, 0, q, 0, 0); drawChunks(); const bh = bars * 22; if (bh > .3) { u.fillStyle = '#04090d'; u.fillRect(0, -1, vw, bh + 1); u.fillRect(0, vh - bh, vw, bh + 1); } drawOver(); }
 
+// 招式一覽的下半部被按鈕擋住，所以鏡頭往下移、畫面往上抬
+let camLift = 0; const camGoal = () => { const t = skillCam(); return camLift ? [t[0], t[1] + camLift, t[2] * .8] : t; };
 // ---------- 主迴圈 ----------
 let last = 0, lag = 0;
 function tickFrame(raw) {
   const real = Math.min(raw, .04); lag = raw > .027 && raw < .2 ? lag + 1 : Math.max(0, lag - 1); if (lag > 45 && quality > 1) { quality = quality > 1.5 ? 1.5 : 1; lag = 0; resize(); }
   const up = MODE === 'cut' ? updateCut : updateBoard; if (stop > 0) stop -= real * SPEED; else { const d = real * SPEED * (MODE === 'cut' ? timeScale() : 1); up(d / 2); if (MODE === 'cut' || up === updateBoard) (MODE === 'cut' ? updateCut : updateBoard)(d / 2); }
+  if (MODE === 'cut' && move) { const t = camGoal(), e = 1 - Math.exp(-(isM(ULT) && mt < .3 ? 14 : 7) * real * SPEED); cam.x += (t[0] - cam.x) * e; cam.y += (t[1] - cam.y) * e; cam.z += (t[2] - cam.z) * e; }
   const dec = r => Math.exp(-r * real); shake = shake < .15 ? 0 : shake * dec(6); flash *= dec(9); ca *= dec(5); sx = rand(-shake, shake) + kick[0]; sy = rand(-shake, shake) * .7 + kick[1]; kick = [kick[0] * -.55, kick[1] * -.55]; if (Math.abs(kick[0]) + Math.abs(kick[1]) < .4) kick = [0, 0];
 }
 function drawFrame(real = .016) {
-  if (MODE === 'cut' && move) { const t = skillCam(), e = 1 - Math.exp(-(isM(ULT) && mt < .3 ? 14 : 7) * Math.min(real, .04) * SPEED); cam.x += (t[0] - cam.x) * e; cam.y += (t[1] - cam.y) * e; cam.z += (t[2] - cam.z) * e; drawCutBase(); drawCutMask(); drawCutFx(); }
-  else { cam.x = vw / 2; cam.y = gy - vh * 1.2; cam.z = 1; drawBoard(); drawCutMask(); drawBoardFx(); }
+  if (MODE === 'cut' && move) { drawCutBase(); drawCutMask(); drawCutFx(); }
+  else { cam.x = vw / 2; cam.y = gy - vh * 1.2; cam.z = 1; drawBoard(); drawCutMask(); drawBoardFx(); move = null; }
   drawGl(); drawTop();
 }
 function frame(now) { requestAnimationFrame(frame); if (!last) last = now; const raw = (now - last) / 1000; last = now; if (window.__manual) return; tickFrame(raw); drawFrame(raw); }

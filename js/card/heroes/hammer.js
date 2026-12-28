@@ -52,10 +52,10 @@ HEROES.hammer.skills = {
       fx: '.54 dust h 30 26; .54 pun 0 10; .54 squ 5; .54 ring h 30 0 120; .8 bolt h 30 50; .8 dome h 130 1.2; .84 spk h 30 -80 30 360 -1.5; 1.05 bolt h 30 -70; 1.1 ring h 30 0 220 .3 .6; 1.3 bolt h 30 20; 1.3 spk h 30 -80 24 360 -1.5' },
   ],
   sup: [
-    { n: '敲釘', c: 1, d: '敲三下：一名隊友 12 護盾，下一招 +20%。', op: 'sh low 12; atk ally 20',
+    { n: '敲釘', c: 1, d: '敲三下：血最少的人 12 護盾，下一個出招的隊友 +20%。', op: 'sh low 12; atk ally 20',
       keys: '0 idle; .14 tapU 0; .24 tapD 0; .36 tapU 0; .46 tapD 0; .62 rise 0; .74 tapD .02; .8 strikeF .02; 1.3 idle 0',
       fx: '.24 spk h 60 -14 16 260 -1.5; .24 pun 0 3; .24 ring h 60 0 40; .46 spk h 60 -12 20 300 -1.5; .46 pun 0 3; .46 ring h 60 0 50; .76 spk h 60 -8 40 420 -1.5; .76 pun 0 7; .76 ring h 60 0 90; .76 dust h 60 12; .9 buff 24' },
-    { n: '打鐵', c: 2, d: '把鎚子燒紅：全隊下一招傷害 +35%。', op: 'atk all 35',
+    { n: '打鐵', c: 2, d: '把鎚子燒紅：每個人下一招傷害 +35%。', op: 'atk all 35',
       keys: '0 idle; .2 coil 0; .34 high 0; .44 tapD .02; .56 crossW 0; .7 high 0; .8 tapD .02; .92 crossW 0; 1.06 high 0 6; 1.18 strike .02; 1.34 strikeF .02; 1.7 sky 0; 2 sky 0', dur: 2.3,
       fx: '.42 arc h 0 -70 100 110 -2.2 .8 .3; .44 spk h 66 -20 50 420 -1.6 1.2; .44 pun 0 5; .44 glw h 60 -20 1; .78 arc h 0 -70 100 110 -2.2 .8 .3; .8 spk h 66 -20 60 460 -1.6 1.2; .8 pun 0 6; .8 glw h 60 -20 1.2; 1.16 arc h 0 -70 120 130 -2.2 .9 .4; 1.18 spk h 66 -16 100 560 -1.6 1.3; 1.18 pun 0 11; 1.18 glw h 60 -20 1.6; 1.18 wave h 60 -10 .02; 1.7 buff 50; 1.72 spk w 0 0 20 200 1.5' },
     { n: '雷鳴', c: 3, d: '三道雷打在自己人身上：氣 +3，抽 1 張牌。', op: 'qi 3; draw 1',

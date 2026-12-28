@@ -1,0 +1,75 @@
+// ==================== 戰鬥介面：角色、手牌、技能、提示 ====================
+const app = $('app'), esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const ic = k => `<svg class="ic" aria-hidden="true"><use href="#${k}"/></svg>`, natTag = (n, q) => `<span class="nat${q ? ' q' : ''}"><span>${q ? '？' : NAT[n].n}</span></span>`, dias = (n, m = 0) => '<i class="dia"></i>'.repeat(n) + '<i class="dia e"></i>'.repeat(Math.max(0, m - n));
+const SEL = { hero: -1, card: -1 };                     // 現在點著哪個角色、哪張牌
+
+// 頭像：直接用遊戲裡的畫法畫一次
+function face(cv, ch, wide) {
+  const R = Math.min(2, devicePixelRatio || 1), W = wide ? 240 : 120, H = wide ? 160 : 120; cv.width = W * R; cv.height = H * R; const keep = c, keepClock = clock; c = cv.getContext('2d'); c.setTransform(R, 0, 0, R, 0, 0); const foeLike = ch.foe, z = wide ? 1.05 : 1.25;
+  if (ch.look) { const A = { ch, B: null, ch1: [], gk: 1, f: foeLike ? -1 : 1, aux: {} }; A.J = stickJoints(A, P[ch.idle], 0, 0); const hd = A.J.wh; c.setTransform(R * z, 0, 0, R * z, (W / 2 - (wide ? 0 : hd[0]) * z) * R, (H * (wide ? .32 : .36) - hd[1] * z) * R); drawStick(A); }
+  else if (ch.id === 'fox') { const z = 1.75; c.setTransform(R * z, 0, 0, R * z, (W / 2 - 8 * z) * R, (H * .42 + 108 * z) * R); const j = joints(P.idle, 0, 0); FOX.at = {}; foxUpdate(.001, j); try { ch.draw(j); } catch (e) { /* 圖還沒載好 */ } FOX.at = {}; }
+  else { const kb = [BJ, BB.v], z = 1.5; c.setTransform(R * z, 0, 0, R * z, W / 2 * R, (H * .34 + 124 * z) * R); const j = bossJoints(P.bidle); bossRestSoft(j); try { drawBossAt(j, 0, 0, 1, 1); } catch (e) { /* 圖還沒載好 */ } [BJ, BB.v] = kb; }
+  c = keep; clock = keepClock;
+}
+function bossRestSoft(j) { const kj = BJ, km = move; BJ = j; move = null; BOSS.at = {}; try { K = BOSS; const r = bossRig(j), W = q => [q[0], q[1]], th = 0; softTick(BOSS, .001, { hair: [W(r.head([374, 160])), r.headA * .5], ribbon: [W(r.head([354, 142])), r.headA * .5], coatB: [W(r.body([392, 545])), 0], coatF: [W(r.body([510, 600])), 0], sash: [W(r.body([498, 446])), 0], skirt: [W(r.body([444, 470])), 0], sleeve: [W(j.fh), 0], tassel: [W(r.sw([226, 560])), 0] }); } catch (e) { /* 同上 */ } BJ = kj; move = km; }
+
+const UI = {
+  cine(on) { app.classList.toggle('cine', on); app.classList.remove('look'); $('skipT').hidden = !on; if (on) $('ban').hidden = true; else { $('cap').hidden = $('out').hidden = true; } },
+  caption(h, sk, job, free) { const e = $('cap'); e.className = ''; e.hidden = true; void e.offsetWidth; e.innerHTML = `<span>${ic(job)}${esc(h.name)}${free ? '　彈反追擊' : ''}</span><b>${esc(sk.n)}</b>`; e.hidden = false; $('out').hidden = true; },
+  windName(mv, quick) { const e = $('cap'), b = BTL; e.className = 'foe'; e.hidden = true; void e.offsetWidth; const hard = b.diff === 'hard'; e.innerHTML = `<span>第 ${b.turn} 回合${quick ? '　連擊' : ''}</span><b>${hard ? '？？？' : esc(mv.n)}</b>`; e.hidden = false; $('out').hidden = true; },
+  outcome(e, card) { const el1 = $('out'), T = { hit: ['', '沒有應對'], wrong: ['bad', `「${card}」擋不住`], parry: ['good', '彈反'], dome: ['good', '護幕'], dodge: ['good', '閃身'], evade: ['good', '閃過了'], spread: ['good', '散開'], block: ['good', '格架'], break: ['good', '斷招'], miss: ['good', '打空了'] }[e.out]; $('cap').hidden = true; const c1 = $('cap'); c1.className = 'foe'; void c1.offsetWidth; c1.innerHTML = `<span>${esc(FOE.name)}</span><b>${esc(e.mv.n)}</b>`; c1.hidden = false; if (e.out === 'hit') { el1.hidden = true; return; } el1.className = T[0]; el1.hidden = true; void el1.offsetWidth; el1.innerHTML = `<b>${T[1]}</b>${e.out === 'wrong' ? '<span>受到兩倍傷害</span>' : ''}`; el1.hidden = false; },
+  banner(t, small) { const e = $('ban'); e.hidden = true; void e.offsetWidth; e.className = small ? 'small long' : ''; e.textContent = t; e.hidden = false; clearTimeout(this.bt); this.bt = setTimeout(() => { e.hidden = true; }, small ? 1950 : 1150); }, toast(t) { this.banner(t, 1); },
+  foeBar() { const b = BTL; if (!b) return; $('foeBox').querySelector('.now').style.transform = `scaleX(${V1.foe / b.foe.max})`; $('foeHp').textContent = `${V1.foe} / ${b.foe.max}`; $('foePoise').innerHTML = BV.foeDown ? '破防中，受傷 +50%' : `架勢<span class="pips">${[0, 1, 2].map(i => `<i class="${i < V1.poise ? 'on' : ''}"></i>`).join('')}</span>`; },
+  draw() {
+    const b = BTL; if (!b) return; $('hud').hidden = false; const f = b.foe, dep = b.phase === 'deploy'; $('foeN').textContent = FOE.name; const st = []; if (f.rage) st.push('激怒'); if (f.weak) st.push(`虛弱 ${f.weak}`); if (f.vul) st.push(`易傷 ${f.vul}`); if (f.burnT) st.push(`中毒 ${f.burnT}`); if (b.turn > FURY) st.push('月蝕：傷害持續上升'); $('foeS').textContent = [b.turn ? `第 ${b.turn} 回合` : '', ...st].filter(Boolean).join('　'); this.foeBar();
+    // 敵人現在擺的前搖
+    const I1 = $('intent'), mv = b.mv; I1.hidden = !mv || BUSY; if (mv) { const kn = b.known, hard = b.diff === 'hard' && !kn, est = b.aim().map(i => b.estimate(i)); I1.innerHTML = `<b>${hard ? '？？？' : esc(mv.n)}${kn ? natTag(mv.nat) : natTag('', 1)}</b><p>${kn ? esc(NAT[mv.nat].d) + `。<br>用「${CARDS[NAT[mv.nat].card].n}」應對` : hard ? '看它的姿勢，判斷是哪一種攻擊' : '這招看過了。還記得它是哪一種嗎？'}</p>`; }
+    // 角色
+    const give = SEL.card >= 0 && b.hand[SEL.card] ? b.targets(SEL.card) : [], aim = b.aim(); $('team').innerHTML = b.team.map((h, i) => { const H = HEROES[h.id], s = []; if (V1.sh[i] > 0) s.push(`盾 ${V1.sh[i]}`); if (h.buff + (b.nextBy !== i ? b.next : 0)) s.push(`傷害 +${h.buff + (b.nextBy !== i ? b.next : 0)}%`); if (h.taunt) s.push('嘲諷'); if (h.thorn) s.push(`反擊 ${h.thorn}`); if (h.dodge) s.push('閃避'); if (h.tough) s.push('減傷'); for (const k in h.deb) s.push(DEB[k].n); return `<button type="button" class="p${SEL.hero === i ? ' on' : ''}${h.hp <= 0 ? ' off' : ''}${give.includes(i) ? ' can' : ''}${aim.includes(i) && !BUSY ? ' aimed' : ''}" data-hero="${i}" aria-label="${H.name}，${JOBS[h.job].n}職，血量 ${V1.hp[i]}"><canvas data-face="${h.id}"></canvas><span><span class="n">${ic(h.job)}${H.name}</span><span class="h" style="display:block"><i class="${V1.hp[i] < h.max * .35 ? 'lo' : ''}" style="width:${V1.hp[i] / h.max * 100}%"></i></span><span class="s" style="display:block">${h.hp <= 0 ? '倒下' : s.length ? s.join('　') : `${V1.hp[i]} / ${h.max}`}</span></span></button>`; }).join(''); $('team').querySelectorAll('canvas').forEach(k => { const src = FACES[k.dataset.face]; k.width = src.width; k.height = src.height; k.getContext('2d').drawImage(src, 0, 0); });
+    BV.sel = SEL.hero; BV.give = give.filter(i => i >= 0); BV.can = SEL.hero >= 0 && !BUSY && !b.canMove(SEL.hero, -1, -1) ? [0, 1, 2].flatMap(r => [0, 1, 2].map(k => [r, k])).filter(([r, k]) => b.team[SEL.hero].tile[0] !== r || b.team[SEL.hero].tile[1] !== k) : [];
+    // 下面：點了角色就放技能，不然放手牌
+    const tray = $('tray'), hint = $('hint'); if (SEL.hero >= 0) {
+      const h = b.team[SEL.hero], H = HEROES[h.id]; tray.innerHTML = `<div class="jobs">${['atk', 'def', 'sup'].map(j => `<button type="button" data-job="${j}" class="${h.job === j ? 'on' : ''}" aria-pressed="${h.job === j}">${ic(j)}${JOBS[j].n}</button>`).join('')}</div>` + H.skills[h.job].map((s, k) => { const no = dep ? '' : b.canSkill(SEL.hero, k); return `<button type="button" class="sk${no ? ' no' : ''}" data-skill="${k}"><b>${s.n}</b><span class="cost" aria-label="${s.c} 氣">${dias(b.cost(h, k))}</span><p>${s.d}</p>${no ? `<span class="why">${no}</span>` : ''}</button>`; }).join('');
+      hint.innerHTML = `<span>${JOBS[h.job].n}職：${JOBS[h.job].d}。${dep ? '點石板決定站哪裡' : b.moves > 0 && !b.quick ? '點石板可以移動' : ''}</span>${dep ? '' : '<button type="button" class="sec" data-act="hand">看手牌</button>'}`;
+    } else if (dep) { tray.innerHTML = ''; hint.innerHTML = '<span>點角色，再點石板決定站哪裡，也可以先選職業。前排打人和被打都 +10%，後排都 −10%；守職會替同一排後面的人擋刀。</span>'; }
+    else {
+      tray.innerHTML = b.hand.map((k, n) => { const C = CARDS[k], no = b.canCard(n); return `<button type="button" class="card ${C.k}${SEL.card === n ? ' on' : ''}${no ? ' no' : ''}" data-card="${n}" aria-label="${C.n}，${C.c} 氣，${C.d}"><span class="cost">${C.c}</span><b>${C.n}</b>${C.nat ? `<span class="vs">剋${natTag(C.nat)}</span>` : `<small>${{ fire: '下一招 +50%', heal: '回復 26', wall: '20 護盾', qi: '氣 +2', again: '再出一招', step: '多移動一次', look: '看出屬性', bait: '換人被打' }[k]}</small>`}</button>`; }).join('');
+      if (SEL.card >= 0 && b.hand[SEL.card]) { const C = CARDS[b.hand[SEL.card]], no = b.canCard(SEL.card), one = give.length === 1; hint.innerHTML = `<span>${C.d}${no ? ` <em>${no}</em>` : !one ? ' 點一名角色給他。' : ''}</span>${!no && one ? `<button type="button" data-act="use">${give[0] >= 0 ? '給' + HEROES[b.team[give[0]].id].name : '使用'}</button>` : ''}${b.redraw ? '<button type="button" class="sec" data-act="swap">換掉</button>' : ''}`; }
+      else hint.innerHTML = `<span>${b.quick ? '連擊！只來得及出一張應對牌。' : !mv ? '它站不起來，趁現在把招式都放出去。' : b.resp ? '應對牌準備好了。還有氣的話，點角色出招。' : b.turn <= 1 ? `先看${FOE.name}的姿勢，再出一張應對牌。出對有獎勵，出錯受兩倍傷害，不出就照樣挨打。` : '點角色出招，點手牌應對。沒把握可以不出應對牌。'}</span>`;
+    }
+    $('qi').innerHTML = dep ? '' : `<span>氣 ${b.qi}</span>${dias(b.qi, QI_MAX)}`; const R = $('resp'); R.hidden = dep; R.className = b.resp ? 'on' : ''; R.innerHTML = b.resp ? `<span><b>${CARDS[b.resp.k].n}</b>${b.resp.to >= 0 ? HEROES[b.team[b.resp.to].id].name : '全隊'}・點一下收回</span>` : '還沒出應對牌'; $('go').textContent = dep ? '開戰' : mv ? '迎擊' : '結束回合'; $('go').disabled = BUSY;
+  },
+  result() { showResult(); },
+};
+const FACES = {}; const paintFaces = () => { for (const k in HEROES) { FACES[k] = FACES[k] || mk(); face(FACES[k], HEROES[k]); } for (const k in FOES) { FACES[k] = FACES[k] || mk(); face(FACES[k], FOES[k], 1); } };
+const putFaces = root => root.querySelectorAll('canvas[data-face]').forEach(k => { const s = FACES[k.dataset.face]; k.width = s.width; k.height = s.height; k.getContext('2d').drawImage(s, 0, 0); });
+
+// ---------- 操作 ----------
+const free = () => BTL && !BUSY && !BTL.over && $('panel').hidden;
+const clearSel = () => { SEL.hero = SEL.card = -1; };
+function useCard(n, to) { const b = BTL; clearSel(); run(b.card(n, to)); }
+function tapHero(i) { if (!free()) return; const b = BTL; if (SEL.card >= 0) { const T = b.targets(SEL.card); if (T.includes(i) && !b.canCard(SEL.card)) { useCard(SEL.card, i); return; } SEL.card = -1; } if (b.team[i].hp <= 0) { SND.play('no'); UI.draw(); return; } SEL.hero = SEL.hero === i ? -1 : i; SND.play('tap'); UI.draw(); }
+function tapTile(r, k) { if (!free()) return; const b = BTL; if (SEL.hero >= 0 && BV.can.some(t => t[0] === r && t[1] === k)) { run(b.move(SEL.hero, r, k)); return; } const h = b.heroAt(r, k); if (h) tapHero(h.i); else if (SEL.hero >= 0 || SEL.card >= 0) { clearSel(); UI.draw(); } }
+function endTurn() { if (!free()) return; const b = BTL; clearSel(); if (b.phase === 'deploy') { V1.foe = V1.foeLag = b.foe.hp; run(b.start()); return; } run(b.strike()); }
+function tapCard(n) { if (!free()) return; const b = BTL; if (SEL.card === n) { const T = b.targets(n); if (T.length === 1 && !b.canCard(n)) { useCard(n, T[0]); return; } SEL.card = -1; } else { SEL.card = n; SEL.hero = -1; } SND.play('card'); UI.draw(); }
+const ROT = matchMedia('(orientation:portrait) and (max-width:820px)'), toLocal = e => { const x = ROT.matches ? e.clientY : e.clientX, y = ROT.matches ? innerWidth - e.clientX : e.clientY; return [x, y, x / S, y / S]; };
+
+$('hud').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || DRAG.moved) return; const b = BTL; if (t.id === 'pauseB') { if (!BUSY) showPause(); return; } if (!free()) return;
+  if (t.dataset.hero) tapHero(+t.dataset.hero); else if (t.dataset.job) run(b.job(SEL.hero, t.dataset.job)); else if (t.dataset.skill) { if (b.phase === 'deploy') return; const i = SEL.hero, k = +t.dataset.skill; if (b.canSkill(i, k)) { SND.play('no'); return; } clearSel(); run(b.skill(i, k)); }
+  else if (t.dataset.card) tapCard(+t.dataset.card); else if (t.id === 'go') endTurn(); else if (t.id === 'resp') { if (b.resp) run(b.takeBack()); } else if (t.dataset.act === 'hand') { clearSel(); UI.draw(); } else if (t.dataset.act === 'use') useCard(SEL.card, b.targets(SEL.card)[0]); else if (t.dataset.act === 'swap') { const n = SEL.card; clearSel(); run(b.swap(n)); }
+});
+// 拖牌：拖到角色身上就給他；給全隊的牌往上丟就好
+const DRAG = { n: -1, moved: false, x: 0, y: 0, id: 0 };
+$('tray').addEventListener('pointerdown', e => { DRAG.moved = false; const t = e.target.closest('[data-card]'); if (!t || !free()) return; const [x, y] = toLocal(e); Object.assign(DRAG, { n: +t.dataset.card, x, y, id: e.pointerId, el: t }); });
+addEventListener('pointermove', e => {
+  if (DRAG.n < 0 || e.pointerId !== DRAG.id) return; const [x, y, lx, ly] = toLocal(e); if (!DRAG.moved) { if (Math.hypot(x - DRAG.x, y - DRAG.y) < 10) return; if (BTL.canCard(DRAG.n)) { SND.play('no'); DRAG.n = -1; return; } DRAG.moved = true; SEL.card = DRAG.n; SEL.hero = -1; const g = $('ghost'); g.innerHTML = ''; g.append(DRAG.el.cloneNode(true)); g.hidden = false; UI.draw(); }
+  const g = $('ghost'); g.style.left = x + 'px'; g.style.top = y + 'px'; const p = pickAt(lx, ly); BV.hover = p.tile;
+});
+const dropCard = e => {
+  if (DRAG.n < 0 || e.pointerId !== DRAG.id) return; const n = DRAG.n; DRAG.n = -1; if (!DRAG.moved) return; $('ghost').hidden = true; BV.hover = null; setTimeout(() => { DRAG.moved = false; }, 0); if (e.type === 'pointercancel' || !free()) { SEL.card = -1; UI.draw(); return; }
+  const [x, y, lx, ly] = toLocal(e), T = BTL.targets(n), over = document.elementFromPoint(e.clientX, e.clientY), chip = over && over.closest('[data-hero]'), i = chip ? +chip.dataset.hero : pickAt(lx, ly).hero; if (T[0] === -1 ? ly < vh * .7 : T.includes(i)) useCard(n, T[0] === -1 ? -1 : i); else if (T.length === 1 && ly < vh * .62) useCard(n, T[0]); else { SEL.card = -1; UI.draw(); }
+}; addEventListener('pointerup', dropCard); addEventListener('pointercancel', dropCard);
+$('stage').addEventListener('pointerdown', e => { SND.boot(); if (MODE === 'cut') { if (BTL && BUSY) skipCut(); return; } if (!free()) return; const [, , lx, ly] = toLocal(e), p = pickAt(lx, ly); if (SEL.hero >= 0 && p.tile && BV.can.some(t => t[0] === p.tile[0] && t[1] === p.tile[1]) && (p.hero == null || p.hero === SEL.hero || Math.abs(UNITS[p.hero].Y - ly) > UNITS[p.hero].Z * .5)) tapTile(...p.tile); else if (p.hero != null) tapHero(p.hero); else if (p.tile) tapTile(...p.tile); else if (SEL.hero >= 0 || SEL.card >= 0) { clearSel(); UI.draw(); } });
+addEventListener('pointerdown', () => SND.boot(), true);
+addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (MODE === 'cut' && BTL && BUSY && (k === ' ' || k === 'enter')) { skipCut(); return; } if (!free()) return; if ('123'.includes(k)) tapHero(+k - 1); else if (SEL.hero >= 0 && 'qwe'.includes(k)) run(BTL.job(SEL.hero, ['atk', 'def', 'sup']['qwe'.indexOf(k)])); else if (SEL.hero >= 0 && 'asd'.includes(k)) { const b = $('tray').querySelector(`[data-skill="${'asd'.indexOf(k)}"]`); if (b) b.click(); } else if (k === 'escape') { clearSel(); UI.draw(); } else if (k === ' ' && document.activeElement.tagName !== 'BUTTON') endTurn(); });

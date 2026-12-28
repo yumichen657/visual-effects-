@@ -45,7 +45,7 @@ HEROES.spear.skills = {
   def: [
     { n: '拒馬', c: 1, d: '槍尾抵地，自己獲得 14 護盾。', op: 'sh self 14',
       keys: '0 idle; .14 stand 0; .24 stand 0 6; .34 low -.04; .6 low -.05; .72 low -.03; 1.05 low -.04', fx: '.3 dust h -30 18; .32 pun 0 5; .32 squ 3; .34 ring h 10 0 80; .36 cut g 40 -10 150 .16 3; .4 dome h 78 .8; .7 spk w 0 0 14 200 -.3' },
-    { n: '迴棍', c: 2, d: '轉槍成盾：自己 16 護盾，被打時反擊 10。', op: 'sh self 16; thorn 10; taunt',
+    { n: '迴棍', c: 2, d: '轉槍成盾：自己 16 護盾，嘲諷，反擊 10。', op: 'sh self 16; thorn 10; taunt',
       keys: '0 idle; .12 guard -.02; .22 spinA 0; .3 spinB 0; .38 spinA 0; .46 spinB 0; .54 spinA .01; .62 spinB .01; .7 spinA .02; .78 spinB .02; .9 crossW 0; 1 strike .04; 1.12 strikeF .04; 1.5 strikeF .04',
       fx: '.2 arc g 0 0 74 74 0 -6 .4; .34 arc g 0 0 80 80 -3 -9 .4; .5 arc g 0 0 86 86 0 -6 .4; .66 arc g 0 0 90 90 -3 -9 .45; .5 dome h 80 1; .3 dust h 20 6; .8 dust h -10 8; .99 arc h 10 -58 120 96 -2.4 .8 .5; 1.02 dust h 60 20; 1.02 pun 6 6' },
     { n: '鎮風', c: 3, d: '頓槍三下，全隊獲得 16 護盾。', op: 'sh all 16',
@@ -53,7 +53,7 @@ HEROES.spear.skills = {
       fx: '.24 ring h 6 0 60; .24 squ 2; .24 pun 0 3; .48 ring h 6 0 110; .48 squ 3; .48 pun 0 5; .9 ring h 10 0 260 .3 .8; .9 ring h 10 0 180 .3 .6; .9 dust h 10 40; .9 wave h 10 -10 .02; .91 dome h 150 1.1; .92 arc h 0 -70 150 60 -.2 -6.2 .9; 1.05 arc h 0 -100 120 44 -3 -9 .8; 1.2 arc h 0 -40 170 40 -.2 -6 .7; .9 squ 5' },
   ],
   sup: [
-    { n: '順風', c: 1, d: '一名隊友下一招傷害 +40%。', op: 'atk ally 40',
+    { n: '順風', c: 1, d: '下一個出招的隊友傷害 +40%。', op: 'atk ally 40',
       keys: '0 idle; .14 stand 0; .26 spinA 0 0; .38 spinB 0 0 s=3.14; .5 spinA 0 0 s=6.28; .62 throwC_o 0 0 s=6.28; .74 cross .06 0 s=6.28; .86 cross .07 0 s=6.28; 1.3 crossF .05 0 s=6.28',
       fx: '.24 arc h 0 -120 90 30 0 -6 .5; .44 arc h 0 -110 100 34 -3 -9 .5; .72 arc h 40 -70 190 40 3.1 -.05 .7; .76 arc h 60 -84 150 24 3.1 -.05 .7; .78 buff 30; .74 dust h 20 8' },
     { n: '投槍', c: 2, d: '把槍丟出去釘住敵人：14 傷害，易傷 2 回合。', op: 'dmg 14; vul 2',
