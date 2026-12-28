@@ -52,7 +52,7 @@ function tapHero(i) { if (!free()) return; const b = BTL; if (SEL.card >= 0) { c
 function tapTile(r, k) { if (!free()) return; const b = BTL; if (SEL.hero >= 0 && BV.can.some(t => t[0] === r && t[1] === k)) { run(b.move(SEL.hero, r, k)); return; } const h = b.heroAt(r, k); if (h) tapHero(h.i); else if (SEL.hero >= 0 || SEL.card >= 0) { clearSel(); UI.draw(); } }
 function endTurn() { if (!free()) return; const b = BTL; clearSel(); if (b.phase === 'deploy') { V1.foe = V1.foeLag = b.foe.hp; run(b.start()); return; } run(b.strike()); }
 function tapCard(n) { if (!free()) return; const b = BTL; if (SEL.card === n) { const T = b.targets(n); if (T.length === 1 && !b.canCard(n)) { useCard(n, T[0]); return; } SEL.card = -1; } else { SEL.card = n; SEL.hero = -1; } SND.play('card'); UI.draw(); }
-const ROT = matchMedia('(orientation:portrait) and (max-width:820px)'), toLocal = e => { const x = ROT.matches ? e.clientY : e.clientX, y = ROT.matches ? innerWidth - e.clientX : e.clientY; return [x, y, x / S, y / S]; };
+const ROT = matchMedia('(orientation:portrait) and (max-width:820px) and (pointer:coarse)'), toLocal = e => { const x = ROT.matches ? e.clientY : e.clientX, y = ROT.matches ? innerWidth - e.clientX : e.clientY; return [x, y, x / S, y / S]; };
 
 $('hud').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t || DRAG.moved) return; const b = BTL; if (t.id === 'pauseB') { if (!BUSY) showPause(); return; } if (!free()) return;

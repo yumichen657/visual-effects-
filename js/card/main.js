@@ -66,7 +66,7 @@ panel.addEventListener('click', e => {
 });
 
 // ---------- 啟動 ----------
-function sized() { resize(); document.documentElement.style.setProperty('--u', Math.min(S, 1.9) + 'px'); boardKey = ''; if (BTL) UI.draw(); }
+function sized() { resize(); document.documentElement.style.setProperty('--u', Math.min(S, 1.9, stage.clientWidth / 620) + 'px'); boardKey = ''; if (BTL) UI.draw(); }
 (function boot() {
   try { initGl(); } catch (e) { $('msg').hidden = false; return; } glc.addEventListener('webglcontextlost', e => e.preventDefault()); glc.addEventListener('webglcontextrestored', () => { tgt = []; initGl(); sized(); });
   SND.set(SAVE.sound); OPT.fast = SAVE.fast; setHero(HEROES.fox); paintFaces(); sized(); showHome(); let n = 0; const iv = setInterval(() => { if (FOX.ready && BOSS.ready || ++n > 60) { clearInterval(iv); paintFaces(); putFaces(document); if (BTL) UI.draw(); } }, 150); new ResizeObserver(sized).observe(stage); requestAnimationFrame(frame); window.ready = 1;
