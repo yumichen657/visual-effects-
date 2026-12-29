@@ -1,16 +1,16 @@
 // ==================== 規則：即時戰鬥（完全不管畫面，Node 也能跑，機器人就是這樣試玩的） ====================
 // 敵人一直出小招；每隔幾招會停下來「蓄力」，擺出前搖，閃一下之後才出手。
-// 只有蓄力的那一下能用應對牌：看前搖決定用哪一張，閃光的瞬間按下去。
-//   太早按 → 揮空，應對牌鎖一下　　按對 → 化解＋獎勵　　按錯 → 兩倍傷害　　沒按 → 照原本的傷害
+// 只有蓄力的那一下能用應對牌：看前搖決定用哪一張，拖到被瞄準的人身上，閃光的瞬間放開。
+//   太早放 → 揮空，應對牌鎖一下　　用對 → 化解＋獎勵　　用錯 → 兩倍傷害　　沒用 → 照原本的傷害
 // tick(dt) 往前走一小段時間，發生的事都放進 ev，畫面照著演
 
 const NAT = {                                           // 六種蓄力攻擊，一種只怕一張牌
-  dash:   { n: '突', d: '直直衝過來，同一排都會被撞到', card: 'parry' },
-  wave:   { n: '波', d: '一整片掃過來，全隊都會中', card: 'dome' },
-  heavy:  { n: '重', d: '很痛的一下，只打一個人', card: 'dodge' },
-  zone:   { n: '落', d: '打在標記的格子上，也可以走開', card: 'spread' },
-  combo:  { n: '連', d: '對同一個人連打好幾下', card: 'block' },
-  charge: { n: '絕', d: '集氣放大招，全隊重傷', card: 'break' },
+  dash:   { n: '突', s: '直衝', d: '直直衝過來，同一排都會被撞到', card: 'parry' },
+  wave:   { n: '波', s: '橫掃', d: '一整片掃過來，全隊都會中', card: 'dome' },
+  heavy:  { n: '重', s: '重擊', d: '很痛的一下，只打一個人', card: 'dodge' },
+  zone:   { n: '落', s: '打格子', d: '打在標記的格子上，也可以走開', card: 'spread' },
+  combo:  { n: '連', s: '連打', d: '對同一個人連打好幾下', card: 'block' },
+  charge: { n: '絕', s: '集氣', d: '集氣放大招，全隊重傷', card: 'break' },
 };
 const RESP = {                                          // 應對牌：六張一直都在，不用抽
   parry:  { n: '彈反', nat: 'dash', d: '把衝刺彈開，反擊 20，被瞄準的人馬上免費放一招攻擊。' },
@@ -21,23 +21,23 @@ const RESP = {                                          // 應對牌：六張一
   break:  { n: '斷招', nat: 'charge', d: '衝過去打斷，造成 30 傷害。' },
 };
 const CARDS = {                                         // 強化牌：每 7 秒抽一張，手上最多 4 張
-  heal:  { n: '療傷', c: 1, x: 3, s: '回復 28', d: '血最少的人回復 28。有人倒下的話，讓他用 28 血站起來。', any: 1 },
-  fire:  { n: '燃勢', c: 1, x: 2, s: '下一招 +60%', d: '選中的角色下一招傷害 +60%。', any: 1 },
-  wall:  { n: '鐵壁', c: 1, x: 2, s: '20 護盾', d: '被瞄準的人（沒有就是血最少的人）20 護盾。', any: 1 },
+  heal:  { n: '療傷', c: 1, x: 3, s: '回復 28', d: '他回復 28。拖給倒下的人，讓他用 28 血站起來。', any: 1 },
+  fire:  { n: '燃勢', c: 1, x: 2, s: '下一招 +60%', d: '他的下一招傷害 +60%。', any: 1 },
+  wall:  { n: '鐵壁', c: 1, x: 2, s: '20 護盾', d: '放在誰身上，誰就有 20 護盾。', any: 1 },
   qi:    { n: '回氣', c: 0, x: 2, s: '氣 +3', d: '氣 +3。' },
-  again: { n: '連攜', c: 0, x: 2, s: '冷卻歸零', d: '選中的角色所有技能冷卻歸零。', any: 1 },
-  bait:  { n: '挑釁', c: 0, x: 1, s: '引誘 8 秒', d: '8 秒內敵人只打選中的角色，他受傷減半。', any: 1 },
+  again: { n: '連攜', c: 0, x: 2, s: '冷卻歸零', d: '他的所有技能冷卻歸零。', any: 1 },
+  bait:  { n: '挑釁', c: 0, x: 1, s: '引誘 8 秒', d: '8 秒內敵人只打他，他受傷減半。', any: 1 },
   look:  { n: '洞察', c: 0, x: 1, s: '看穿下一次', d: '下一次蓄力會標出該用哪張牌，反應時間也變長。' },
   pose:  { n: '破綻', c: 1, x: 1, s: '架勢 +1', d: '敵人架勢 +1。' },
 };
 const JOBS = { atk: { n: '攻', d: '傷害 +20%，被打也 +10%' }, def: { n: '守', d: '被打 −35%，容易被盯上；會替同一排後面的人擋單體攻擊' }, sup: { n: '援', d: '補血和護盾 +25%，普攻會順便補血' } };
 const DEB = { bleed: { n: '流血' }, numb: { n: '震麻' }, web: { n: '纏絲' } };
-const DIFF = {                                          // win：閃光後有幾秒可以按　wind：前搖擺多久　gap：小招間隔
-  easy:   { n: '入門', hp: .85, dmg: .72, win: .95, wind: [1.5, 2.2], gap: [.8, 1.3], small: [4, 6], d: '蓄力時會標出該用哪張牌，只要抓時機。閃光後有 0.95 秒' },
-  normal: { n: '普通', hp: 1, dmg: .95, win: .68, wind: [1.2, 2.3], gap: [.5, .95], small: [4, 6], d: '第一次看到的招會標出該用的牌，之後要自己認。閃光後有 0.68 秒' },
-  hard:   { n: '困難', hp: 1.15, dmg: 1.08, win: .5, wind: [.9, 2.5], gap: [.42, .75], small: [3, 6], d: '什麼都不提示，只看前搖。閃光後有 0.5 秒' },
+const DIFF = {                                          // win：閃光後有幾秒可以放牌　wind：前搖擺多久　gap：小招間隔
+  easy:   { n: '入門', hp: .85, dmg: .72, win: 1.2, wind: [1.5, 2.2], gap: [.8, 1.3], small: [4, 6], d: '蓄力時會標出該用哪張牌，只要抓時機。閃光後有 1.2 秒' },
+  normal: { n: '普通', hp: 1, dmg: .95, win: .9, wind: [1.2, 2.3], gap: [.5, .95], small: [4, 6], d: '第一次看到的招會標出該用的牌，之後要自己認。閃光後有 0.9 秒' },
+  hard:   { n: '困難', hp: 1.15, dmg: 1.08, win: .65, wind: [.9, 2.5], gap: [.42, .75], small: [3, 6], d: '什麼都不提示，只看前搖。閃光後有 0.65 秒' },
 };
-const QI_MAX = 10, QI_T = 1.55, HAND_MAX = 4, DRAW_T = 7, POISE = 3, RAGE = .45, FURY = 170, SKR = 1.18, DASH = .15, BACK = .3, CD = [0, 5, 9, 17], EARLY = .12;      // SKR 技能播放速度；DASH 衝過去、BACK 跳回來要幾秒；EARLY 閃光前多早按還算
+const QI_MAX = 10, QI_T = 1.55, HAND_MAX = 4, DRAW_T = 7, POISE = 3, RAGE = .45, FURY = 170, SKR = 1.18, DASH = .15, BACK = .3, CD = [0, 5, 9, 17], EARLY = .12;      // SKR 技能播放速度；DASH 衝過去、BACK 跳回來要幾秒；EARLY 閃光前多早放還算
 
 // 能站的格子：4 排（由遠到近）× 5 格（0 離敵人最遠）。HIGH 是高台，站上去打人比較痛
 const ROWS = 4, COLS = 5, HIGH = [[2, 1], [2, 2], [1, 4]], HIGHUP = 1.1, isHigh = (r, k) => HIGH.some(q => q[0] === r && q[1] === k), nearF = k => .92 + .16 * k / (COLS - 1);
@@ -115,7 +115,7 @@ class Fight {
     let m = A.find(h => h.taunt > 0) || this.team[f.main]; if (m.hp <= 0) m = A[0]; if (!m) return []; const g = m.taunt > 0 ? null : this.guardFor(m); if (g) return [g.i]; return n !== 'dash' || m.job === 'def' ? [m.i] : [m, ...A.filter(h => h !== m && h.tile[0] === m.tile[0])].map(h => h.i);
   }
   goHit(n) {
-    const f = this.foe, mv = f.mv, R = this.resp, last = n === mv.hit.length - 1; if (n === 0) { f.aim = this.aim(); f.out = !f.aim.length ? R && R.ok ? 'spread' : 'miss' : !R ? 'hit' : R.ok ? R.k : 'wrong'; f.lead = R && R.k === 'break' && R.ok ? R.by : f.aim.length ? f.aim[0] : this.alive[0].i; this.seen[mv.id] = 1; if (f.out === 'hit') this.stat.none++; this.e('resolve', { mv, out: f.out, lead: f.lead, aim: f.aim }); if (R && R.ok) this.reward(f.out); if (f.st !== 'go') return; }
+    const f = this.foe, mv = f.mv, R = this.resp, last = n === mv.hit.length - 1; if (n === 0) { f.aim = this.aimOf(R ? R.by : null); f.out = !f.aim.length ? R && R.ok ? 'spread' : 'miss' : !R ? 'hit' : R.ok ? R.k : 'wrong'; f.lead = R && R.k === 'break' && R.ok ? R.by : f.aim.length ? f.aim[0] : this.alive[0].i; this.seen[mv.id] = 1; if (f.out === 'hit') this.stat.none++; this.e('resolve', { mv, out: f.out, lead: f.lead, aim: f.aim }); if (R && R.ok) this.reward(f.out); if (f.st !== 'go') return; }
     if (f.out === 'block') { this.hurtFoe(8, 'counter', f.lead, last); this.e('blocked', { i: f.lead, n, last }); return; } if (f.out !== 'hit' && f.out !== 'wrong') return; const res = []; for (const i of f.aim) { const h = this.team[i]; if (h.hp <= 0) continue; const r = this.strike(h, mv.dmg[n] * BIG * (f.out === 'wrong' ? 2 : 1)); if (!r.down && r.v > 0 && last && (mv.nat === 'heavy' || mv.nat === 'charge')) { const b = { crimson: 'bleed', brute: 'numb', puppet: 'web' }[f.id]; h.deb[b] = 8; r.deb = b; } res.push(r); } this.e('gohit', { n, last, mv, res, wrong: f.out === 'wrong' }); this.thorns();
   }
   reward(out) {
@@ -129,10 +129,14 @@ class Fight {
   }
 
   // ---------- 玩家 ----------
-  press(k) {                                            // 按應對牌。回傳 '' 代表有效，不然就是原因
+  aimOf(to) { const A = this.aim(); return to != null && A.includes(to) ? [to, ...A.filter(i => i !== to)] : A; }
+  needs(i) {                                            // 這張應對牌可以放在誰身上：打一個人的招只能給被瞄準的人，打全隊的給誰都行
+    const f = this.foe, h = this.team[i]; if (!h || h.hp <= 0) return false; if (f.st !== 'wind' && f.st !== 'go') return true; const A = this.aim(); return !A.length || ['wave', 'charge', 'zone'].includes(f.mv.nat) || A.includes(i);
+  }
+  press(k, to) {                                        // 應對牌放到第 to 個人身上。回傳 '' 代表有效，不然就是原因
     const f = this.foe; if (this.over) return 'over'; if (this.lock > 0) return 'lock'; if (f.st !== 'wind' && f.st !== 'go') { this.lock = .35; return 'none'; } if (this.resp || f.st === 'go' && f.n > 0) return 'done';
-    if (f.st === 'wind' && f.dur - f.t > EARLY) { this.lock = .8; this.stat.early++; this.e('whiff', { k, i: this.aim()[0] }); return 'early'; }
-    const rt = f.st === 'go' ? f.t : 0, ok = RESP[k].nat === f.mv.nat, by = this.team[this.sel].hp > 0 ? this.sel : this.alive[0].i; this.resp = { k, ok, rt, by }; this.stat[ok ? 'right' : 'wrong']++; if (ok && rt > .05) this.stat.best = Math.min(this.stat.best, rt); this.e('resp', { k, ok, rt, by, aim: this.aim(), left: f.st === 'go' ? f.win - f.t : f.win + f.dur - f.t }); return '';
+    if (f.st === 'wind' && f.dur - f.t > EARLY) { this.lock = .8; this.stat.early++; this.e('whiff', { k, i: to != null ? to : this.aim()[0] }); return 'early'; }
+    if (to != null && !this.needs(to)) return 'who'; const rt = f.st === 'go' ? f.t : 0, ok = RESP[k].nat === f.mv.nat, A0 = this.aim(), by = to != null ? to : A0.length ? A0[0] : this.alive[0].i; this.resp = { k, ok, rt, by }; this.stat[ok ? 'right' : 'wrong']++; if (ok && rt > .05) this.stat.best = Math.min(this.stat.best, rt); this.e('resp', { k, ok, rt, by, aim: this.aimOf(by), left: f.st === 'go' ? f.win - f.t : f.win + f.dur - f.t }); return '';
   }
   cost(h, k) { return skillOf(h.id, h.job, k).c + (h.deb.numb ? 1 : 0); }
   canSkill(i, k) { const h = this.team[i]; if (this.over) return '結束了'; if (h.hp <= 0) return '倒下'; if (h.cd[h.job + k] > 0) return '冷卻'; if (h.act && h.act.kind === 'skill') return '出招中'; if (h.air > 0) return '移動中'; if (this.qi < this.cost(h, k)) return '氣不夠'; return ''; }
@@ -154,7 +158,7 @@ class Fight {
   canMove(i) { const h = this.team[i]; return h.hp > 0 && !this.over && h.mv <= 0 && !(h.act && h.act.kind === 'skill') && h.air <= 0; }
   move(i, r, k) { const h = this.team[i]; if (!this.canMove(i) || h.tile[0] === r && h.tile[1] === k) return false; const o = this.team.find(q => q !== h && q.tile[0] === r && q.tile[1] === k), from = h.tile.slice(); h.tile = [r, k]; h.air = .28; h.mv = 1.1; h.act = null; h.wait = .45; if (o) { o.tile = from; o.air = .28; if (o.act && o.act.kind === 'basic') o.act = null; } this.e('move', { i, o: o ? o.i : -1 }); return true; }
   draw(n) { for (let i = 0; i < n; i++) { if (this.hand.length >= HAND_MAX) break; if (!this.deck.length) { this.deck = this.shuffle(this.disc); this.disc = []; } if (!this.deck.length) break; const k = this.deck.pop(); this.hand.push(k); this.e('draw', { k }); } }
-  who(k) { const A = this.team[this.sel]; if (k === 'heal') return this.team.find(h => h.hp <= 0) || this.lowest(); if (k === 'wall') { const a = this.aim(); return a.length ? this.team[a[0]] : this.lowest(); } return A.hp > 0 ? A : this.alive[0]; }      // 直接點牌的話會給誰
+  who(k) { const A = this.team[this.sel] || this.alive[0]; if (k === 'heal') return this.team.find(h => h.hp <= 0) || this.lowest(); if (k === 'wall') { const a = this.aim(); return a.length ? this.team[a[0]] : this.lowest(); } return A.hp > 0 ? A : this.alive[0]; }      // 直接點牌的話會給誰
   card(n, to) {
     const k = this.hand[n], C = CARDS[k]; if (!C || this.over || this.qi < C.c) return false; const h = to != null && C.any ? this.team[to] : this.who(k); if (C.any && h.hp <= 0 && k !== 'heal') return false; this.qi -= C.c; this.hand.splice(n, 1); this.disc.push(k); this.e('card', { k, to: C.any ? h.i : -1 });
     if (k === 'heal') { if (h.hp <= 0) { h.hp = 28; h.wait = .8; this.e('up', { i: h.i }); this.e('heal', { i: h.i, v: 28 }); } else this.heal(h, 28); } if (k === 'fire') { h.buff += 60; this.e('buff', { i: h.i, v: 60 }); } if (k === 'wall') { h.sh += 20; h.last = 0; this.e('sh', { i: h.i, v: 20 }); } if (k === 'qi') this.qi = Math.min(QI_MAX, this.qi + 3); if (k === 'again') h.cd = {}; if (k === 'bait') { for (const t of this.team) t.taunt = 0; h.taunt = 8; h.baited = 1; } if (k === 'look') { this.look = 1; if (this.foe.st === 'wind') { this.known = 1; this.look = 0; this.foe.win = this.dk.win * 1.5; this.e('known'); } } if (k === 'pose') this.poise(1); return true;

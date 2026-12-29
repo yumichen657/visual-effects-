@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>月湖決鬥：應對牌</title>
-<meta name="description" content="三個角色對一個敵人的即時戰鬥。敵人蓄力時看懂前搖，白光一閃馬上按對應對牌；按錯會受到兩倍傷害。">
+<meta name="description" content="三個角色對一個敵人的即時戰鬥。敵人蓄力時看懂前搖，把對的牌拖到被瞄準的人身上，白光一閃就放開；用錯會受到兩倍傷害。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@900&display=swap">
 <link rel="stylesheet" href="css/card.css">
 </head>
@@ -19,13 +19,16 @@
 <div id="app">
   <div id="stage"><canvas id="gl" role="img" aria-label="三名角色在湖上的石板和敵人對戰"></canvas><canvas id="ui" aria-hidden="true"></canvas><p id="msg" hidden>這個瀏覽器不支援 WebGL2，無法顯示畫面。請更新瀏覽器再試一次。</p></div>
 
+  <div id="slow" aria-hidden="true"></div>
+
   <!-- 戰鬥中的介面 -->
   <div id="hud" hidden>
     <div id="foeBox"><div class="bar"><i id="foeLag"></i><i id="foeNow"></i></div><div class="ln"><b id="foeN"></b><span id="foeS"></span><span id="foeP" aria-label="架勢"></span></div></div>
     <div id="warn" hidden></div>
     <div id="hand" aria-label="強化牌"></div>
     <div id="team"></div>
-    <div id="mid"><div id="qi"></div><div id="row"><div id="jobs"></div><div id="skills"></div></div></div>
+    <div id="qi"></div>
+    <div id="menu" role="group" aria-label="職業和技能" hidden><div id="jobs"></div><div id="skills"></div></div>
     <div id="resp" aria-label="應對牌"></div>
     <button type="button" id="pauseB" aria-label="暫停">暫停</button>
   </div>

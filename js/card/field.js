@@ -100,8 +100,10 @@ function burstAt(x, y, kind, pal) { const g = gy; gy = y; if (kind === 'rock') {
 
 // ---------- 每一格 ----------
 const MARKS = []; let FROZEN = false;
+let RAWDT = 0, BULLET = 1; const SLOW = .12;               // 點角色選技能時，全場剩 12% 的速度
 let slowF = 1, slowFT = 0; const slowmo = (k, t) => { slowF = k; slowFT = t; };      // 化解成功時全場慢一下
 function tickField(dt) {
+  RAWDT = dt; const want = UIS.sel >= 0 && BTL && !BTL.over ? SLOW : 1; BULLET += (want - BULLET) * Math.min(1, dt * (want < 1 ? 16 : 11)); if (Math.abs(want - BULLET) < .01) BULLET = want; dt *= BULLET;
   if (slowFT > 0) { slowFT -= dt; dt *= slowF; }
   clock += dt; if (BTL) { fightTick(dt); } G.blood += ((G.bloodTo || 0) - G.blood) * Math.min(1, dt * 1.5); FROZEN = !!(BTL && BTL.freeze > 0); el = PAL.light; foeTickF(dt); for (const C of HC) heroTickF(C, dt);
   for (const m of MARKS) m.age += dt; for (let i = MARKS.length - 1; i >= 0; i--) if (MARKS[i].age > MARKS[i].T + .12) MARKS.splice(i, 1); FXC.props.forEach(q => { q.age += dt; }); FXC.props = FXC.props.filter(q => q.age < q.life);
@@ -166,6 +168,7 @@ function drawMarks() {
   const k = .5 + .5 * Math.sin(clock * 9), b = BTL; for (const m of MARKS) { const t = tileQuad(...m.tile, 5), p = clamp(m.age / m.T, 0, 1), [x, y] = tileXY(...m.tile); shape(t, `rgba(214,60,54,${.16 + .2 * p})`); line([...t, t[0]], 2, `rgba(255,160,140,${.55 + .4 * p})`); ellipse(x, y, FD.step * (.52 - .3 * p), 2.4, `rgba(255,214,196,${.4 + .5 * p})`); }
   if (b && (b.foe.st === 'wind' || b.foe.st === 'go' && b.foe.n < 1)) { if (b.known) for (const T of b.foe.tiles) { const t = tileQuad(...T, 4); c.save(); shape(t, `rgba(200,40,50,${.4 + .16 * k})`); c.beginPath(); t.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...p)); c.clip(); for (let i = -2; i < 8; i++) line([[t[0][0] + i * 26, t[0][1]], [t[0][0] + i * 26 + 40, t[3][1]]], 6, 'rgba(255,170,150,.34)'); c.restore(); line([...t, t[0]], 2.6, `rgba(255,150,130,${.7 + .3 * k})`); }
     for (const i of b.aim()) { const C = HC[i], R = FD.step * .44; for (let m = 0; m < 4; m++) ellipse(C.x, C.y, R + 3 * k, 4, '#ff7a68', m * TAU / 4 + clock, m * TAU / 4 + clock + .95); } }
+  if (UIS.card && b && !b.over) for (const C of HC) { if (!canTake(UIS.card, C.i)) continue; const on1 = UIS.card.to === C.i, R = FD.step * (on1 ? .5 : .42); if (on1) { const g = c.createLinearGradient(0, C.to[1] - 170, 0, C.to[1] + 10); g.addColorStop(0, 'rgba(255,240,205,0)'); g.addColorStop(1, 'rgba(255,240,205,.5)'); c.fillStyle = g; c.fillRect(C.to[0] - R, C.to[1] - 170, R * 2, 174); c.fillStyle = 'rgba(255,240,205,.42)'; c.beginPath(); c.ellipse(C.to[0], C.to[1], R, R * .52, 0, 0, TAU); c.fill(); } ellipse(C.to[0], C.to[1], R, on1 ? 6 : 3, `rgba(255,240,205,${on1 ? 1 : .5 + .3 * k})`); }
   if (UIS.sel >= 0 && b && !b.over && HC[UIS.sel] && !HC[UIS.sel].down) { const C = HC[UIS.sel]; ellipse(C.to[0], C.to[1], FD.step * .38, 2.6, 'rgba(255,255,255,.9)'); } if (UIS.drag) eachTile((r, q) => { const t = tileQuad(r, q, 5), on1 = UIS.hover && UIS.hover[0] === r && UIS.hover[1] === q; shape(t, `rgba(243,234,210,${on1 ? .42 : isHigh(r, q) ? .2 : .1})`); line([...t, t[0]], on1 ? 4 : 1.8, 'rgba(243,234,210,.8)'); });
 }
 const greens = mk(), grx = greens.getContext('2d');      // 遮罩：角色紅、敵人綠（給火焰判斷誰在前面、誰要被照亮）
@@ -190,10 +193,14 @@ function drawField() {
   const R = HC.find(C => C.move && C.move.legacy && C.move.name === RIFT); if (R) { load(R); const y = gy + bY; gy = 1e5; bY = y - 1e5; drawGl(); u.setTransform(1, 0, 0, 1, 0, 0); CTX = null; } else { move = null; gy = 1e5; el = PAL.light; drawGl(); } gy = rowY(MIDR); CTX = null;
 }
 function drawTag(C, h) {                                 // 腳下的血條和職業
-  if (C.act && C.act.stage && C.act.ph === 'play') return; c.save(); c.translate(C.x, C.y + 20); const k = .72 / FD.z; c.scale(k, k); const w = 62; c.fillStyle = 'rgba(3,10,14,.8)'; c.fillRect(-w / 2 - 1.5, -1.5, w + 3, 8); c.fillStyle = h.hp / h.max > .35 ? '#cfe6d6' : '#ff8d7a'; c.fillRect(-w / 2, 0, w * h.hp / h.max, 5); if (h.sh >= 1) { c.fillStyle = '#8fd0ff'; c.fillRect(-w / 2, -4, w * Math.min(1, h.sh / 40), 2.6); } c.fillStyle = '#f3ead2'; c.beginPath(); c.arc(-w / 2 - 9, 2, 9.5, 0, TAU); c.fill(); icon(h.job, -w / 2 - 9, 2, 14, '#132029'); c.restore();
+  if (C.act && C.act.stage && C.act.ph === 'play') return; c.save(); c.translate(C.x, C.y + 20); const k = Math.min(1.7, .72 / FD.z); c.scale(k, k); const w = 62; c.fillStyle = 'rgba(3,10,14,.8)'; c.fillRect(-w / 2 - 1.5, -1.5, w + 3, 8); c.fillStyle = h.hp / h.max > .35 ? '#cfe6d6' : '#ff8d7a'; c.fillRect(-w / 2, 0, w * h.hp / h.max, 5); if (h.sh >= 1) { c.fillStyle = '#8fd0ff'; c.fillRect(-w / 2, -4, w * Math.min(1, h.sh / 40), 2.6); } c.fillStyle = '#f3ead2'; c.beginPath(); c.arc(-w / 2 - 9, 2, 9.5, 0, TAU); c.fill(); icon(h.job, -w / 2 - 9, 2, 14, '#132029'); c.restore();
 }
 let RING = false;
+const toWorld = (x, y) => [(x - vw / 2) / cam.z + cam.x, (y - vh / 2) / cam.z + cam.y], toScreen = (X, Y) => [(X - cam.x) * cam.z + vw / 2, (Y - cam.y) * cam.z + vh / 2];
+function heroNear(x, y, grow = 1, ok = () => true) {     // 離哪個角色最近。拖牌的時候範圍放大，不用很準
+  const [X, Y] = toWorld(x, y); let best = null, bd = 1; for (const C of HC) { if (!ok(C.i)) continue; for (const [px0, py0] of [C.to, [C.x, C.y - C.h]]) { const d = Math.hypot((X - px0) / (50 * grow), (Y - py0 + 52) / (78 * grow)); if (d < bd) { bd = d; best = C.i; } } } return best;
+}
 function pickAt(x, y) {                                 // 點到誰、點到哪一格（輸入是螢幕的邏輯座標）
-  const X = (x - vw / 2) / cam.z + cam.x, Y = (y - vh / 2) / cam.z + cam.y; let best = null, bd = 1e9; for (const C of HC) { const dx = Math.abs(X - C.to[0]), dy = C.to[1] + 22 - Y; if (dx < 50 && dy > 0 && dy < 140) { const d = dx - C.to[1] * .2; if (d < bd) { bd = d; best = C.i; } } }
+  const [X, Y] = toWorld(x, y), best = heroNear(x, y);
   let tile = null; eachTile((r, k) => { const t = tileQuad(r, k), h = tileH(r, k); t[0][1] += h; t[1][1] += h; const v = (Y - t[3][1]) / (t[0][1] - t[3][1]); if (v >= 0 && v < 1 && X >= lerp(t[3][0], t[0][0], v) && X < lerp(t[2][0], t[1][0], v)) tile = [r, k]; }); return { hero: best, tile };
 }
