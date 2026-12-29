@@ -39,6 +39,9 @@ const DIFF = {                                          // win：閃光後有幾
 };
 const QI_MAX = 10, QI_T = 1.55, HAND_MAX = 4, DRAW_T = 7, POISE = 3, RAGE = .45, FURY = 170, SKR = 1.18, DASH = .15, BACK = .3, CD = [0, 5, 9, 17], EARLY = .12;      // SKR 技能播放速度；DASH 衝過去、BACK 跳回來要幾秒；EARLY 閃光前多早按還算
 
+// 能站的格子：4 排（由遠到近）× 5 格（0 離敵人最遠）。HIGH 是高台，站上去打人比較痛
+const ROWS = 4, COLS = 5, HIGH = [[2, 1], [2, 2], [1, 4]], HIGHUP = 1.1, isHigh = (r, k) => HIGH.some(q => q[0] === r && q[1] === k), nearF = k => .92 + .16 * k / (COLS - 1);
+
 const opsOf = sk => sk.ops || (sk.ops = sk.op.split(';').map(s => { const a = s.trim().split(/\s+/); if (a[0] === 'dmg') { const l = []; for (const q of a.slice(1)) { const [v, n] = q.split('*').map(Number); for (let i = 0; i < (n || 1); i++) l.push(v); } return ['dmg', l]; } return a.map(q => isNaN(q) ? q : +q); }));
 const skillOf = (h, j, i) => HEROES[h].skills[j][i];
 const secs = s => s.split(';').map(q => q.trim().split(/\s+/)).filter(q => q[0]);
@@ -82,18 +85,18 @@ class Fight {
     const A = h.act; if (A) { A.t += dt; while (A.n < A.hits.length && A.t >= A.hits[A.n]) { if (!this.over) this.hurtFoe(A.dmg[A.n], A.kind, h.i, A.n === A.hits.length - 1); A.n++; } if (!A.fxd && A.t >= A.at) { A.fxd = 1; if (A.sk) this.effects(h, A.sk, A.up); else if (h.job === 'sup') { const t = this.lowest(); if (t && t.hp < t.max) { t.hp = Math.min(t.max, t.hp + 3); this.e('heal', { i: t.i, v: 3, small: 1 }); } } } if (A.t >= A.dur) { h.act = null; h.wait = { atk: .75, def: 1.1, sup: 1 }[h.job]; } return; }
     if ((h.wait -= dt) <= 0 && !this.practice) { const b = HEROES[h.id].basic, m = timing(b, 1), k = this.mul(h, 0); h.act = { kind: 'basic', t: 0, dur: m.dur, hits: m.hits, dmg: b.dmg.map(d => d * k), n: 0, at: .4 }; this.e('basic', { i: h.i }); }
   }
-  mul(h, use) { const f = this.foe; let m = (h.job === 'atk' ? 1.2 : 1) * [.92, 1, 1.08][h.tile[1]] * (h.deb.web ? .65 : 1); if (use) { m *= 1 + h.buff / 100 + (this.nextBy !== h.i ? this.next / 100 : 0); h.buff = 0; if (this.nextBy !== h.i) this.next = 0; } return m; }
+  mul(h, use) { const f = this.foe; let m = (h.job === 'atk' ? 1.2 : 1) * nearF(h.tile[1]) * (isHigh(...h.tile) ? HIGHUP : 1) * (h.deb.web ? .65 : 1); if (use) { m *= 1 + h.buff / 100 + (this.nextBy !== h.i ? this.next / 100 : 0); h.buff = 0; if (this.nextBy !== h.i) this.next = 0; } return m; }
   hurtFoe(d, by, i, big) { const f = this.foe; d = Math.round(d * (f.vul > 0 ? 1.25 : 1) * (f.st === 'stun' && f.broken ? 1.5 : f.open > 0 ? 1.2 : 1)); if (this.practice) { this.e('dmg', { v: d, by, i, big }); return; } d = Math.min(f.hp, Math.max(1, d)); f.hp -= d; this.stat.dealt += d; this.e('dmg', { v: d, by, i, big }); if (!f.rage && f.hp < f.max * RAGE && f.hp > 0) { f.rage = 1; this.e('rage'); } }
   end() { if (this.over) return true; if (this.foe.hp <= 0) { this.over = 'win'; this.e('win'); return true; } if (!this.alive.length) { this.over = 'lose'; this.e('lose'); return true; } return false; }
 
   // ---------- 敵人 ----------
   aggro() { const A = this.alive, T = A.find(h => h.taunt > 0); if (T) return T; const w = A.map(h => h.job === 'def' ? 3 : 1); let r = this.rnd() * w.reduce((a, b) => a + b, 0); for (let k = 0; k < A.length; k++) { r -= w[k]; if (r <= 0) return A[k]; } return A[0]; }
   small() {
-    const f = this.foe, L = FOES[f.id].small; if (!this.sbag.length) this.sbag = this.shuffle(L.map((_, i) => i)); const s = L[this.sbag.pop()], m = this.aggro(), T = [m.tile.slice()]; if (s.mode === 'row') for (let k = 0; k < 3; k++) if (k !== m.tile[1]) T.push([m.tile[0], k]);
-    if (s.mode === 'two') { const o = this.alive.filter(h => h !== m); T.push(o.length ? o[Math.floor(this.rnd() * o.length)].tile.slice() : [(m.tile[0] + 1) % 3, m.tile[1]]); } const k = secs(s.keys); f.st = 'small'; f.t = 0; f.sm = s; f.tiles = T; f.done = 0; f.dur = +k[k.length - 1][0]; this.left--; this.e('small', { s, tiles: T, main: m.i });
+    const f = this.foe, L = FOES[f.id].small; if (!this.sbag.length) this.sbag = this.shuffle(L.map((_, i) => i)); const s = L[this.sbag.pop()], m = this.aggro(), T = [m.tile.slice()]; if (s.mode === 'row') for (let k = 0; k < COLS; k++) if (k !== m.tile[1]) T.push([m.tile[0], k]);
+    if (s.mode === 'two') { const o = this.alive.filter(h => h !== m); T.push(o.length ? o[Math.floor(this.rnd() * o.length)].tile.slice() : [(m.tile[0] + 1) % ROWS, m.tile[1]]); } const k = secs(s.keys); f.st = 'small'; f.t = 0; f.sm = s; f.tiles = T; f.done = 0; f.dur = +k[k.length - 1][0]; this.left--; this.e('small', { s, tiles: T, main: m.i });
   }
   guardFor(m) { return this.alive.filter(h => h !== m && h.job === 'def' && h.tile[0] === m.tile[0] && h.tile[1] > m.tile[1] && !this.away(h)).sort((a, b) => b.tile[1] - a.tile[1])[0]; } away(h) { return !!(h.act && h.act.away); }
-  foeDmg(h, d) { const f = this.foe; return Math.max(1, Math.round(d * this.dk.dmg * (f.weak > 0 ? .75 : 1) * (f.rage ? 1.12 : 1) * (1 + Math.max(0, this.t - FURY) * .012) * { atk: 1.1, def: .65, sup: 1 }[h.job] * [.92, 1, 1.08][h.tile[1]] * (h.tough > 0 || h.taunt > 0 && h.baited ? .5 : 1))); }
+  foeDmg(h, d) { const f = this.foe; return Math.max(1, Math.round(d * this.dk.dmg * (f.weak > 0 ? .75 : 1) * (f.rage ? 1.12 : 1) * (1 + Math.max(0, this.t - FURY) * .012) * { atk: 1.1, def: .65, sup: 1 }[h.job] * nearF(h.tile[1]) * (h.tough > 0 || h.taunt > 0 && h.baited ? .5 : 1))); }
   strike(h, d0, small) {                                // 打到一個人：先看閃避、再扣護盾、最後扣血
     const r = { i: h.i }; h.last = 0; if (h.thorn) this.thornN = (this.thornN || 0) + h.thorn; if (h.dodge > 0) { if (!small || h.dodgeT > 0) { r.dodge = 1; h.dodge--; return r; } } let d = this.foeDmg(h, d0); const a = Math.min(Math.ceil(h.sh), d); h.sh = Math.max(0, h.sh - a); d -= a; r.sh = a; if (this.practice) { r.v = d; return r; } d = Math.min(d, Math.ceil(h.hp)); h.hp -= d; r.v = d; this.stat.taken += d; if (h.hp <= 0) { h.hp = 0; r.down = 1; h.act = null; h.sh = h.buff = h.thorn = h.taunt = h.dodge = 0; h.deb = {}; } return r;
   }
@@ -104,7 +107,7 @@ class Fight {
   }
   wind() {
     const f = this.foe, F = FOES[f.id], D = this.dk; if (!this.bag.length) { this.bag = this.shuffle(F.moves.map((_, i) => i)); if (this.lastMv === this.bag[this.bag.length - 1]) this.bag.unshift(this.bag.pop()); } const i = this.bag.pop(), mv = F.moves[i]; this.lastMv = i; const m = this.aggro(), tiles = [];
-    if (mv.nat === 'zone') { const all = []; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (a !== m.tile[0] || b !== m.tile[1]) all.push([a, b]); this.shuffle(all); all.sort((a, b) => !!this.heroAt(...b) - !!this.heroAt(...a)); tiles.push(m.tile.slice(), all[0], all[1], all[7]); }
+    if (mv.nat === 'zone') { const add = (r, k) => { if (r >= 0 && r < ROWS && k >= 0 && k < COLS && !tiles.some(t => t[0] === r && t[1] === k)) tiles.push([r, k]); }; for (const h of this.alive) add(...h.tile); for (const h of this.alive) { const n = this.shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]); let got = 0; for (const [a, b] of n) { const c0 = tiles.length; add(h.tile[0] + a, h.tile[1] + b); if (tiles.length > c0 && ++got === 2) break; } } }
     f.st = 'wind'; f.t = 0; f.mv = mv; f.main = m.i; f.tiles = tiles; f.win = D.win * (this.look ? 1.5 : 1); f.dur = this.range(D.wind) * (this.chain ? .7 : 1); this.known = this.diff === 'easy' || this.practice || this.look || this.diff === 'normal' && !this.seen[mv.id] ? 1 : 0; this.look = 0; this.resp = null; this.e('wind', { mv, i, dur: f.dur, known: this.known, chain: this.chain ? 1 : 0 });
   }
   aim() {                                               // 這一下會打到誰（會跟著移動改變）

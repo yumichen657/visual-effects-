@@ -7,12 +7,12 @@ const { Fight, HEROES, FOES, CARDS, NAT, RESP, opsOf, skillOf } = ctx.R, IDS = O
 // read 認對前搖的機率　hit 抓到時機的機率　act 幾秒做一件事　dodge 躲小招的機率
 const WHO = { '不按應對': { read: 0, hit: 0, act: 1.6, dodge: .3 }, '新手': { read: .5, hit: .55, act: 3.2, dodge: .1 }, '普通': { read: .75, hit: .8, act: 2.2, dodge: .25 }, '熟練': { read: .95, hit: .95, act: 1.3, dodge: .55 } };
 function play(team, foe, diff, seed, who) {
-  const W = WHO[who], b = new Fight({ team: team.map((id, i) => ({ id, job: ['def', 'atk', 'sup'][i], tile: [[1, 2], [0, 1], [2, 0]][i] })), foe, diff, seed }); let r0 = seed * 7919 % 2147483647; const rnd = () => (r0 = r0 * 48271 % 2147483647) / 2147483647, count = {}; let think = 1, plan = null;
+  const W = WHO[who], b = new Fight({ team: team.map((id, i) => ({ id, job: ['def', 'atk', 'sup'][i], tile: [[1, 3], [2, 1], [3, 0]][i] })), foe, diff, seed }); let r0 = seed * 7919 % 2147483647; const rnd = () => (r0 = r0 * 48271 % 2147483647) / 2147483647, count = {}; let think = 1, plan = null;
   while (!b.over && b.t < 420) {
     b.tick(1 / 30); for (const e of b.flush()) {
       if (e.t === 'wind') plan = rnd() < (W.read ? (e.known ? .97 : W.read) : 0) ? NAT[e.mv.nat].card : W.read ? Object.keys(RESP)[Math.floor(rnd() * 6)] : null;
       if (e.t === 'flash' && plan) { plan = { k: plan, at: rnd() < W.hit ? b.foe.win * (.45 + rnd() * .45) : rnd() < .5 ? 9 : b.foe.win * .9 }; if (plan.at > 1) plan = null; }
-      if (e.t === 'small' && rnd() < W.dodge) { const h = b.team[e.main]; if (b.canMove(h.i)) for (const [r, k] of [[0, 1], [1, 1], [2, 1], [0, 0], [1, 0], [2, 0], [0, 2], [1, 2], [2, 2]]) if (!b.heroAt(r, k) && !e.tiles.some(t => t[0] === r && t[1] === k)) { b.move(h.i, r, k); break; } }
+      if (e.t === 'small' && rnd() < W.dodge) { const h = b.team[e.main]; if (b.canMove(h.i)) for (const [r, k] of [[2, 1], [2, 2], [1, 1], [0, 2], [3, 2], [3, 0], [1, 0], [0, 3], [3, 3]]) if (!b.heroAt(r, k) && !e.tiles.some(t => t[0] === r && t[1] === k)) { b.move(h.i, r, k); break; } }
     }
     if (plan && plan.at && b.foe.st === 'go' && b.foe.t >= plan.at) { b.press(plan.k); plan = null; }
     if ((think -= 1 / 30) > 0) continue; think = W.act * (.6 + rnd() * .8); const low = b.lowest(); if (!low) continue;

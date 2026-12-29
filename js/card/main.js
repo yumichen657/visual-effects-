@@ -6,7 +6,7 @@ const panel = $('panel'), show = (html, cls = '') => { panel.className = cls; pa
 const ORDER = ['brute', 'puppet', 'crimson']; let RUNQ = null, SEE = 'fox', GAL = null;      // RUNQ：連戰打到第幾個
 
 // ---------- 背景：選單後面，三個角色和敵人站在戰場上 ----------
-const START = [[1, 2], [0, 1], [2, 0]], teamOf = () => (SAVE.team.length === 3 ? SAVE.team : ['hammer', 'fox', 'umbrella']);
+const START = [[1, 3], [2, 1], [3, 0]], teamOf = () => (SAVE.team.length === 3 ? SAVE.team : ['hammer', 'fox', 'umbrella']);
 function idleField(foeId) { BTL = null; PAUSED = false; MODE = 'field'; G.blood = G.bloodTo = 0; POPS = []; LATER = []; UIS.sel = -1; setField(teamOf().map((id, i) => ({ id, tile: START[i] })), FOES[foeId] ? foeId : FOES[SAVE.foe] ? SAVE.foe : 'crimson'); $('hud').hidden = true; for (const k of ['warn', 'ban', 'out', 'tip', 'ghost']) $(k).hidden = true; }
 
 function showHome() { GAL = null; RUNQ = null; idleField(); show(`<div class="home"><h1>月湖決鬥</h1><p>三個角色對一個敵人，全程即時。敵人會不停出小招，偶爾停下來蓄力。看懂前搖，等白光一閃，馬上按對應對牌。</p><div class="row"><button type="button" class="main" data-go="team">選角色</button><button type="button" class="btn" data-go="prac">練習應對</button></div><div class="row"><button type="button" class="btn" data-go="rules">規則</button><button type="button" class="btn" data-go="gal">招式一覽</button><button type="button" class="btn" data-go="opt">設定</button></div><a href="classic.html">玩原本的橫版動作《月湖決鬥》</a></div>`, 'left'); }
@@ -23,7 +23,7 @@ function showFoe() {
 }
 function showRules() {
   show(`<div class="row"><h2 style="margin:0">規則</h2><span class="sp"></span><button type="button" class="btn" data-go="${BTL ? 'pause' : 'home'}">返回</button></div>
-<div class="rules"><p><b>小招</b>　敵人不停在打。石板變紅就是要打那裡，拖角色走開可以躲；正在出招的人不會被小招打到。</p><p><b>蓄力</b>　每隔幾招，敵人會停下來擺前搖。<b>只有這一下能用應對牌</b>：先看姿勢認出是哪一種，等白光一閃馬上按。</p><p><b>按的時機</b>　太早按會揮空，應對牌鎖 0.8 秒。按對就化解，還有獎勵。按錯受兩倍傷害。沒把握可以不按，照原本的傷害。</p><p><b>架勢</b>　每化解一次 +1，滿三格就破防：敵人倒下 4 秒，受到的傷害 +50%。</p><p><b>技能</b>　角色會自己普攻。點角色，再點技能，花 1～3 氣；氣會自己慢慢回。職業隨時免費換，每個職業三招都不一樣。</p><p><b>站位</b>　前排打人和被打都多 8%，後排都少 8%。守職容易被盯上，會替同一排後面的人擋單體攻擊。</p></div>
+<div class="rules"><p><b>小招</b>　敵人不停在打。石板變紅就是要打那裡，拖角色走開可以躲；正在出招的人不會被小招打到。</p><p><b>蓄力</b>　每隔幾招，敵人會停下來擺前搖。<b>只有這一下能用應對牌</b>：先看姿勢認出是哪一種，等白光一閃馬上按。</p><p><b>按的時機</b>　太早按會揮空，應對牌鎖 0.8 秒。按對就化解，還有獎勵。按錯受兩倍傷害。沒把握可以不按，照原本的傷害。</p><p><b>架勢</b>　每化解一次 +1，滿三格就破防：敵人倒下 4 秒，受到的傷害 +50%。</p><p><b>技能</b>　角色會自己普攻。點角色，再點技能，花 1～3 氣；氣會自己慢慢回。職業隨時免費換，每個職業三招都不一樣。</p><p><b>站位</b>　越靠近敵人，打人和被打都越痛。站上高台（有箭頭的石台）打人再 +10%。守職容易被盯上，會替同一排後面的人擋單體攻擊。</p></div>
 <h2 style="margin-top:12px">六種蓄力和應對牌</h2><table class="tb"><tr><th>種類</th><th>樣子</th><th>應對牌</th><th>效果</th></tr>${Object.entries(NAT).map(([k, n]) => `<tr><td>${natTag(k)}</td><td>${n.d}</td><td><b>${RESP[n.card].n}</b></td><td>${RESP[n.card].d}</td></tr>`).join('')}</table>
 <h2 style="margin-top:12px">強化牌</h2><p style="color:var(--soft);margin-bottom:4px">左上角，每 ${DRAW_T} 秒抽一張，最多 ${HAND_MAX} 張。點一下就用，也可以拖到指定的角色身上。</p><table class="tb">${Object.values(CARDS).map(q => `<tr><td><b>${q.n}</b></td><td>${q.c} 氣</td><td>${q.d}</td></tr>`).join('')}</table>
 <p style="margin-top:10px;color:var(--soft)">敵人的六種蓄力輪完一圈才會重複。用鍵盤：1～3 選角色，Q W E 技能，A S D 換職業，U I O J K L 應對牌，Z X C V 強化牌。</p>`);
@@ -70,7 +70,7 @@ panel.addEventListener('click', e => {
 });
 
 // ---------- 啟動 ----------
-function sized() { const edge = getComputedStyle(app), room = stage.clientWidth - (parseFloat(edge.scrollPaddingLeft) || 0) - (parseFloat(edge.scrollPaddingRight) || 0), old = HC.map(C => C.tile); resize(); document.documentElement.style.setProperty('--u', Math.min(S, 1.9, room / 690) + 'px'); if (MODE === 'field' && FC) { layoutField(); HC.forEach((C, i) => { C.tile = old[i]; C.from = C.to = tileXY(...old[i]); C.q = 1; }); FC.home = [FD.fx, rowY(1)]; } }
+function sized() { const edge = getComputedStyle(app), room = stage.clientWidth - (parseFloat(edge.scrollPaddingLeft) || 0) - (parseFloat(edge.scrollPaddingRight) || 0), old = HC.map(C => C.tile); resize(); document.documentElement.style.setProperty('--u', Math.min(S, 1.9, room / 690) + 'px'); if (MODE === 'field' && FC) { layoutField(); HC.forEach((C, i) => { C.tile = old[i]; C.from = C.to = tileXY(...old[i]); C.q = 1; }); FC.home = [skew(FD.fx, rowY(MIDR)), rowY(MIDR) + 8]; } }
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing()) showPause(); });
 (function boot() {
   try { initGl(); } catch (e) { $('msg').hidden = false; return; } glc.addEventListener('webglcontextlost', e => e.preventDefault()); glc.addEventListener('webglcontextrestored', () => { tgt = []; initGl(); sized(); });

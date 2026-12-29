@@ -5,7 +5,7 @@ let POPS = [], LATER = []; const later = (t, f) => LATER.push({ t, f });
 const pop = (x, y, text, o = {}) => { if (POPS.length > 26) POPS.shift(); POPS.push(Object.assign({ x, y, text, age: 0, life: 1, size: 17, col: '#fff', vx: rand(-16, 16) }, o)); };
 function drawOver() {                                    // 傷害數字
   u.textAlign = 'center'; u.textBaseline = 'middle'; u.lineJoin = 'round'; if (MODE !== 'field') return;
-  for (const p of POPS) { const k = p.age / p.life, s = p.size * (1 + .8 * Math.exp(-p.age * 16)), x = (p.x - cam.x) * cam.z + vw / 2 + p.vx * p.age * 1.4, y = (p.y - cam.y) * cam.z + vh / 2 - 26 * (1 - Math.exp(-p.age * 3.4)); u.globalAlpha = Math.min(1, (1 - k) * 3.2) * (p.a || 1); u.font = `900 ${s}px "Noto Sans TC",sans-serif`; u.lineWidth = s * .24; u.strokeStyle = 'rgba(6,14,19,.92)'; u.strokeText(p.text, x, y); u.fillStyle = p.col; u.fillText(p.text, x, y); } u.globalAlpha = 1;
+  for (const p of POPS) { const k = p.age / p.life, s = p.size * (1 + .8 * Math.exp(-p.age * 16)), x = (p.x - cam.x) * cam.z + vw / 2 + p.vx * p.age * 1.4, y = Math.max(52, (p.y - cam.y) * cam.z + vh / 2 - 26 * (1 - Math.exp(-p.age * 3.4))); u.globalAlpha = Math.min(1, (1 - k) * 3.2) * (p.a || 1); u.font = `900 ${s}px "Noto Sans TC",sans-serif`; u.lineWidth = s * .24; u.strokeStyle = 'rgba(6,14,19,.92)'; u.strokeText(p.text, x, y); u.fillStyle = p.col; u.fillText(p.text, x, y); } u.globalAlpha = 1;
 }
 const overHero = i => { const C = HC[i]; return [C.x, C.y - C.h - 128]; }, foeTop = () => [foeP.x, foeP.y - foeP.h - 96];
 const fxAt = f => during(FXC, f);
