@@ -44,7 +44,7 @@ HEROES.hammer.skills = {
     { n: '靠鎚', c: 1, d: '躲在鎚子後面：自己 17 護盾。', op: 'sh self 17',
       keys: '0 idle; .18 rise 0; .34 rise 0; .44 plant 0; .6 hide 0; .8 hide -.02; 1.4 hide -.02',
       fx: '.44 dust h 30 24; .44 pun 0 8; .44 ring h 30 0 100; .44 squ 4; .62 dome h 90 .8; .7 spk h 34 -40 16 200 -1.5' },
-    { n: '震波', c: 2, d: '震倒敵人：10 傷害，虛弱 2 回合。', op: 'dmg 10; weak 2',
+    { n: '震波', c: 2, d: '震倒敵人：10 傷害，虛弱 10 秒。', op: 'dmg 10; weak 10',
       keys: '0 idle -.2; .2 drag -.24; .4 high -.2; .56 high -.2 8; .64 strike -.16; .74 strikeF -.16; .9 tapU -.16; 1 tapD -.16; 1.12 idle -.16; 1.5 idle -.16',
       fx: '0 cam 1.18; .6 arc h 10 -70 120 120 -2.3 .9 .4; .64 dust h 70 30; .64 pun 4 14; .64 quake 7; .65 rock h 110 40 .2; .7 rock h 134 54 .2; .75 rock h 158 70 .2; .78 hit 2 0 -40; .79 dust f 0 24; .8 wave f 0 0 .02; 1 dust h 60 10; 1 ring h 60 0 140' },
     { n: '避雷針', c: 3, d: '嘲諷，全隊 10 護盾，被打時反擊 16。', op: 'taunt; sh all 10; thorn 16',
@@ -58,8 +58,10 @@ HEROES.hammer.skills = {
     { n: '打鐵', c: 2, d: '把鎚子燒紅：每個人下一招傷害 +35%。', op: 'atk all 35',
       keys: '0 idle; .2 coil 0; .34 high 0; .44 tapD .02; .56 crossW 0; .7 high 0; .8 tapD .02; .92 crossW 0; 1.06 high 0 6; 1.18 strike .02; 1.34 strikeF .02; 1.7 sky 0; 2 sky 0', dur: 2.3,
       fx: '.42 arc h 0 -70 100 110 -2.2 .8 .3; .44 spk h 66 -20 50 420 -1.6 1.2; .44 pun 0 5; .44 glw h 60 -20 1; .78 arc h 0 -70 100 110 -2.2 .8 .3; .8 spk h 66 -20 60 460 -1.6 1.2; .8 pun 0 6; .8 glw h 60 -20 1.2; 1.16 arc h 0 -70 120 130 -2.2 .9 .4; 1.18 spk h 66 -16 100 560 -1.6 1.3; 1.18 pun 0 11; 1.18 glw h 60 -20 1.6; 1.18 wave h 60 -10 .02; 1.7 buff 50; 1.72 spk w 0 0 20 200 1.5' },
-    { n: '雷鳴', c: 3, d: '三道雷打在自己人身上：氣 +3，抽 1 張牌。', op: 'qi 3; draw 1',
+    { n: '雷鳴', c: 3, d: '三道雷打在自己人身上：氣 +3，抽 1 張強化牌。', op: 'qi 3; draw 1',
       keys: '0 idle; .2 kneel 0; .4 rise 0 20; .56 sky 0 30; .7 sky 0 34; .8 sky 0 0; .96 crossW 0; 1.1 sky 0 0 s=6.28; 1.6 sky 0 0 s=6.28; 1.9 plant 0 0 s=6.28', dur: 2.2,
       fx: '.3 dark .35; .62 bolt h 4 50; .8 bolt h -90 -60; .8 dust h 0 12; .98 bolt h 90 70; 1.12 bolt h 4 -20; 1.12 ring h 0 0 220 .3 .7; 1.12 pun 0 8; 1.12 dark 0; 1.16 spk w 0 0 60 420 1.5 1.5; 1.3 heal 50; 1.4 heal 40' },
   ],
 };
+// 普攻：會自己一直打
+HEROES.hammer.basic = { n: '震波', dmg: [6], keys: '0 idle; .2 high -.02; .28 high -.02; .35 strike .04; .5 strikeF .04; .9 idle 0', fx: '.35 dust h 50 10; .36 shot shock .3 1 0 62; .35 pun 0 2' };

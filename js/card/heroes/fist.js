@@ -51,7 +51,7 @@ HEROES.fist.skills = {
     { n: '鐵山靠', c: 2, d: '用背撞進去：12 傷害，自己 14 護盾。', op: 'dmg 12; sh self 14',
       keys: '0 idle .1; .14 coil .04; .3 horse .08 0 s=3.14; .44 lean .2 0 s=3.14; .52 lean .62 0 s=3.14; .64 horse .64 0 s=3.14; .9 horse .62 0 s=3.14; 1.2 idle .56 0 s=6.28',
       fx: '0 cam 1.3; .3 dust h 0 10; .46 dust h -10 20; .52 hit 3 -4 -66; .52 ring h 30 -56 100 1; .52 pun 14 2; .53 rock h -30 40 -.5; .6 dome h 80 .8' },
-    { n: '不動', c: 3, d: '坐下。全隊 14 護盾，自己這回合受傷減半。', op: 'sh all 14; tough self',
+    { n: '不動', c: 3, d: '坐下。全隊 14 護盾，自己受傷減半 8 秒。', op: 'sh all 14; tough self',
       keys: '0 idle; .16 horseU 0; .3 horse 0; .46 slam 0; .6 sit 0; .8 sit 0; 1.4 sit 0 0; 2 sit 0 0', dur: 2.3,
       fx: '.46 dust h 0 16; .6 squ 3; .62 ring h 0 0 90; .74 rune h 0 110 1.4; .8 rock h -90 60 -.16; .86 rock h 90 60 .16; .92 rock h -120 84 -.2; .98 rock h 120 84 .2; 1 dome h 140 1.1; 1 wave h 0 -30 .018; 1.1 heal 20' },
   ],
@@ -67,3 +67,5 @@ HEROES.fist.skills = {
       fx: '.26 ring h 20 0 90; .26 pun 0 5; .26 dust h 20 8; .46 ring h 20 0 90; .46 pun 0 5; .46 dust h 20 8; .68 ring h 20 0 130; .68 pun 0 7; .68 dust h 20 12; .84 ring h 20 0 90; .84 pun 0 4; 1 ring h 20 0 90; 1 pun 0 4; 1.38 ring h 0 0 280 .3 .8; 1.38 wave h 0 0 .03; 1.38 rock h -60 60 -.3; 1.38 rock h 70 60 .3; 1.38 pun 0 14; 1.38 dust h 0 40; 1.5 buff 50; 1.6 arc h 0 -60 100 90 .6 3.8 .6' },
   ],
 };
+// 普攻：會自己一直打
+HEROES.fist.basic = { n: '隔空掌', dmg: [5], keys: '0 idle; .14 coil -.03; .22 coil -.04; .27 palm .06; .42 palm .07; .7 idle 0', fx: '.26 ring g 10 0 34 1; .27 shot orb .26 1; .27 dust h 0 6' };

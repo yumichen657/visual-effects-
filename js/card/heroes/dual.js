@@ -42,25 +42,27 @@ HEROES.dual.skills = {
       fx: '0 dark .1; .1 cam 1.3; .3 dark .2; .44 gone 1; .44 spl h 0 20 300 0; .44 petal h 0 -50 16 200; .5 cam 1.12 f 0 -80; .6 ghost dash -20 0 1 .34; .66 hit 1; .66 cut f 0 -70 220 .1; .76 ghost stab 260 -20 -1 .34; .82 hit 1 6 -90; .82 cut f 0 -86 200 -.7; .9 ghost split 60 -90 1 .34; .96 hit 1; .96 cut f 0 -60 230 .9; 1.02 ghost cross1 240 0 -1 .34; 1.08 hit 1; 1.08 cut f 0 -50 220 -.15; 1.12 ghost hang 120 -130 1 .34; 1.18 hit 1; 1.18 cut f 0 -80 240 1.4; 1.24 ghost dash -30 -30 1 .34; 1.3 hit 1; 1.3 cut f 0 -74 260 -.5; 1.56 gone 0; 1.6 dark .2; 1.62 spk h 0 -40 20 200 -1.5; 1.84 cut f 0 -80 320 1.3 6; 1.85 hit 3 0 -90; 1.86 dark 0; 1.86 arc f 0 -80 60 130 -1.8 1.4 .5; 1.9 spl h 0 30 400 0' },
   ],
   def: [
-    { n: '貓步', c: 1, d: '連續後翻，閃過敵人這次攻擊。', op: 'dodge self',
+    { n: '貓步', c: 1, d: '連續後翻，8 秒內閃過下一次攻擊。', op: 'dodge self',
       keys: '0 idle .1; .1 low .1; .2 hand -.04 0 r=-1.2; .32 hand -.2 0 r=-3.14; .44 tuck -.32 30 r=-4.6; .56 low -.4 0 r=-6.28; .66 hand -.52 0 r=-9.4; .8 tuck -.64 46 r=-11.2; .94 low -.7 0 r=-12.56; 1.3 idle -.7 0 r=-12.56',
       fx: '0 cam 1.24 h 20; .2 dust h 0 8; .3 ghost hand 30 0 1 .3; .56 dust h 0 10; .56 ghost low 20 0 1 .3; .66 ghost hand 30 0 1 .3; .94 dust h -10 16; .94 squ 3; .96 ring h 0 0 70' },
-    { n: '煙幕', c: 2, d: '砸煙彈：敵人虛弱 2 回合，全隊 6 護盾。', op: 'weak 2; sh all 6',
+    { n: '煙幕', c: 2, d: '砸煙彈：敵人虛弱 10 秒，全隊 6 護盾。', op: 'weak 10; sh all 6',
       keys: '0 idle; .14 thr1 -.04 0; .24 up1 0 34; .36 thr1 .02 60; .46 strikeD .04 44; .6 tuck -.1 30; .76 low -.24 0; 1 guard -.26 0; 1.5 guard -.26 0', dur: 1.9,
       fx: '.2 spl h 0 16 300 0; .46 cut h 60 -30 90 1 3; .5 dust h 80 30; .5 stm h 80 -50 150 100; .54 stm h 30 -60 170 110; .6 stm h 120 -40 160 90; .62 stm h -30 -50 160 100; .5 pun 4 8; .5 ring h 80 0 120; .66 petal h 60 -50 18 160; .8 dome h 90 .8' },
-    { n: '替身', c: 3, d: '嘲諷，連閃兩回合，閃過時反擊 12。', op: 'taunt; dodge self 2; thorn 12',
+    { n: '替身', c: 3, d: '嘲諷，閃過接下來兩次攻擊，每次反擊 12。', op: 'taunt; dodge self 2; thorn 12',
       keys: '0 idle; .14 wrap .04; .34 wrap .05; .4 wrap .05; .5 hang -.5 90; .7 hang -.5 96; .84 low -.36 0; 1 low -.34 0; 1.14 cross1 -.2 0; 1.6 idle -.2 0', dur: 2,
       fx: '.1 cam 1.3; .36 gone 1; .36 ghost idle 0 0 1 1.5; .37 ghost idle 0 0 1 1.5; .38 stm h 0 -50 110 90; .38 dust h 0 16; .5 gone 0; .5 spk h 0 -60 16 200 -1.5; .84 dust h 0 14; .84 squ 4; 1.1 ghost guard 70 0 1 .8; 1.12 ghost guard -60 0 -1 .8; 1.14 arc h 20 -60 90 60 -2 .8 .4; 1.2 dome h 80 .6' },
   ],
   sup: [
-    { n: '飛刀', c: 1, d: '三把飛刀：每把 3 傷害，抽 1 張牌。', op: 'dmg 3*3; draw 1',
+    { n: '飛刀', c: 1, d: '三把飛刀：每把 3 傷害，抽 1 張強化牌。', op: 'dmg 3*3; draw 1',
       keys: '0 idle -.1; .1 thr1 -.12; .2 thr1 -.13; .26 thr2 -.04; .36 cross2 -.04 0 s=3.14; .46 thr2 -.02 0 s=6.28; .56 up1 -.02 40 s=6.28; .68 thr1 0 52 s=6.28; .76 thr2 .02 40 s=6.28; .92 low .04 0 s=6.28; 1.3 idle .02 0 s=6.28',
       fx: '0 cam 1.2; .27 shot dagger .12 1 0 6; .28 cut g 20 0 60 0 2; .47 shot dagger .12 1 0 -10; .48 arc h 10 -56 70 30 0 -6 .3; .77 shot dagger .14 1 0 0; .78 cut g 16 4 70 .3 2; .92 dust h 0 10' },
-    { n: '斷筋', c: 2, d: '滑過腳下割一刀：10 傷害，易傷 2 回合。', op: 'dmg 10; vul 2',
+    { n: '斷筋', c: 2, d: '滑過腳下割一刀：10 傷害，易傷 10 秒。', op: 'dmg 10; vul 10',
       keys: '0 idle; .12 dash -.1; .24 dash .2; .36 split .62; .5 split 1.04; .62 low 1.2 0 s=3.14; .8 guard 1.2 0 s=3.14; 1.3 idle 1.16 0 s=3.14', path: [[.26, .34]],
       fx: '0 cam 1.24; .1 spl h -10 14 300 -1; .3 spl h 10 20 340 -.4; .4 cut f 0 -18 200 0 4; .42 arc f 0 -20 90 22 3 0 .4; .42 hit 2 0 -26; .5 spl h 0 26 420 .8; .62 dust h 0 16; .9 ring f 0 -20 50 .3; 1 cut f 0 -20 60 .8 2; 1.02 cut f 0 -20 60 -.8 2' },
-    { n: '夜行', c: 3, d: '每個人下一招傷害 +30%，並閃過敵人這次攻擊。', op: 'atk all 30; dodge all',
+    { n: '夜行', c: 3, d: '每個人下一招傷害 +30%，並閃過下一次攻擊。', op: 'atk all 30; dodge all',
       keys: '0 idle; .16 low 0; .3 up1 0 60; .5 hang 0 110; .8 hang 0 118; 1.0 wrap 0 60 s=3.14; 1.16 low 0 0 s=6.28; 1.4 wrap 0 0 s=6.28; 1.9 wrap 0 0 s=6.28', dur: 2.3,
       fx: '.1 dark .3; .28 spl h 0 20 340 0; .5 ring h 0 -50 120 1 .7; .52 arc h 0 -60 110 100 0 -6 .7; .7 arc h 0 -60 130 120 -3 -9 .7; .7 petal h 0 -60 30 220; 1.16 ring h 0 0 230 .3 .7; 1.16 squ 4; 1.2 buff 40; 1.2 dark 0; 1.3 ghost wrap -90 0 1 .8; 1.3 ghost wrap 90 0 1 .8' },
   ],
 };
+// 普攻：會自己一直打
+HEROES.dual.basic = { n: '飛刀', dmg: [2, 3], keys: '0 idle; .1 coil 0; .18 thr1 .02; .3 thr2 .04; .6 idle 0', fx: '.17 shot dagger .2 1 0 -8; .29 shot dagger .2 1 0 10' };

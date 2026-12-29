@@ -1,6 +1,6 @@
 // ==================== 法師（霜杖）：腳幾乎不沾地。手指先動，冰才動 ====================
 HEROES.mage = {
-  id: 'mage', name: '霜法師', wp: '法杖', pal: PAL.ice, arc: 'ice', hp: 80, idle: 'mage_idle', guard: 'mage_guard', dodge: 'mage_dodge', hurt: 'mage_hurt', parry: 'mage_burst',
+  id: 'mage', ranged: 1, name: '霜法師', wp: '法杖', pal: PAL.ice, arc: 'ice', hp: 80, idle: 'mage_idle', guard: 'mage_guard', dodge: 'mage_dodge', hurt: 'mage_hurt', parry: 'mage_burst',
   look: { sz: 1.06, th: .82, len: 52, scarf: [{ n: 7, seg: 9, w: 5, at: 'neck', wind: -60 }],
     head(A, e) { edgePoly([[-19, -3], [18, -5], [9, -9], [3, -30], [-6, -33], [-3, -22], [-10, -9]], '#274a78', 1.4); line([[-10, -8], [9, -9]], 2.6, A.ch.pal.css); },
     robe(A, j, LF, LB) { const h = j.hip, s = j.sh, sw = Math.sin(clock * 2.6) * 2, k = 1; edgePoly([[s[0] - 7, s[1] + 4], [s[0] + 7, s[1] + 4], [h[0] + 8, h[1]], [Math.max(LF[1][0], LF[2][0]) * .8 + h[0] * .2 + 7, lerp(h[1], j.ff[1], .82) + sw], [h[0], lerp(h[1], j.ff[1], .92)], [Math.min(LB[1][0], LB[2][0]) * .85 + h[0] * .15 - 8, lerp(h[1], j.bf[1], .86) - sw], [h[0] - 8, h[1]]], '#1d3a63', 1.6); line([[h[0] - 7, h[1] - 2], [h[0] + 8, h[1] - 1]], 2.6, A.ch.pal.css); },
@@ -32,7 +32,7 @@ HEROES.mage.skills = {
     { n: '冰錐', c: 1, d: '指到哪，冰長到哪。14 傷害。', op: 'dmg 4*2 6',
       keys: '0 idle -.3 6; .14 sweepA -.3 8; .26 point -.28 10; .4 cast -.26 8; .5 castF -.25 6; .8 castF -.25 6; 1.1 snap -.27 8; 1.5 idle -.28 6',
       fx: '0 cam 1.1; .3 spk b 0 0 10 120 0; .42 shot ice .16 1 -20 -10; .5 shot ice .16 1 10 14; .62 rune f 0 60 .5; .78 ice f 0 110; .8 ice f -34 70 -.2; .82 ice f 34 76 .2; .8 hit 2 0 -50; .8 pun 0 -8' },
-    { n: '冰河', c: 2, d: '法杖一掃，冰一路長過去。25 傷害，虛弱 1 回合。', op: 'dmg 25; weak 1',
+    { n: '冰河', c: 2, d: '法杖一掃，冰一路長過去。25 傷害，虛弱 6 秒。', op: 'dmg 25; weak 6',
       keys: '0 idle -.36 6; .2 sweepA -.4 10; .5 sweepA -.42 12; .58 cross1 -.32 4; .7 crossF1 -.32 6; 1 raise -.34 14; 1.5 idle -.36 6', dur: 1.9,
       fx: '0 cam 1.04; .3 spk w 0 0 20 160 3; .5 rune h -10 60 .5; .57 arc h 10 -40 150 60 3 -.4 .5; .6 ice h 70 40 .3; .65 ice h 98 54 .3; .7 ice h 126 70 .25; .75 ice h 152 88 .2; .79 ice f 0 126; .8 hit 3 0 -60; .8 ice f -36 90 -.2; .82 wave f 0 0 .02; .6 petal h 60 -30 12 200; .8 pun 14 0' },
     { n: '絕對零度', c: 3, d: '凍住，安靜，彈指碎裂。47 傷害。', op: 'dmg 6 6 35', dur: 3.2,
@@ -43,10 +43,10 @@ HEROES.mage.skills = {
     { n: '霜甲', c: 1, d: '血最少的人獲得 15 護盾。', op: 'sh low 15',
       keys: '0 idle 0 6; .2 hug 0 4; .5 hug 0 4; .62 burst 0 16; .9 raise 0 12; 1.3 idle 0 6',
       fx: '.1 cam 1.5; .2 arc h 0 -60 50 24 0 -6 .5; .4 arc h 0 -60 46 22 -3 -9 .5; .62 ring h 0 -60 90 1; .62 petal h 0 -60 20 240; .66 dome h 80 .8; .7 ice h -50 30 -.3; .7 ice h 50 30 .3' },
-    { n: '冰牆', c: 2, d: '全隊 12 護盾，敵人虛弱 1 回合。', op: 'sh all 12; weak 1',
+    { n: '冰牆', c: 2, d: '全隊 12 護盾，敵人虛弱 6 秒。', op: 'sh all 12; weak 6',
       keys: '0 idle 0 6; .16 raise 0 16; .36 raise 0 20; .46 plant 0 0; .7 plant 0 0; .9 raise 0 10; 1.5 idle 0 6', dur: 1.9,
       fx: '.1 cam 1.2 h 40 -80; .46 dust h 24 12; .46 pun 0 8; .46 ring h 24 0 120; .5 ice h 56 90 .06; .56 ice h 92 130 .02; .62 ice h 128 104 -.04; .68 ice h 160 74 -.1; .7 dome h 130 .9; .7 spl h 100 30 300 0' },
-    { n: '靜止', c: 3, d: '時間停一拍：虛弱 2 回合，全隊 9 護盾，抽 1 張牌。', op: 'weak 2; sh all 9; draw 1',
+    { n: '靜止', c: 3, d: '時間停一拍：虛弱 10 秒，全隊 9 護盾，抽 1 張強化牌。', op: 'weak 10; sh all 9; draw 1',
       keys: '0 idle -.3 6; .2 snap -.3 10; .5 snap -.3 12; .56 point -.3 12; .8 star -.3 26; 1.5 star -.3 32; 1.8 idle -.3 6', dur: 2.2,
       fx: '0 cam 1.06; .5 spk b 0 0 14 180 -1; .56 ring b 0 0 260 1 .9; .56 ring b 0 0 160 1 .7; .56 dark .36; .56 wave b 0 0 .03; .6 rune f 0 110 1.2; .7 ice f -40 44 -.2; .76 ice f 40 44 .2; .9 petal h 90 -100 30 60; 1.5 dark 0; 1 dome h 90 .8' },
   ],
@@ -57,8 +57,10 @@ HEROES.mage.skills = {
     { n: '融雪', c: 2, d: '全隊回復 14，解除不良狀態。', op: 'heal all 14; clean all',
       keys: '0 idle 0 6; .2 coil 0 4; .4 raise 0 24; .6 star 0 34; 1 star 0 38; 1.2 cast 0 20; 1.4 castF 0 12; 1.8 idle 0 6', dur: 2.1,
       fx: '.3 spk w 0 0 16 160 1.5; .56 ring h 0 -110 130 .4 .7; .6 petal h -60 -170 20 80; .6 petal h 60 -170 20 80; .8 heal 50; 1 petal h 0 -180 24 90; 1 heal 50; 1.2 heal 40; 1.2 wat h 0 220 40 .9' },
-    { n: '星圖', c: 3, d: '在空中畫星座：抽 3 張牌，每個人下一招 +20%。', op: 'draw 3; atk all 20',
+    { n: '星圖', c: 3, d: '在空中畫星座：抽 3 張強化牌，每個人下一招 +20%。', op: 'draw 3; atk all 20',
       keys: '0 idle 0 6; .16 point 0 14; .34 raise 0 24; .5 cast 0 26 s=3.14; .66 star 0 34 s=6.28; .84 point 0 30 s=6.28; 1 raise 0 36 s=6.28; 1.2 star 0 42 s=6.28; 1.8 star 0 44 s=6.28; 2.1 idle 0 6 s=6.28', dur: 2.4,
       fx: '.1 cam 1.2 h 0 -110; .2 dark .3; .2 ring b 0 0 26 1; .36 ring w 0 0 26 1; .5 ring w 0 0 26 1; .66 ring b 0 0 26 1; .84 ring b 0 0 26 1; 1 ring w 0 0 30 1; .4 cut h 20 -150 130 .3 2; .7 cut h -20 -170 120 -.6 2; .9 cut h 0 -140 150 .1 2; 1.2 rune h 0 120 1; 1.2 arc h 0 -120 120 50 0 -6 .8; 1.24 petal h 0 -140 34 200; 1.3 buff 40; 1.6 dark 0' },
   ],
 };
+// 普攻：會自己一直打
+HEROES.mage.basic = { n: '冰針', dmg: [2, 3], keys: '0 idle 0 6; .18 raise 0 10; .28 point .02 9; .5 point .02 8; .76 idle 0 6', fx: '.27 shot ice .24 1 0 -12; .36 shot ice .24 1 0 10' };

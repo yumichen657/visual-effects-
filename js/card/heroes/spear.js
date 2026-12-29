@@ -35,7 +35,7 @@ HEROES.spear.skills = {
     { n: '三連刺', c: 1, d: '刺三下，每下 4 傷害。', op: 'dmg 4*2 5',
       keys: '0 idle -.2; .12 coil -.27; .2 coil -.28; .25 thrust -.1; .33 thrustF -.12; .4 coil -.16; .45 thrust 0; .53 thrustF -.02; .64 coil -.12; .84 coil -.16; .9 thrust .14; 1.1 thrust .16; 1.34 thrustF .13; 1.6 idle .08',
       fx: '0 cam 1.3; .24 cut f 34 -78 120 0 3; .26 hit 1; .26 spl h 40 10 240 .5; .44 cut f 24 -62 130 -.05 3; .46 hit 1 6 -60; .7 dust h -20 10; .88 cut f 40 -84 230 .02 5; .9 arc f 60 -80 150 24 3.05 -.05 .4; .91 hit 2; .92 wave f 0 -80; .92 spl h 40 26 420 .6' },
-    { n: '掃塵', c: 2, d: '橫掃兩圈，造成 24 傷害。敵人虛弱 1 回合。', op: 'dmg 9 15; weak 1',
+    { n: '掃塵', c: 2, d: '橫掃兩圈，造成 24 傷害。敵人虛弱 6 秒。', op: 'dmg 9 15; weak 6',
       keys: '0 idle -.25; .16 crossW -.3; .3 crossW -.32; .37 cross -.08; .46 crossF -.04; .56 low 0; .7 low .02; .78 cross .04 0 s=6.28; .9 crossF .06 0 s=6.28; 1.06 stand .02 0 s=6.28; 1.5 stand .02 0 s=6.28',
       fx: '0 cam 1.22; .34 arc h 20 -62 160 50 2.9 -.2 .45; .38 hit 2; .4 dust h 60 16; .56 ring h 0 0 90; .68 arc h 10 -26 170 34 3.4 -.3 .5; .72 arc h 10 -30 176 44 -.2 -5.8 .5; .8 hit 2 6 -40; .82 dust f 20 24; .82 pun 12 4; 1.08 spk g 0 0 10 160 -1.5; 1.1 squ 2' },
     { n: '龍捲突', c: 3, d: '撐槍翻上天，帶著龍捲風砸下來。44 傷害。', op: 'dmg 8*2 28',
@@ -56,7 +56,7 @@ HEROES.spear.skills = {
     { n: '順風', c: 1, d: '下一個出招的隊友傷害 +40%。', op: 'atk ally 40',
       keys: '0 idle; .14 stand 0; .26 spinA 0 0; .38 spinB 0 0 s=3.14; .5 spinA 0 0 s=6.28; .62 throwC_o 0 0 s=6.28; .74 cross .06 0 s=6.28; .86 cross .07 0 s=6.28; 1.3 crossF .05 0 s=6.28',
       fx: '.24 arc h 0 -120 90 30 0 -6 .5; .44 arc h 0 -110 100 34 -3 -9 .5; .72 arc h 40 -70 190 40 3.1 -.05 .7; .76 arc h 60 -84 150 24 3.1 -.05 .7; .78 buff 30; .74 dust h 20 8' },
-    { n: '投槍', c: 2, d: '把槍丟出去釘住敵人：14 傷害，易傷 2 回合。', op: 'dmg 14; vul 2',
+    { n: '投槍', c: 2, d: '把槍丟出去釘住敵人：14 傷害，易傷 10 秒。', op: 'dmg 14; vul 10',
       keys: '0 idle -.2; .14 throwC_o -.3; .42 throwC_o -.34; .52 throw_o -.1; .64 throw_o -.06; .9 stand_o -.1; 1.16 reach_o -.1 30; 1.3 stand -.1; 1.7 idle -.1',
       fx: '.1 cam 1.2; .3 spk w 0 0 10 120 3; .5 aux lost 1; .5 shot arrow .1 2; .5 cut h 90 -90 200 .02 4; .5 dust h -30 14; .62 ring f 0 -76 70 1; .64 aux stuck 1; 1.1 aux stuck 0; 1.14 aux lost 0; 1.14 arc g 0 0 50 50 0 -6 .4; 1.16 spk f 0 -76 20 300 -1.2' },
     { n: '立旗', c: 3, d: '插槍為旗：全隊回復 12，氣 +2。', op: 'heal all 12; qi 2',
@@ -69,3 +69,5 @@ poses('spear_', { stand_o: '0 -57 .02 8 0 -9 0 14 28 -10 28 1.5', reach_o: '4 -5
 { const L = HEROES.spear.look, w0 = L.weapon; L.weapon = (A, j, e) => { if (!A.aux.lost && !A.aux.flag) w0(A, j, e); };
   L.over = (A, j) => { if (!A.aux.flag) return; const x = j.o[0] + 26, y = j.o[1]; c.save(); c.translate(x, y); c.rotate(-1.57); c.translate(56, 0); w0(A, j); c.restore(); const f = [], n = 12; for (let i = 0; i <= n; i++) f.push([x - 4 - i * 6, y - 122 + Math.sin(clock * 7 - i * .7) * i * .7]); const g = f.map(([a, b], i) => [a, b + 40 - i * 1.4]).reverse(); edgePoly([...f, ...g], A.ch.pal.css, 1.4); };
   L.reset = A => { A.aux.flag = A.aux.lost = A.aux.stuck = 0; }; }
+// 普攻：會自己一直打
+HEROES.spear.basic = { n: '槍風', dmg: [5], keys: '0 idle; .12 coil -.05; .2 coil -.06; .25 thrust .08; .36 thrustF .07; .64 idle 0', fx: '.24 cut w 30 0 130 0 2.6; .25 shot gust .22 1; .25 spl h 20 6 260 .6' };

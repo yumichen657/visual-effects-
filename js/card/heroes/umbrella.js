@@ -48,10 +48,10 @@ HEROES.umbrella.skills = {
   def: [
     { n: '撐傘', c: 1, d: '血最少的人 13 護盾，解除不良狀態。', op: 'sh low 13; clean low',
       keys: '0 idle; .16 coil 0; .3 kneelO 0; .5 kneelO 0; 1.1 kneelO 0', fx: '.28 open 1; .3 aux spin 14; .3 ring g 30 0 70 1; .3 petal g 40 0 20 220; .3 dust h 10 8; .44 dome h 82 .8' },
-    { n: '傘舞', c: 2, d: '邊轉邊擋：自己 14 護盾，閃過敵人這次攻擊。', op: 'sh self 14; dodge self',
+    { n: '傘舞', c: 2, d: '邊轉邊擋：自己 14 護盾，8 秒內閃過下一次攻擊。', op: 'sh self 14; dodge self',
       keys: '0 idle; .14 curtsy 0; .28 twirl1 0 6 s=3.14; .44 twirl2 .04 10 s=6.28; .6 twirl1 0 6 s=9.42; .76 twirl2 -.04 10 s=12.56; .92 behind 0 0 s=12.56; 1.4 curtsy 0 0 s=12.56',
       fx: '.12 open 1; .14 aux spin 26; .28 arc h 0 -110 70 22 0 -6 .5; .44 arc h 0 -70 80 24 -3 -9 .5; .6 arc h 0 -30 90 26 0 -6 .5; .6 petal h 0 -60 26 220; .76 dome h 88 .8; .92 aux spin 4; .92 ring h 0 0 90' },
-    { n: '花障', c: 3, d: '花瓣圍成牆：全隊 13 護盾，敵人虛弱 1 回合。', op: 'sh all 13; weak 1',
+    { n: '花障', c: 3, d: '花瓣圍成牆：全隊 13 護盾，敵人虛弱 6 秒。', op: 'sh all 13; weak 6',
       keys: '0 idle; .16 behind 0; .34 twirl2 0 20 s=6.28; .5 float 0 50 s=6.28; .8 floatB 0 56 s=9.42; 1.04 land 0 0 s=12.56; 1.3 kneelO 0 0 s=12.56; 1.8 kneelO 0 0 s=12.56', dur: 2.1,
       fx: '.1 cam 1.2; .14 open 1; .3 aux spin 30; .4 petal h -80 -40 20 200; .5 petal h 80 -40 20 200; .6 arc h 0 -40 150 40 0 -6 .8; .75 arc h 0 -80 150 40 -3 -9 .8; .9 arc h 0 -120 140 38 0 -6 .8; 1.04 ring h 0 0 220 .3 .7; 1.04 petal h 0 -40 50 340; 1.06 dome h 144 1; 1.04 squ 3; 1.3 aux spin 5' },
   ],
@@ -61,8 +61,10 @@ HEROES.umbrella.skills = {
     { n: '花雨', c: 2, d: '全隊回復 10、護盾 6。', op: 'heal all 10; sh all 6',
       keys: '0 idle; .14 curtsy 0; .28 twirl2 0 8 s=6.28; .44 float 0 30 s=6.28; .7 floatB 0 40 s=9.42; .96 float 0 30 s=12.56; 1.14 curtsy 0 0 s=12.56; 1.7 curtsy 0 0 s=12.56', dur: 2,
       fx: '.1 cam 1.2 h 0 -90; .12 open 1; .2 aux spin 24; .4 petal h -70 -190 20 60; .5 petal h 70 -190 20 60; .6 heal 40; .7 petal h 0 -200 24 60; .8 petal h -100 -180 18 60; .9 heal 40; .9 petal h 100 -180 18 60; 1.14 ring h 0 0 200 .3 .7; 1.2 heal 40; 1.14 aux spin 3' },
-    { n: '謝幕', c: 3, d: '一鞠躬：氣 +2，抽 2 張牌，全隊 5 護盾。', op: 'qi 2; draw 2; sh all 5',
+    { n: '謝幕', c: 3, d: '一鞠躬：氣 +2，抽 2 張強化牌，全隊 5 護盾。', op: 'qi 2; draw 2; sh all 5',
       keys: '0 idle; .16 twirl1 0 0 s=3.14; .34 twirl2 0 6 s=6.28; .5 crossF 0 0 s=6.28; .66 curtsy 0 0 s=6.28; .86 bow -.02 0 s=6.28; 1.3 bow -.02 0 s=6.28; 1.6 behind 0 0 s=6.28; 2 behind 0 0 s=6.28', dur: 2.2,
       fx: '.1 cam 1.4; .14 open 1; .16 aux spin 20; .2 arc h 0 -80 80 24 0 -6 .5; .46 open 0; .5 arc h 20 -70 90 80 .8 -1.6 .4; .7 petal h 0 -190 30 80; .9 ring h 0 0 160 .3 .7; .9 petal h 0 -190 30 80; 1 heal 30; 1.5 open 1; 1.55 petal h -30 -90 30 260; 1.5 aux spin 5; 1.6 ring h 0 0 220 .3 .7' },
   ],
 };
+// 普攻：會自己一直打
+HEROES.umbrella.basic = { n: '花彈', dmg: [5], keys: '0 idle; .14 coil -.03; .22 coil -.03; .27 thrust .05; .4 thrustF .05; .7 idle 0', fx: '.26 petal w 0 0 6 120; .27 shot petal .28 1' };

@@ -34,7 +34,7 @@ FOES.puppet.armsBack = function (A, j, k, t) { if (k < .03) return; const s = [j
 FOES.puppet.moves = [
   { id: 'hang', n: '倒吊', nat: 'zone', dmg: [23], tell: '頭下腳上，吊在半空', set: '0 idle 0; .4 hang 0 90 r=-3.14; 9 hang 0 104 r=-3.14',
     go: '0 hang 0 104 r=-3.14; .24 hang -60 150 r=-3.14; .5 hang -130 160 r=-3.14; .6 drop -150 20 r=-3.14; .74 crossS -150 0 r=-6.28; 1.2 strike -150 0 r=-6.28; 1.6 idle -110 0 r=-6.28', hit: [.6], fx: '.1 threads 5; .54 cut h 0 -110 340 1.57 5; .56 cut h -34 -100 280 1.5 3; .56 cut h 34 -100 280 1.64 3; .6 dust h 0 34; .6 ring h 0 0 150; .6 pun 0 14; .6 wave h 0 -10 .022' },
-  { id: 'fan', n: '絲刃', nat: 'wave', dmg: [9, 9], tell: '雙手張開，指間拉滿了線', set: '0 idle 0; .4 fan 0 12; 9 fan 0 20', web: 1,
+  { id: 'fan', n: '絲刃', nat: 'wave', mid: 1, dmg: [9, 9], tell: '雙手張開，指間拉滿了線', set: '0 idle 0; .4 fan 0 12; 9 fan 0 20', web: 1,
     go: '0 fan 0 20; .3 fan 6 30; .4 crossS -20 10; .56 fan -24 20; .66 strike -34 0; 1.1 strike -34 0; 1.5 idle 0', hit: [.5, .74], fx: '.36 arc f 20 -70 190 110 -1.4 1.4 .5; .38 cut h 0 -90 420 -.24 3; .4 cut h -20 -60 440 -.1 3; .42 cut h 0 -34 420 .06 3; .5 pun -8 0; .62 arc f 20 -70 200 120 1.4 -1.4 .5; .64 cut h 0 -80 440 .3 3; .66 cut h 10 -56 460 .14 3; .68 cut h 0 -30 420 -.1 3; .74 pun -10 2; .74 petal h 0 -60 20 240' },
   { id: 'hug', n: '抱影', nat: 'heavy', dmg: [30], tell: '抱住自己，左右搖晃', loop: [.4, 2], set: '0 idle 0; .4 hug 0; .8 hugB 0; 1.2 hug 0; 1.6 hugB -4; 2 hug 0',
     go: '0 hug 0; .24 hugB 10; .36 fan -90 10; .44 grab -110; .6 grab -112; .74 crossS -100; 1.1 crossS -90; 1.5 idle -60', hit: [.72], fx: '.28 ghost2 .3; .36 spl f 0 20 300 -1; .44 ring h 0 -60 70 1; .7 arc h 0 -60 80 80 -.4 -3 .4; .72 cut h 0 -70 200 .8 5; .72 cut h 0 -70 200 -.8 5; .72 pun 0 8; .72 petal h 0 -60 30 300' },
@@ -44,4 +44,9 @@ FOES.puppet.moves = [
     go: '0 bowB 14; .3 bowB 26; .38 thrust -100; .48 thrust -240; .7 crossS -260 0 s=3.14; 1.2 still -260 0 s=3.14; 1.5 still -260 0 s=3.14', hit: [.41], fx: '.2 spk f -30 -90 14 160 0; .34 spl f 0 24 400 -1; .38 cut f 90 -72 460 0 5; .41 cut h 0 -72 260 .02 4; .41 petal h 0 -60 16 260; .41 pun -14 0', path: [[.34, .46]] },
   { id: 'guillotine', n: '斷頭戲', nat: 'charge', dmg: [32], tell: '盤腿坐在空中，慢慢自轉', loop: [.5, 3.5], set: '0 idle 0; .5 sit 0 50; 1.5 sitB 0 56 s=2.1; 2.5 sit 0 50 s=4.2; 3.5 sitB 0 54 s=6.28',
     go: '0 sitB 0 54; .3 sit 0 70; .5 fan 0 110; .9 fan 0 118; 1 crossS -10 90; 1.4 crossS -10 40; 1.8 idle 0', hit: [1.02], fx: '0 dark .2; .1 threads 9; .4 ring h 0 -60 100 1 .6; .56 guil .46; 1.02 cut h 0 -60 520 0 9; 1.02 wave h 0 -60 .04; 1.02 ring h 0 0 260 .3 .8; 1.02 petal h 0 -60 50 420; 1.02 dust h 0 40; 1.02 quake 10; 1.02 pun 0 18; 1.1 dark 0' },
+];
+FOES.puppet.small = [
+  { n: '飛針', mode: 'two', dmg: 6, T: .68, keys: '0 idle 0 4; .24 bowB 4; .36 bowB 6; .42 jab1 -6; .52 jab2 -8; .9 idle 0 4', fx: '.41 eshot 0 needle .26; .48 eshot 1 needle .2' },
+  { n: '絲鞭', mode: 'row', dmg: 6, T: .74, keys: '0 idle 0 4; .28 crossS 6 6; .46 crossS 9 8; .54 strike -10; .7 strike -12; 1 idle 0 4', fx: '.52 arc f 20 -64 120 60 -1.4 1.2 .35; .54 eshot 0 thread .2' },
+  { n: '吊釘', mode: 'one', dmg: 8, T: .84, keys: '0 idle 0 4; .3 fan 0 14; .6 fan 0 20; .72 drop -4 6; 1.05 idle 0 4', fx: '.3 fall 0 .54; .84 burst 0 cut' },
 ];

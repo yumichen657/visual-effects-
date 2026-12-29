@@ -33,7 +33,7 @@ poses('brute_', {
 FOES.brute.moves = [
   { id: 'chop', n: '劈山', nat: 'heavy', dmg: [32], tell: '背對你，斧頭拖在身後', set: '0 idle 0; .4 backA 0 0 s=2.7; 9 backA 6 0 s=2.7',
     go: '0 backA 6 0 s=2.7; .2 backA 10 0 s=2.7; .36 chop -30 20 s=6.28; .5 chop -50 30 s=6.28; .58 strike -66 0 s=6.28; 1.2 strike -66 0 s=6.28; 1.6 idle -50 0 s=6.28', hit: [.58], fx: '.36 dust f 0 14; .54 arc f 20 -100 170 180 -2.4 1 .5; .58 rock h 20 90 .1; .58 rock h -20 60 -.2; .58 dust h 10 40; .58 pun -4 18; .58 quake 10; .58 wave h 0 0 .03' },
-  { id: 'sweep', n: '橫掃', nat: 'wave', dmg: [19], tell: '單腳站著，斧頭橫在肩後', set: '0 idle 0; .4 wideA 0; 9 wideA 4',
+  { id: 'sweep', n: '橫掃', nat: 'wave', mid: 1, dmg: [19], tell: '單腳站著，斧頭橫在肩後', set: '0 idle 0; .4 wideA 0; 9 wideA 4',
     go: '0 wideA 4; .3 wideA 12; .4 cross -40 0 s=6.28; .54 crossF -50 0 s=6.28; 1.1 crossF -46 0 s=6.28; 1.4 idle -30 0 s=6.28', hit: [.46], fx: '.3 dust f -10 14; .36 arc f 0 -70 230 60 3 -.3 .6; .4 arc f 0 -60 260 70 3 -.4 .6; .46 spl h -40 40 460 -.6; .46 pun -16 0; .48 wave h -20 -50 .02' },
   { id: 'stomp', n: '震地', nat: 'zone', dmg: [24], tell: '抬起一隻腳，雙手張開', set: '0 idle 0; .36 stompA_o 0; 9 stompA_o 0',
     go: '0 stompA_o 0; .3 stompA_o 0 8; .38 stompB_o 0; .5 stompB_o 0; 1.2 stompB_o 0; 1.6 idle 0', hit: [.66], fx: '.38 pun 0 14; .38 dust f 30 40; .38 ring f 30 0 120; .44 rock f 70 40 .2; .5 rock f 106 60 .16; .56 rock f 142 80 .12; .62 rock h 10 110; .66 rock h -26 90 -.1; .7 rock h -60 70 -.2; .66 dust h 0 40; .66 quake 9' },
@@ -43,4 +43,9 @@ FOES.brute.moves = [
     go: '0 rollA 0; .14 rollC -10; .26 chop -50; .34 strike -60; .46 wideA -60; .56 cross -66; .68 chop -66; .78 strike -70; .9 chop -70 20; 1.02 strike -76 0; 1.5 strike -76; 1.8 idle -50', hit: [.34, .56, .78, 1.02], fx: '.1 arc f 20 -80 70 70 0 -6 .3; .31 arc f 20 -80 130 130 -2.3 .9 .35; .34 dust h 10 10; .53 arc f 10 -70 160 60 3 -.3 .35; .56 pun -8 0; .75 arc f 20 -80 130 130 -2.3 .9 .35; .78 dust h 10 10; .99 arc f 20 -84 150 150 -2.4 1 .45; 1.02 dust h 0 26; 1.02 pun 0 12' },
   { id: 'gulp', n: '吞月', nat: 'charge', dmg: [34], tell: '斧頭插地，仰頭一直吸氣', loop: [.4, 1.6], set: '0 idle 0; .4 gulpA_o 0; 1 gulpB_o 0; 1.6 gulpA_o 0', plant: 1,
     go: '0 gulpB_o 0; .5 gulpB_o -2; .62 roar_o -14; .9 roar_o -18; 1.5 roar_o -16; 1.9 idle 0', hit: [.8], plant2: 1, fx: '0 dark .24; .1 suck 24; .3 suck 24; .62 ring f 40 -90 220 1 .6; .66 ring f 40 -90 300 1 .7; .62 roarfx .5; .62 wave f 40 -90 .04; .8 wave h 0 -60 .04; .8 fire h 0 200 90 .9; .8 dust h 0 40; .7 quake 10; .9 dark 0' },
+];
+FOES.brute.small = [
+  { n: '擲石', mode: 'one', dmg: 9, T: .92, keys: '0 idle 0; .3 rollC 4; .46 rollC 6; .56 strike -10; .7 strike -12; 1.1 idle 0', fx: '.54 dust f 34 12; .56 eshot 0 stone .36' },
+  { n: '地裂', mode: 'row', dmg: 8, T: .9, keys: '0 idle 0; .34 chop 4 4; .5 chop 5 8; .58 strike -12 0; .86 strike -12; 1.2 idle 0', fx: '.55 arc f 20 -90 130 130 -2.3 1 .35; .58 dust f 50 16; .58 pun 0 4; .6 eshot 0 crack .3' },
+  { n: '跺地', mode: 'two', dmg: 8, T: .74, keys: '0 idle 0; .28 stompA_o 0; .44 stompA_o 0; .52 stompB_o 0; .8 stompB_o 0; 1.1 idle 0', fx: '.52 dust f 24 14; .52 ring f 14 0 90; .52 pun 0 4; .74 burst 0 rock; .74 burst 1 rock' },
 ];

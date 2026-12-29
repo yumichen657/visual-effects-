@@ -10,13 +10,14 @@
 //   petal 誰 x y 量　花瓣　　rune 誰 x 大小 秒　法陣　　dome 誰 大小 秒　護罩　　heal 量 / buff 量　光點往上
 //   ghost 姿勢 x y [面向]　分身殘影　　wave 誰 x y 強度　空氣震波　　pun x y　鏡頭頓一下　　cam 縮放 [誰 x y]　鏡頭　　slow 倍率 秒　慢動作
 const PROPS = [];                                        // 會畫在場上的東西（冰柱、石刺、投射物、法陣……）
-const prop = o => { PROPS.push(Object.assign({ age: 0, life: 1, layer: 'base' }, o)); return PROPS[PROPS.length - 1]; };
+let CTX = null;                                          // 戰場上現在輪到誰演（field.js）。每個人有自己的一份，招式一覽則共用 PROPS
+const prop = o => { const L = CTX ? CTX.props : PROPS; L.push(Object.assign({ age: 0, life: 1, layer: 'base', tg: CTX ? CTX.tg : -1 }, o)); return L[L.length - 1]; };
 let camTo = null, slowK = 1, slowT = 0, hitN = 0, onHit = null, CAST = null;
 const RNG = (n, s = 0) => H1(n * 3.17 + s);
 
 function spot(o) {
   if (o === 'h') return [hx + meX, gy + meY, 1]; if (o === 'f') { const [x, y] = bossPos(); return [x, y, -1]; }
-  if (o === 'w') return [...J.wt, 1]; if (o === 'g') return [...J.wf, 1]; if (o === 'b') return [...(J.wb || J.wf), 1]; if (o === 'e') return FA && FA.J ? [...FA.J.wt, -1] : [...bossW(BJ.tip), -1]; return [hx, gy, 1];
+  if (CTX && CTX === FC && 'wgb'.includes(o)) return FA ? [...FA.J[o === 'w' ? 'wt' : 'wf'], -1] : [...bossW(o === 'w' ? BJ.tip : BJ.fh), -1]; if (o === 'w') return [...J.wt, 1]; if (o === 'g') return [...J.wf, 1]; if (o === 'b') return [...(J.wb || J.wf), 1]; if (o === 'e') return FA && FA.J ? [...FA.J.wt, -1] : [...bossW(BJ.tip), -1]; return [hx, gy, 1];
 }
 // 揮砍弧光的五種風格
 function slashFx(style, o) {
@@ -51,6 +52,8 @@ const SHOTS = {
   ice(q, x, y, a) { c.translate(x, y); c.rotate(a); line([[-60, 0], [0, 0]], 6, css(q.pal.main, .35)); shape([[20, 0], [2, -7], [-16, 0], [2, 7]], css(q.pal.core, .95)); shape([[20, 0], [2, 7], [-16, 0]], css(q.pal.main, .8)); },
   wheel(q, x, y) { c.translate(x, y); c.rotate(q.age * 30); for (let i = 0; i < 3; i++) { c.rotate(TAU / 3); shape([[0, 0], [8, -15], [27, -7], [12, -4]], css(q.pal.core, .95)); } c.strokeStyle = css(q.pal.main, .7); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 26, 0, TAU); c.stroke(); },
   scythe(q, x, y) { c.translate(x, y); c.rotate(q.age * 34); shape([[-3, 3], [14, -13], [32, -7], [18, -5], [3, 6]], css(q.pal.core)); c.strokeStyle = css(q.pal.main, .5); c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 24, 0, 4.2); c.stroke(); },
+  moon(q, x, y) { c.translate(x, y); c.scale(-1, 1.2); for (const [r, w, col, al] of [[34, .5, css(q.pal.deep), .5], [31, .38, css(q.pal.main), .85], [28, .2, css(q.pal.core), .95]]) moonShape(r, w, col, al); },
+  shock(q, x, y) { for (let i = 0; i < 5; i++) { const h = (26 - i * 4) * (.7 + .3 * Math.sin(q.age * 50 + i * 2)); shape([[x - i * 17 - 7, y + 10], [x - i * 17 + 2, y + 10 - h], [x - i * 17 + 9, y + 10]], css(i ? q.pal.main : q.pal.core, .9 - i * .15)); } },
   gust(q, x, y) { for (let i = 0; i < 5; i++) { c.strokeStyle = css(i % 2 ? q.pal.core : q.pal.main, .7); c.lineWidth = 2.2 - i * .3; c.beginPath(); c.ellipse(x - i * 9, y, 10 + i * 5, 26 + i * 5, 0, -1.3 + Math.sin(q.age * 20 + i) * .2, 1.3); c.stroke(); } },
 };
 

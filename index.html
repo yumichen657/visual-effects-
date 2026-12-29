@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>月湖決鬥：應對牌</title>
-<meta name="description" content="三個角色對一個敵人的卡牌戰鬥。看懂敵人的前搖，出對的應對牌；出錯會受到兩倍傷害。">
+<meta name="description" content="三個角色對一個敵人的即時戰鬥。敵人蓄力時看懂前搖，白光一閃馬上按對應對牌；按錯會受到兩倍傷害。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@900&display=swap">
 <link rel="stylesheet" href="css/card.css">
 </head>
@@ -21,14 +21,15 @@
 
   <!-- 戰鬥中的介面 -->
   <div id="hud" hidden>
-    <div id="foeBox"><div class="ln"><b id="foeN"></b><span id="foeS"></span></div><div class="bar"><i class="lag"></i><i class="now"></i></div><div class="ln sub"><span id="foePoise"></span><span id="foeHp"></span></div></div>
-    <div id="intent" hidden></div>
+    <div id="foeBox"><div class="bar"><i id="foeLag"></i><i id="foeNow"></i></div><div class="ln"><b id="foeN"></b><span id="foeS"></span><span id="foeP" aria-label="架勢"></span></div></div>
+    <div id="warn" hidden></div>
+    <div id="hand" aria-label="強化牌"></div>
     <div id="team"></div>
-    <div id="dock"><div id="hint" aria-live="polite"></div><div id="tray"></div></div>
-    <div id="act"><div id="qi"></div><button type="button" id="resp"></button><button type="button" id="go"></button></div>
+    <div id="mid"><div id="qi"></div><div id="row"><div id="jobs"></div><div id="skills"></div></div></div>
+    <div id="resp" aria-label="應對牌"></div>
     <button type="button" id="pauseB" aria-label="暫停">暫停</button>
   </div>
-  <div id="cap" hidden></div><div id="out" hidden></div><div id="ban" hidden role="status"></div><p id="skipT" hidden>點一下快轉</p>
+  <div id="out" hidden></div><div id="ban" hidden role="status"></div><p id="tip" hidden role="status"></p>
   <div id="ghost" hidden></div>
 
   <!-- 選單 -->
@@ -66,8 +67,8 @@
 <script src="js/card/foes/crimson.js"></script>
 <script src="js/card/foes/brute.js"></script>
 <script src="js/card/foes/puppet.js"></script>
-<script src="js/card/rules.js"></script>
-<script src="js/card/board.js"></script>
+<script src="js/card/rt.js"></script>
+<script src="js/card/field.js"></script>
 <script src="js/card/sound.js"></script>
 <script src="js/card/view.js"></script>
 <script src="js/card/ui.js"></script>

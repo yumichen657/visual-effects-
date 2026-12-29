@@ -1,6 +1,6 @@
 // ==================== 弓手（長弓）：站得直，動得少。每一支箭都先靜一下 ====================
 HEROES.bow = {
-  id: 'bow', name: '弓手', wp: '長弓', pal: PAL.light, arc: 'cut', hp: 85, idle: 'bow_idle', guard: 'bow_guard', dodge: 'bow_dodge', hurt: 'bow_hurt', parry: 'bow_raise',
+  id: 'bow', ranged: 1, name: '弓手', wp: '長弓', pal: PAL.light, arc: 'cut', hp: 85, idle: 'bow_idle', guard: 'bow_guard', dodge: 'bow_dodge', hurt: 'bow_hurt', parry: 'bow_raise',
   look: { sz: 1.05, th: .86, len: 14, scarf: [{ n: 8, seg: 8, w: 3.2, at: 'head', wind: -100 }],
     hood(A) { edgePoly([[-12, -2], [-20, 6], [-17, 14], [-9, 7]], '#c99b4a', 1.2); },
     head(A) { edgePoly([[-14, -3], [14, -5], [8, -9], [5, -17], [-6, -16], [-9, -8]], '#7a5a2c', 1.2); line([[-8, -8.5], [8, -9.5]], 2, A.ch.pal.css); },
@@ -51,15 +51,15 @@ HEROES.bow.skills = {
     { n: '光籬', c: 2, d: '箭射在腳前長成籬笆：全隊 11 護盾。', op: 'sh all 11',
       keys: '0 idle; .12 nock 0; .24 down 0; .34 down 0; .38 downL 0; .5 down 0; .54 downL 0; .66 down 0; .7 downL 0; .9 raise 0; 1.4 raise 0; 1.7 idle 0',
       fx: '.22 draw 1; .37 draw 0; .37 cut h 60 -30 90 1.1 3; .38 ice h 70 70; .48 draw 1; .53 draw 0; .53 cut h 90 -34 100 1 3; .54 ice h 100 86; .64 draw 1; .69 draw 0; .69 cut h 44 -24 80 1.2 3; .7 ice h 44 60; .92 ring h 60 0 200 .3 .6; .94 dome h 140 1; 1 spk h 70 -40 30 300 -1.5' },
-    { n: '盯梢', c: 3, d: '先射一箭 6 傷害，再架弓等著：虛弱 2 回合，嘲諷，反擊 18。', op: 'dmg 6; weak 2; thorn 18; taunt',
+    { n: '盯梢', c: 3, d: '先射一箭 6 傷害，再架弓等著：虛弱 10 秒，嘲諷，反擊 18。', op: 'dmg 6; weak 10; thorn 18; taunt',
       keys: '0 idle -.3; .2 low -.36; .4 drawL -.4; .7 drawL -.41; .74 looseL -.42; .84 nock -.4; 1 drawL -.4; 1.7 drawL -.4', dur: 2,
       fx: '0 cam 1.1; .2 dust h 0 8; .36 draw 1; .5 cut f 0 -70 40 0 2; .52 cut f 0 -70 40 1.57 2; .73 draw 0; .73 shot arrow .1 1 0 40; .84 rock f 10 30; .9 draw .5; 1 draw 1; 1.06 ring f 0 -70 60 1 .6; 1.2 ring f 0 -70 44 1 .6; 1.34 ring f 0 -70 30 1 .6; 1.2 spk w 0 0 12 100 3.14' },
   ],
   sup: [
-    { n: '信號箭', c: 1, d: '抽 2 張牌。', op: 'draw 2',
+    { n: '信號箭', c: 1, d: '抽 2 張強化牌。', op: 'draw 2',
       keys: '0 idle; .14 nock 0; .3 drawU 0; .44 drawU 0; .48 looseU 0; .7 raise 0; 1.2 idle 0',
       fx: '.1 cam 1.2; .24 draw 1; .47 draw 0; .47 cut w 6 -40 200 -1.2 4; .47 ring w 0 0 40 1; .47 pun -2 5; .72 ring h 70 -190 70 1 .6; .72 spk h 70 -190 60 260 0 3; .74 ring h 70 -190 44 1 .5; .9 petal h 70 -170 16 120' },
-    { n: '弱點', c: 2, d: '瞄準要害：12 傷害，易傷 3 回合。', op: 'dmg 12; vul 3',
+    { n: '弱點', c: 2, d: '瞄準要害：12 傷害，易傷 14 秒。', op: 'dmg 12; vul 14',
       keys: '0 idle -.3; .16 raise -.3; .3 nock -.32; .5 aim -.34; .9 aim -.34; .94 loose -.38; 1.1 loose -.37; 1.3 raise -.34; 1.7 idle -.34',
       fx: '0 cam 1.1; .3 draw .3; .44 draw .8; .52 draw 1; .5 slow .5 .3; .56 ring f 0 -100 60 1 .4; .7 ring f 0 -100 40 1 .4; .8 ring f 0 -100 24 1 .4; .92 draw 0; .92 shot arrow .06 2 0 -24; .92 cut w 120 0 300 -.02 3; 1 ring f 0 -100 90 1 .6; 1.02 cut f 0 -100 70 0 2.5; 1.02 cut f 0 -100 70 1.57 2.5' },
     { n: '晨星', c: 3, d: '跳上去，把一支箭射成光：全隊回復 20。', op: 'heal all 20',
@@ -67,3 +67,5 @@ HEROES.bow.skills = {
       fx: '.22 spl h 0 26 380 0; .4 draw 1; .5 arc w 0 0 50 50 0 -6 .4; .75 draw 0; .75 cut w 6 -50 260 -1.2 5; .76 ring w 0 0 80 1; .9 ring h 20 -260 160 1 .8; .9 spk h 20 -260 80 320 1.57 2; .96 cut h 20 -200 300 1.57 4; 1.1 dust h 0 12; 1.1 heal 60; 1.1 ring h 0 0 240 .3 .8; 1.3 heal 60; 1.5 heal 40' },
   ],
 };
+// 普攻：會自己一直打
+HEROES.bow.basic = { n: '放箭', dmg: [5], keys: '0 idle; .1 nock 0; .26 draw -.02; .36 draw -.02; .4 loose -.03; .54 loose -.02; .74 idle 0', fx: '.1 draw .1; .22 draw 1; .39 draw 0; .39 shot arrow .16 1; .39 ring w 0 0 24 1' };
